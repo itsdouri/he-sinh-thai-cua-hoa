@@ -289,7 +289,7 @@ table.tbl input[type="checkbox"]{width:20px;height:20px;min-height:0;accent-colo
 .weekday-pick{display:flex;flex-wrap:wrap;gap:7px}
 .weekday-pick label{flex-direction:row;align-items:center;gap:6px;background:#fff;border:1.5px solid var(--line);border-radius:999px;padding:8px 13px;cursor:pointer}
 .weekday-pick input{width:18px;height:18px;min-height:0;accent-color:var(--green-2);padding:0}
-.invoice-total{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;background:var(--green-soft);border-radius:16px;padding:15px 18px;margin-top:14px;font-weight:900;color:var(--green-3)}
+.invoice-preview{display:block;width:100%;height:auto;border-radius:18px;border:1.5px solid var(--line);box-shadow:var(--shadow);background:#fff;margin-top:16px}.qr-thumb{width:54px;height:54px;object-fit:contain;background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:4px}.invoice-total{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;background:var(--green-soft);border-radius:16px;padding:15px 18px;margin-top:14px;font-weight:900;color:var(--green-3)}
 @media (max-width:1380px){.week{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media (max-width:1100px){
   .sidebar{width:212px;flex-basis:212px;padding:18px 11px calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
@@ -383,7 +383,7 @@ document.querySelectorAll("[data-cat]").forEach(function(el){ el.innerHTML=catSV
 
 /* ================= Dữ liệu (chỉ lưu trên máy này) ================= */
 var STORE_KEY="he-sinh-thai-cua-hoa-v1";
-function emptyState(){return {weekTasks:[],subjects:[],sessions:[],events:[],goals:[],habits:[],hobbies:[],sheetLink:"",students:[],tutorTopics:[],tutorFiles:[],programme:{name:"",totalCredits:"",link:"",note:""},registrationPlan:[],gpaTarget:"",targetKind:"custom",electiveChoices:[],simulation:[]};}
+function emptyState(){return {weekTasks:[],subjects:[],sessions:[],events:[],goals:[],habits:[],hobbies:[],sheetLink:"",invoiceQr:"",students:[],tutorTopics:[],tutorFiles:[],programme:{name:"",totalCredits:"",link:"",note:""},registrationPlan:[],gpaTarget:"",targetKind:"custom",electiveChoices:[],simulation:[]};}
 var ARRAY_KEYS=["weekTasks","subjects","sessions","events","goals","habits","hobbies","students","tutorTopics","tutorFiles","registrationPlan","simulation"];
 function isBlankField(v){return v==null||(typeof v==="string"&&v.trim()==="");}
 var LETTER_POINTS={"A+":4,"A":4,"B+":3.5,"B":3,"C+":2.5,"C":2,"D+":1.5,"D":1,"F":0};
@@ -429,6 +429,7 @@ function normalizeState(data){
   });
   next.habits.forEach(function(h){ if(!Array.isArray(h.doneDates))h.doneDates=[]; });
   if(typeof data.sheetLink==="string") next.sheetLink=data.sheetLink;
+  if(typeof data.invoiceQr==="string"&&/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(data.invoiceQr)&&data.invoiceQr.length<3000000) next.invoiceQr=data.invoiceQr;
   if(data.programme&&typeof data.programme==="object"&&!Array.isArray(data.programme)){
     ["name","totalCredits","link","note"].forEach(function(k){
       if(typeof data.programme[k]==="string"||typeof data.programme[k]==="number") next.programme[k]=String(data.programme[k]);
@@ -473,7 +474,7 @@ function normalizeState(data){
 function hasKnownKey(data){
   if(!data||typeof data!=="object"||Array.isArray(data)) return false;
   return ARRAY_KEYS.some(function(k){return Array.isArray(data[k]);})
-    ||typeof data.sheetLink==="string"
+    ||typeof data.sheetLink==="string"||typeof data.invoiceQr==="string"
     ||(data.programme&&typeof data.programme==="object"&&!Array.isArray(data.programme))
     ||typeof data.gpaTarget==="string"||typeof data.gpaTarget==="number"
     ||Array.isArray(data.electiveChoices)||typeof data.targetKind==="string";
@@ -1947,6 +1948,13 @@ function renderExamsTab(student,special){
     +groups+'</section>'+readerHTML(student)+'</div>'
     +fileFormHTML(student,"exam",special?special.id:"gk1");
 }
+function qrControlsHTML(){
+  return (state.invoiceQr?'<img class="qr-thumb" src="'+esc(state.invoiceQr)+'" alt="Mã QR chuyển khoản">':"")
+    +'<label class="btn btn-soft" style="flex-direction:row;align-items:center;cursor:pointer">'
+    +(state.invoiceQr?"Đổi QR":"Đính kèm QR")
+    +'<input type="file" id="invoiceQrInput" accept="image/*" aria-label="'+(state.invoiceQr?"Đổi QR":"Đính kèm QR")+'" hidden></label>'
+    +(state.invoiceQr?'<button type="button" class="btn btn-soft" data-act="invoice-qr-del">Xóa QR</button>':"");
+}
 function renderInvoiceTab(student){
   var sessions=studentSessions(student.id);
   var unpaid=sessions.filter(isUnpaidDue);
@@ -1973,9 +1981,12 @@ function renderInvoiceTab(student){
     +'</div>'
     +'<h4 style="margin:20px 0 2px;font-weight:900;color:var(--green-3)">Chưa thanh toán</h4>'
     +(unpaid.length?unpaid.map(payRow).join(""):emptyHTML("Không có buổi nào chưa thanh toán","sit"))
-    +(unpaid.length?'<div class="invoice-total"><span>Tổng hóa đơn: '+fmtMoney(unpaidTotal)+'</span>'
-      +'<span class="form-actions"><button type="button" class="btn btn-pink" data-act="invoice-pdf">Xuất hóa đơn PDF</button>'
-      +'<button type="button" class="btn btn-soft" data-act="invoice-png">Xuất PNG</button></span></div>':"")
+    +(unpaid.length?'<canvas class="invoice-preview" id="invoicePreview" width="1754" height="1240" role="img" aria-label="Xem trước phiếu học phí"></canvas>'
+      +'<div class="invoice-total"><span>Tổng học phí: '+fmtMoney(unpaidTotal)+'</span>'
+      +'<span class="form-actions">'+qrControlsHTML()
+      +'<button type="button" class="btn btn-pink" data-act="invoice-pdf">Xuất phiếu PDF</button>'
+      +'<button type="button" class="btn btn-soft" data-act="invoice-png">Xuất PNG</button></span></div>'
+      :'<div class="invoice-total"><span>QR chuyển khoản</span><span class="form-actions">'+qrControlsHTML()+'</span></div>')
     +(missing.length?'<h4 style="margin:20px 0 2px;font-weight:900;color:var(--green-3)">Chưa ghi nội dung</h4>'
       +missing.map(function(s){
         return '<div class="session-row"><div class="grow"><div class="when">'+esc(sessionWhen(s))+" "+sessionStatusChip(s)+'</div></div>'
@@ -1985,7 +1996,8 @@ function renderInvoiceTab(student){
     +(paid.length?paid.map(payRow).join(""):'<p style="font-weight:700;color:var(--ink-soft)">Chưa có buổi nào đã thanh toán.</p>')
     +'</section>';
 }
-/* Hóa đơn vẽ bằng canvas rồi đóng gói PDF ngay trong trình duyệt. */
+/* Phiếu học phí A4 ngang vẽ bằng canvas rồi đóng gói PDF ngay trong trình duyệt.
+   Ảnh QR do người dùng đính kèm, lưu trong dữ liệu trên máy (state.invoiceQr). */
 function wrapCanvasText(ctx,text,maxWidth){
   var lines=[];
   String(text||"").split("\n").forEach(function(para){
@@ -2001,74 +2013,232 @@ function wrapCanvasText(ctx,text,maxWidth){
   });
   return lines.length?lines:["—"];
 }
-function drawInvoiceCanvas(student,sessions){
-  var W=1080,PAD=72,contentX=PAD+415,contentW=W-PAD-contentX;
-  var measure=document.createElement("canvas").getContext("2d");
-  measure.font="400 29px 'Be Vietnam Pro', system-ui, sans-serif";
-  var rowLines=sessions.map(function(s){return wrapCanvasText(measure,sessionContent(s)||"—",contentW);});
-  var rowHeights=rowLines.map(function(l){return Math.max(86,l.length*40+34);});
-  var assessLines=String(student.assessment||"").trim()
-    ?wrapCanvasText(measure,String(student.assessment).trim(),W-PAD*2-48):[];
-  var tableH=rowHeights.reduce(function(a,b){return a+b;},0);
-  var assessH=assessLines.length?assessLines.length*42+110:0;
-  var height=400+64+tableH+assessH+300;
-  var canvas=document.createElement("canvas");
-  canvas.width=W;canvas.height=height;
-  var ctx=canvas.getContext("2d");
-  ctx.fillStyle="#ffffff";ctx.fillRect(0,0,W,height);
-  ctx.fillStyle="#2D4839";ctx.fillRect(0,0,W,210);
-  ctx.fillStyle="#426E55";ctx.fillRect(0,210,W,8);
-  ctx.fillStyle="#ffffff";ctx.font="800 58px 'Be Vietnam Pro', system-ui, sans-serif";
-  ctx.fillText("HÓA ĐƠN HỌC PHÍ",PAD,108);
-  ctx.font="500 30px 'Be Vietnam Pro', system-ui, sans-serif";ctx.fillStyle="#BFE0CF";
-  ctx.fillText(subjectLine(student),PAD,164);
-  var y=292;
-  ctx.fillStyle="#2D4839";ctx.font="700 34px 'Be Vietnam Pro', system-ui, sans-serif";
-  ctx.fillText("Học sinh: "+student.name,PAD,y);
-  ctx.font="400 29px 'Be Vietnam Pro', system-ui, sans-serif";ctx.fillStyle="#5C7263";
-  y+=48;
-  var first=sessions[0],last=sessions[sessions.length-1];
-  ctx.fillText("Từ "+fmtDate(first.date)+" đến "+fmtDate(todayISO)+" · "+sessions.length+" buổi",PAD,y);
-  y+=60;
-  ctx.fillStyle="#EAF4DC";ctx.fillRect(PAD,y,W-PAD*2,64);
-  ctx.fillStyle="#2D4839";ctx.font="700 26px 'Be Vietnam Pro', system-ui, sans-serif";
-  ctx.fillText("BUỔI HỌC",PAD+24,y+42);
-  ctx.fillText("NỘI DUNG BUỔI HỌC",contentX,y+42);
-  y+=64;
-  sessions.forEach(function(s,i){
-    var h=rowHeights[i];
-    if(i%2===1){ctx.fillStyle="#FFFDF2";ctx.fillRect(PAD,y,W-PAD*2,h);}
-    ctx.fillStyle="#2D4839";ctx.font="700 29px 'Be Vietnam Pro', system-ui, sans-serif";
-    ctx.fillText(weekdayLabel(s.date)+" "+fmtDate(s.date),PAD+24,y+44);
-    ctx.font="400 26px 'Be Vietnam Pro', system-ui, sans-serif";ctx.fillStyle="#5C7263";
-    if(s.time)ctx.fillText(s.time+(s.endTime?" – "+s.endTime:""),PAD+24,y+82);
-    ctx.fillStyle="#2D4839";ctx.font="400 29px 'Be Vietnam Pro', system-ui, sans-serif";
-    rowLines[i].forEach(function(line,j){ctx.fillText(line,contentX,y+44+j*40);});
-    y+=h;
-    ctx.strokeStyle="#E7DFC8";ctx.beginPath();ctx.moveTo(PAD,y);ctx.lineTo(W-PAD,y);ctx.stroke();
+function roundRectPath(ctx,x,y,w,h,r){
+  r=Math.min(r,w/2,h/2);
+  ctx.beginPath();
+  ctx.moveTo(x+r,y);
+  ctx.arcTo(x+w,y,x+w,y+h,r);
+  ctx.arcTo(x+w,y+h,x,y+h,r);
+  ctx.arcTo(x,y+h,x,y,r);
+  ctx.arcTo(x,y,x+w,y,r);
+  ctx.closePath();
+}
+function heartPath(ctx,cx,cy,s){
+  ctx.beginPath();
+  ctx.moveTo(cx,cy+s*0.85);
+  ctx.bezierCurveTo(cx-s*1.25,cy+s*0.1,cx-s*0.95,cy-s*0.95,cx,cy-s*0.3);
+  ctx.bezierCurveTo(cx+s*0.95,cy-s*0.95,cx+s*1.25,cy+s*0.1,cx,cy+s*0.85);
+  ctx.closePath();
+}
+function drawCloud(ctx,x,y,s,color){
+  ctx.fillStyle=color;
+  [[0,0,62],[58,-16,48],[112,0,56],[56,14,58]].forEach(function(p){
+    ctx.beginPath();
+    ctx.ellipse(x+p[0]*s,y+p[1]*s,p[2]*s,p[2]*0.52*s,0,0,Math.PI*2);
+    ctx.fill();
   });
-  if(assessLines.length){
-    y+=36;
-    ctx.fillStyle="#FDEBF0";ctx.fillRect(PAD,y,W-PAD*2,assessH-36);
-    ctx.fillStyle="#A94E6C";ctx.font="800 28px 'Be Vietnam Pro', system-ui, sans-serif";
-    ctx.fillText("Đánh giá",PAD+24,y+46);
-    ctx.fillStyle="#2D4839";ctx.font="400 29px 'Be Vietnam Pro', system-ui, sans-serif";
-    assessLines.forEach(function(line,j){ctx.fillText(line,PAD+24,y+92+j*42);});
-    y+=assessH-36;
+}
+function drawScallopBorder(ctx,W,H){
+  var r=47,step=r*2;
+  ctx.fillStyle="#F19BB8";
+  for(var x=r;x<W+r;x+=step){
+    ctx.beginPath();ctx.arc(x,0,r,0,Math.PI*2);ctx.fill();
+    ctx.beginPath();ctx.arc(x,H,r,0,Math.PI*2);ctx.fill();
   }
-  var total=sessions.reduce(function(a,s){return a+sessionFee(s,student);},0);
-  y+=64;
-  ctx.fillStyle="#2D4839";ctx.font="700 30px 'Be Vietnam Pro', system-ui, sans-serif";
-  ctx.fillText("Học phí mỗi buổi",PAD,y);
-  ctx.textAlign="right";ctx.fillText(fmtMoney(sessionFee(sessions[0],student)),W-PAD,y);ctx.textAlign="left";
-  y+=52;
-  ctx.font="800 36px 'Be Vietnam Pro', system-ui, sans-serif";ctx.fillStyle="#426E55";
-  ctx.fillText("Tổng cộng",PAD,y);
-  ctx.textAlign="right";ctx.fillText(fmtMoney(total),W-PAD,y);ctx.textAlign="left";
-  y+=64;
-  ctx.font="400 26px 'Be Vietnam Pro', system-ui, sans-serif";ctx.fillStyle="#5C7263";
-  ctx.fillText("Ngày xuất hóa đơn: "+fmtDate(todayISO),PAD,y);
-  return canvas;
+  ctx.fillStyle="rgba(255,255,255,.92)";
+  for(var hx=r;hx<W+r;hx+=step){
+    heartPath(ctx,hx,23,11);ctx.fill();
+    heartPath(ctx,hx,H-23,11);ctx.fill();
+  }
+}
+function ellipsize(ctx,text,maxWidth){
+  if(ctx.measureText(text).width<=maxWidth)return text;
+  var t=text;
+  while(t.length>1&&ctx.measureText(t+"…").width>maxWidth)t=t.slice(0,-1);
+  return t+"…";
+}
+function loadQrImage(){
+  return new Promise(function(resolve){
+    var src=state.invoiceQr;
+    if(!src){resolve(null);return;}
+    var img=new Image();
+    img.onload=function(){resolve(img);};
+    img.onerror=function(){resolve(null);};
+    img.src=src;
+  });
+}
+function drawInvoiceCanvas(student,sessions,preview){
+  return loadQrImage().then(function(qrImg){
+    var W=1754,H=1240;
+    var canvas=document.createElement("canvas");
+    canvas.width=W;canvas.height=H;
+    var ctx=canvas.getContext("2d");
+    var FONT="'Be Vietnam Pro', system-ui, sans-serif";
+    ctx.fillStyle="#FFFDF6";ctx.fillRect(0,0,W,H);
+    drawCloud(ctx,120,150,1.15,"rgba(251,211,222,.55)");
+    drawCloud(ctx,W-330,140,1.05,"rgba(251,211,222,.55)");
+    drawCloud(ctx,90,H-120,0.9,"rgba(234,244,220,.8)");
+    drawCloud(ctx,W-300,H-110,0.85,"rgba(251,211,222,.45)");
+
+    var total=sessions.reduce(function(a,s){return a+sessionFee(s,student);},0);
+    var first=parseISO(sessions[0].date),last=parseISO(sessions[sessions.length-1].date);
+    var monthLine=(first.getMonth()===last.getMonth()&&first.getFullYear()===last.getFullYear())
+      ?"Tháng "+(first.getMonth()+1)+"/"+first.getFullYear()
+      :"Tháng "+(first.getMonth()+1)+"/"+first.getFullYear()+" – "+(last.getMonth()+1)+"/"+last.getFullYear();
+    if(student.subject)monthLine+=" · Gia sư "+student.subject;
+
+    ctx.textAlign="center";
+    ctx.fillStyle="#CE5F86";
+    ctx.font="900 104px "+FONT;
+    ctx.fillText("Phiếu học phí",W/2,196);
+    ctx.fillStyle="#426E55";
+    ctx.font="700 41px "+FONT;
+    ctx.fillText(monthLine,W/2,262);
+    ctx.fillStyle="#2D4839";
+    ctx.font="600 39px "+FONT;
+    ctx.fillText("Kính gửi phụ huynh em "+student.name
+      +(student.classLabel?" · Lớp "+student.classLabel:""),W/2,320);
+    ctx.textAlign="left";
+
+    var leftX=90,leftW=1020,rightX=1150,rightW=514;
+    var headY=392,tableY=424,bottomY=1128;
+    ctx.fillStyle="#A94E6C";
+    ctx.font="900 46px "+FONT;
+    ctx.fillText("I. Các buổi học",leftX,headY);
+    ctx.fillText("II. Chuyển khoản",rightX,headY);
+
+    /* Bảng buổi học: chỉ ghi ngày, không ghi giờ. */
+    var headerH=66,totalH=84;
+    var rowsArea=bottomY-tableY-headerH-totalH;
+    var rowH=Math.min(140,rowsArea/sessions.length);
+    var tableH=headerH+rowH*sessions.length+totalH;
+    var colDateW=300,colFeeW=240,colContentW=leftW-colDateW-colFeeW;
+    ctx.save();
+    roundRectPath(ctx,leftX,tableY,leftW,tableH,26);
+    ctx.clip();
+    ctx.fillStyle="#CB748E";
+    ctx.fillRect(leftX,tableY,leftW,headerH);
+    ctx.fillStyle="#ffffff";
+    ctx.font="800 32px "+FONT;
+    ctx.fillText("Ngày học",leftX+28,tableY+44);
+    ctx.fillText("Nội dung",leftX+colDateW+24,tableY+44);
+    ctx.textAlign="right";
+    ctx.fillText("Học phí",leftX+leftW-28,tableY+44);
+    ctx.textAlign="left";
+    sessions.forEach(function(s,i){
+      var y=tableY+headerH+i*rowH;
+      ctx.fillStyle=i%2===0?"#FDEBF0":"#FFF5F8";
+      ctx.fillRect(leftX,y,leftW,rowH);
+      var dateFont=Math.max(17,Math.min(31,rowH*0.42));
+      ctx.fillStyle="#2D4839";
+      ctx.font="700 "+dateFont+"px "+FONT;
+      ctx.fillText(fmtDate(s.date),leftX+28,y+rowH/2+dateFont*0.36);
+      /* Nội dung: thu nhỏ chữ dần để vừa hàng, tối đa 2 dòng. */
+      var content=sessionContent(s).trim()||"—";
+      var maxLines=rowH>=62?2:1,lines=null,cFont=31;
+      for(var f=31;f>=17;f-=2){
+        ctx.font="500 "+f+"px "+FONT;
+        var wrapped=wrapCanvasText(ctx,content,colContentW-44);
+        if(wrapped.length<=maxLines&&wrapped.length*f*1.25<=rowH-14){
+          lines=wrapped;cFont=f;break;
+        }
+      }
+      if(!lines){
+        cFont=17;
+        ctx.font="500 "+cFont+"px "+FONT;
+        lines=wrapCanvasText(ctx,content,colContentW-44).slice(0,maxLines);
+        lines[lines.length-1]=ellipsize(ctx,lines[lines.length-1],colContentW-44);
+      }
+      ctx.font="500 "+cFont+"px "+FONT;
+      var lineH=cFont*1.25;
+      var startY=y+rowH/2-(lines.length-1)*lineH/2+cFont*0.36;
+      lines.forEach(function(line,j){
+        ctx.fillText(line,leftX+colDateW+24,startY+j*lineH);
+      });
+      ctx.font="700 "+dateFont+"px "+FONT;
+      ctx.textAlign="right";
+      ctx.fillText(fmtMoney(sessionFee(s,student)),leftX+leftW-28,y+rowH/2+dateFont*0.36);
+      ctx.textAlign="left";
+    });
+    var totalY=tableY+headerH+rowH*sessions.length;
+    ctx.fillStyle="#C4DEAC";
+    ctx.fillRect(leftX,totalY,leftW,totalH);
+    ctx.fillStyle="#2D4839";
+    ctx.font="800 37px "+FONT;
+    ctx.fillText("Tổng học phí · "+sessions.length+" buổi",leftX+28,totalY+totalH/2+13);
+    ctx.textAlign="right";
+    ctx.font="900 40px "+FONT;
+    ctx.fillText(fmtMoney(total),leftX+leftW-28,totalY+totalH/2+14);
+    ctx.textAlign="left";
+    ctx.restore();
+
+    /* Hộp chuyển khoản bên phải luôn cao hết cột để QR đủ lớn quét được,
+       kể cả khi phiếu chỉ có một vài buổi. */
+    var boxY=tableY,boxH=bottomY-tableY;
+    ctx.fillStyle="#FDEBF0";
+    roundRectPath(ctx,rightX,boxY,rightW,boxH,34);
+    ctx.fill();
+    var cx=rightX+rightW/2;
+    var showQrBox=!!qrImg||preview;
+    var textBlockH=44+18+66+22+86;
+    var qrSize=showQrBox?Math.min(rightW-150,boxH-textBlockH-96):0;
+    if(qrSize<0)qrSize=0;
+    var blockH=(showQrBox&&qrSize>0?qrSize+30:0)+textBlockH;
+    var y=boxY+(boxH-blockH)/2;
+    if(showQrBox&&qrSize>0){
+      var qrX=cx-qrSize/2;
+      if(qrImg){
+        ctx.fillStyle="#ffffff";
+        roundRectPath(ctx,qrX-14,y-14,qrSize+28,qrSize+28,22);
+        ctx.fill();
+        var scale=Math.min(qrSize/qrImg.width,qrSize/qrImg.height);
+        var dw=qrImg.width*scale,dh=qrImg.height*scale;
+        ctx.drawImage(qrImg,cx-dw/2,y+(qrSize-dh)/2,dw,dh);
+      }else{
+        ctx.strokeStyle="#D698AB";
+        ctx.lineWidth=3;
+        ctx.setLineDash([12,9]);
+        roundRectPath(ctx,qrX,y,qrSize,qrSize,22);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle="#CB748E";
+        ctx.font="800 40px "+FONT;
+        ctx.textAlign="center";
+        ctx.fillText("QR",cx,y+qrSize/2+14);
+        ctx.textAlign="left";
+      }
+      y+=qrSize+30;
+    }
+    ctx.textAlign="center";
+    ctx.fillStyle="#426E55";
+    ctx.font="800 37px "+FONT;
+    ctx.fillText("Quét mã để chuyển khoản",cx,y+37);
+    y+=44+18;
+    ctx.fillStyle="#2D4839";
+    ctx.font="900 58px "+FONT;
+    ctx.fillText(fmtMoney(total),cx,y+58);
+    y+=66+22;
+    ctx.fillStyle="#CE5F86";
+    ctx.font="800 36px "+FONT;
+    ctx.fillText("Em cảm ơn anh/chị",cx,y+36);
+    ctx.fillText("đã tin tưởng ạ ♡",cx,y+80);
+    ctx.textAlign="left";
+
+    drawScallopBorder(ctx,W,H);
+    return canvas;
+  });
+}
+function paintInvoicePreview(){
+  var target=document.getElementById("invoicePreview");
+  if(!target)return;
+  var student=tutorStudentId?studentById(tutorStudentId):null;
+  if(!student)return;
+  var sessions=studentSessions(student.id).filter(isUnpaidDue);
+  if(!sessions.length)return;
+  drawInvoiceCanvas(student,sessions,true).then(function(src){
+    var cur=document.getElementById("invoicePreview");
+    if(cur)cur.getContext("2d").drawImage(src,0,0);
+  });
 }
 function canvasToPdfBlob(canvas){
   return new Promise(function(resolve,reject){
@@ -2076,7 +2246,7 @@ function canvasToPdfBlob(canvas){
       if(!blob){reject(new Error("canvas"));return;}
       blob.arrayBuffer().then(function(buf){
         var jpeg=new Uint8Array(buf);
-        var pageW=595,pageH=Math.round(595*canvas.height/canvas.width);
+        var pageW=842,pageH=595; /* A4 ngang */
         var enc=new TextEncoder();
         var parts=[],offsets=[],len=0;
         function push(data){
@@ -2120,25 +2290,27 @@ function exportInvoice(kind){
   if(!student)return;
   var sessions=studentSessions(student.id).filter(isUnpaidDue);
   if(!sessions.length){toast("Không có buổi nào chưa thanh toán");return;}
-  var canvas=drawInvoiceCanvas(student,sessions);
-  var base="hoa-don-"+todayISO;
+  var base="phieu-hoc-phi-"+todayISO;
   function done(){
     sessions.forEach(function(s){s.paid=true;});
     save();render();
-    toast("Đã xuất hóa đơn và đánh dấu đã trả");
+    toast("Đã xuất phiếu và đánh dấu đã trả");
   }
-  if(kind==="png"){
-    canvas.toBlob(function(blob){
-      if(blob){downloadBlob(blob,base+".png");done();}
-      else toast("Chưa xuất được hóa đơn");
-    },"image/png");
-  }else{
-    canvasToPdfBlob(canvas).then(function(blob){
-      downloadBlob(blob,base+".pdf");done();
-    }).catch(function(){toast("Chưa xuất được hóa đơn");});
-  }
+  var fontsReady=(document.fonts&&document.fonts.ready)?document.fonts.ready:Promise.resolve();
+  fontsReady.catch(function(){}).then(function(){return drawInvoiceCanvas(student,sessions,false);})
+  .then(function(canvas){
+    if(kind==="png"){
+      canvas.toBlob(function(blob){
+        if(blob){downloadBlob(blob,base+".png");done();}
+        else toast("Chưa xuất được phiếu");
+      },"image/png");
+    }else{
+      canvasToPdfBlob(canvas).then(function(blob){
+        downloadBlob(blob,base+".pdf");done();
+      }).catch(function(){toast("Chưa xuất được phiếu");});
+    }
+  }).catch(function(){toast("Chưa xuất được phiếu");});
 }
-
 /* ================= Lịch trình ================= */
 function renderSchedule(){
   var sorted=state.events.slice().sort(function(a,b){return (a.date+a.time)<(b.date+b.time)?-1:1;});
@@ -2261,6 +2433,8 @@ var RENDER={home:renderHome,study:renderStudy,tutor:renderTutor,schedule:renderS
 function render(){
   renderNav();
   document.getElementById("main").innerHTML='<section class="view active">'+RENDER[currentView]()+'</section>';
+  paintInvoicePreview();
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(paintInvoicePreview);
 }
 function formData(form){
   var out={}; new FormData(form).forEach(function(v,k){out[k]=String(v).trim();}); return out;
@@ -2490,6 +2664,7 @@ main.addEventListener("click",function(e){
   }
   else if(act==="invoice-pdf"){ exportInvoice("pdf"); return; }
   else if(act==="invoice-png"){ exportInvoice("png"); return; }
+  else if(act==="invoice-qr-del"){ state.invoiceQr=""; save(); toast("Đã xóa QR"); }
   else return;
   render();
   if(/-edit$/.test(act)) main.scrollTop=0;
@@ -2498,6 +2673,32 @@ main.addEventListener("click",function(e){
 var pendingFileContent="";
 main.addEventListener("change",function(e){
   var el=e.target;
+  if(el.id==="invoiceQrInput"){
+    var qrFile=el.files&&el.files[0];
+    if(!qrFile)return;
+    var qrReader=new FileReader();
+    qrReader.onload=function(){
+      var img=new Image();
+      img.onload=function(){
+        var maxSide=900;
+        var scale=Math.min(1,maxSide/Math.max(img.width,img.height));
+        var c=document.createElement("canvas");
+        c.width=Math.max(1,Math.round(img.width*scale));
+        c.height=Math.max(1,Math.round(img.height*scale));
+        var cx2=c.getContext("2d");
+        cx2.fillStyle="#ffffff";cx2.fillRect(0,0,c.width,c.height);
+        cx2.drawImage(img,0,0,c.width,c.height);
+        state.invoiceQr=c.toDataURL("image/png");
+        save();render();
+        toast("Đã đính kèm QR");
+      };
+      img.onerror=function(){toast("Chưa đọc được ảnh QR");};
+      img.src=String(qrReader.result||"");
+    };
+    qrReader.onerror=function(){toast("Chưa đọc được ảnh QR");};
+    qrReader.readAsDataURL(qrFile);
+    return;
+  }
   if(el.id==="file-content-input"){
     var file=el.files&&el.files[0];
     if(!file)return;
