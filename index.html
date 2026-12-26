@@ -223,6 +223,11 @@ table.tbl input[type="checkbox"]{width:20px;height:20px;min-height:0;accent-colo
 .donut-wrap{display:flex;flex-wrap:wrap;gap:22px;align-items:center;justify-content:center}
 .donut-legend{display:flex;flex-direction:column;gap:9px;font-weight:700;font-size:.94rem}
 .donut-legend .sw{display:inline-block;width:14px;height:14px;border-radius:4px;margin-right:8px;vertical-align:-2px}
+.overview-hero{display:grid;grid-template-columns:230px minmax(0,1fr);gap:24px;align-items:center}
+.overview-hero .donut-wrap{flex-direction:column;flex-wrap:nowrap;gap:8px}
+.overview-hero .donut-wrap svg{max-width:100%;height:auto}
+.overview-hero .stat-grid{grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr))}
+@media (max-width:760px){.overview-hero{grid-template-columns:minmax(0,1fr)}}
 .chart-box{width:100%;overflow:hidden}.chart-box svg{width:100%;height:auto}
 .elective-row{display:flex;align-items:center;gap:12px;padding:11px 4px;border-bottom:1px dashed var(--line);cursor:pointer;min-width:0}
 .elective-row:last-child{border-bottom:0}
@@ -965,8 +970,7 @@ function totalProgrammeCredits(){
 var STUDY_NAV=[
  {id:"overview",label:"Tổng quan"},{id:"notes",label:"Lưu ý môn học"},
  {id:"grades",label:"Điểm & GPA"},{id:"curriculum",label:"Chương trình đào tạo"},
- {id:"plan",label:"Kế hoạch đăng ký"},{id:"goal",label:"Mục tiêu GPA"},
- {id:"progress",label:"Tiến độ học tập"}
+ {id:"plan",label:"Kế hoạch đăng ký"},{id:"goal",label:"Mục tiêu GPA"}
 ];
 var studyView="overview";
 var openSubject=null;
@@ -981,13 +985,13 @@ function statCard(label,value,note,cls){
     +'<div class="st-val">'+value+'</div><div class="st-note">'+note+'</div></div>';
 }
 function renderStudy(){
+  if(!STUDY_NAV.some(function(v){return v.id===studyView;}))studyView="overview";
   var body="";
   if(studyView==="notes")body=renderStudyNotes();
   else if(studyView==="grades")body=renderGrades();
   else if(studyView==="curriculum")body=renderCurriculum();
   else if(studyView==="plan")body=renderPlan();
   else if(studyView==="goal")body=renderGoalGpa();
-  else if(studyView==="progress")body=renderProgress();
   else body=renderOverview();
   var title=(STUDY_NAV.find(function(v){return v.id===studyView;})||STUDY_NAV[0]).label;
   return headHTML(esc(title))+studyChips()+body;
@@ -996,9 +1000,10 @@ function renderOverview(){
   var groups=semesterGroups();
   var cumulative=totalsOf(state.subjects);
   var total=totalProgrammeCredits();
-  var pct=total?Math.max(0,Math.min(100,cumulative.credits/total*100)):0;
   var current=groups.find(function(g){return g.status==="current";});
   var upcoming=groups.find(function(g){return g.status==="upcoming";});
+  var counts={completed:0,current:0,upcoming:0};
+  groups.forEach(function(g){g.list.forEach(function(s){counts[courseStatus(s,g.status)]++;});});
   function courseList(g,empty){
     if(!g)return '<p class="meta" style="font-weight:700;color:var(--ink-soft)">'+empty+'</p>';
     return '<p style="font-weight:800;color:var(--green-2);margin:0 0 4px">'+esc(g.label)+'</p>'
@@ -1010,30 +1015,43 @@ function renderOverview(){
       }).join("");
   }
   var cards=[
-    ["grades","Điểm & GPA",cumulative.gpa==null?"Bảng điểm từng học kỳ":"GPA tích lũy "+fmt2(cumulative.gpa)+" · "+bandOf(cumulative.gpa).label],
+    ["grades","Điểm & GPA","Bảng điểm từng học kỳ"],
     ["notes","Lưu ý môn học",state.subjects.filter(function(s){return s.teacher||s.schedule||s.note||s.link;}).length+" môn có lưu ý"],
-    ["curriculum","Chương trình đào tạo",fmtScore(total)+" tín chỉ toàn khóa · đã tích lũy "+fmtScore(cumulative.credits)+" TC"],
+    ["curriculum","Chương trình đào tạo","Bảy khối kiến thức toàn khóa"],
     ["plan","Kế hoạch đăng ký","Kỳ 5 tới kỳ 8 · môn tự chọn tự tick"],
-    ["goal","Mục tiêu GPA",num(state.gpaTarget)!=null?"Đang hướng tới GPA "+fmt2(num(state.gpaTarget)):"Đặt GPA tốt nghiệp mong muốn"],
-    ["progress","Tiến độ học tập","Đã đi "+fmtScore(Math.round(pct*10)/10)+"% toàn khóa"]
+    ["goal","Mục tiêu GPA",num(state.gpaTarget)!=null?"Đang hướng tới GPA "+fmt2(num(state.gpaTarget)):"Đặt GPA tốt nghiệp mong muốn"]
   ].map(function(c){
     return '<button type="button" class="nav-card" data-act="study-view" data-view="'+c[0]+'">'
       +'<span class="nc-ico">'+ICONS.study+'</span><span style="min-width:0"><span class="nc-label">'+c[1]+'</span>'
       +'<span class="nc-note" style="display:block">'+esc(c[2])+'</span></span></button>';
   }).join("");
-  return '<section class="panel" style="margin-top:0"><div class="stat-grid">'
+  var line=lineChartSVG(groups);
+  return '<section class="panel" style="margin-top:0"><div class="overview-hero">'
+    +'<div class="donut-wrap">'+donutSVG(cumulative.credits,total)
+    +'<div class="donut-legend">'
+    +'<span><span class="sw" style="background:#73986F"></span>Đã tích lũy</span>'
+    +'<span><span class="sw" style="background:#EED4DB"></span>Còn lại: '+fmtScore(Math.max(0,total-cumulative.credits))+' TC</span>'
+    +'</div></div>'
+    +'<div class="stat-grid">'
     +statCard("GPA tích lũy",fmt2(cumulative.gpa),cumulative.gpa==null?"Chưa có điểm":bandOf(cumulative.gpa).label)
     +statCard("Trung bình hệ 10",fmt2(cumulative.average10),cumulative.grade10Credits?fmtScore(cumulative.grade10Credits)+" tín chỉ có điểm hệ 10":"Chưa có điểm hệ 10","pink")
-    +statCard("Tín chỉ đã tích lũy",fmtScore(cumulative.credits)+"/"+fmtScore(total),fmtScore(Math.round(pct*10)/10)+"% toàn khóa","cream")
-    +statCard("Học kỳ đang học",current?esc(current.label):"—",upcoming?"Sắp tới: "+esc(upcoming.label):"Chưa xếp kỳ sắp tới")
-    +'</div><div style="margin-top:18px"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-weight:800">'
-    +'<span>Tiến độ toàn khóa</span><span>'+fmtScore(cumulative.credits)+" / "+fmtScore(total)+" tín chỉ · "+fmtScore(Math.round(pct*10)/10)+'%</span></div>'
-    +'<div class="progress-bar"><div class="progress-fill" style="width:'+pct+'%"></div></div></div></section>'
-    +'<div class="nav-cards">'+cards+'</div>'
+    +statCard("Học kỳ đang học",current?esc(current.label):"—",upcoming?"Sắp tới: "+esc(upcoming.label):"Chưa xếp kỳ sắp tới","cream")
+    +'</div></div></section>'
+    +'<div class="stat-grid" style="margin-top:18px">'
+    +statCard("Môn đã học",String(counts.completed),"Hoàn thành")
+    +statCard("Môn đang học",String(counts.current),"Đang học","pink")
+    +statCard("Môn chưa học",String(counts.upcoming),"Chưa học","cream")
+    +'</div>'
+    +(groups.length?'<section class="panel"><h3>Tín chỉ theo <span class="accent">năm và học kỳ</span></h3>'
+      +'<div class="chart-box">'+barChartSVG(groups)+'</div>'
+      +'<p style="font-weight:700;color:var(--ink-soft);margin:6px 0 0"><span class="sw" style="display:inline-block;width:13px;height:13px;border-radius:4px;background:#73986F;vertical-align:-2px"></span> Đã có điểm &nbsp; <span class="sw" style="display:inline-block;width:13px;height:13px;border-radius:4px;background:#EED4DB;vertical-align:-2px"></span> Đã nhập</p></section>':"")
+    +(line?'<section class="panel"><h3>GPA tích lũy qua <span class="accent">các học kỳ</span></h3>'
+      +'<div class="chart-box">'+line+'</div></section>':"")
     +'<div class="two-col" style="margin-top:22px">'
     +'<section class="panel"><h3>Đang <span class="accent">học</span></h3>'+courseList(current,"Chưa có học kỳ nào đang học.")+'</section>'
     +'<section class="panel"><h3>Sắp <span class="accent">học</span></h3>'+courseList(upcoming,"Chưa xếp môn cho học kỳ sắp tới.")+'</section>'
-    +'</div>';
+    +'</div>'
+    +'<div class="nav-cards">'+cards+'</div>';
 }
 function renderStudyNotes(){
   var notes=state.subjects.filter(function(s){return s.teacher||s.schedule||s.room||s.note||s.link;});
@@ -1462,32 +1480,6 @@ function lineChartSVG(groups){
   parts.push('</svg>');
   return parts.join("");
 }
-function renderProgress(){
-  var groups=semesterGroups();
-  var cumulative=totalsOf(state.subjects);
-  var total=totalProgrammeCredits();
-  var counts={completed:0,current:0,upcoming:0};
-  groups.forEach(function(g){g.list.forEach(function(s){counts[courseStatus(s,g.status)]++;});});
-  return '<section class="panel" style="margin-top:0"><h3 style="text-align:center">Tiến độ <span class="accent">học tập</span></h3>'
-    +'<div class="donut-wrap">'+donutSVG(cumulative.credits,total)
-    +'<div class="donut-legend">'
-    +'<span><span class="sw" style="background:#73986F"></span>Đã tích lũy: '+fmtScore(cumulative.credits)+' TC</span>'
-    +'<span><span class="sw" style="background:#EED4DB"></span>Còn lại: '+fmtScore(Math.max(0,total-cumulative.credits))+' TC</span>'
-    +'<span>GPA tích lũy: <b>'+fmt2(cumulative.gpa)+'</b>'+(cumulative.gpa!=null?" · "+bandOf(cumulative.gpa).label:"")+'</span>'
-    +'<span>Trung bình hệ 10: <b>'+fmt2(cumulative.average10)+'</b></span>'
-    +'</div></div></section>'
-    +'<div class="stat-grid" style="margin-top:18px">'
-    +statCard("Môn đã học",String(counts.completed),"Hoàn thành")
-    +statCard("Môn đang học",String(counts.current),"Đang học","pink")
-    +statCard("Môn chưa học",String(counts.upcoming),"Chưa học","cream")
-    +'</div>'
-    +(groups.length?'<section class="panel"><h3>Tín chỉ theo <span class="accent">năm và học kỳ</span></h3>'
-      +'<div class="chart-box">'+barChartSVG(groups)+'</div>'
-      +'<p style="font-weight:700;color:var(--ink-soft);margin:6px 0 0"><span class="sw" style="display:inline-block;width:13px;height:13px;border-radius:4px;background:#73986F;vertical-align:-2px"></span> Đã có điểm &nbsp; <span class="sw" style="display:inline-block;width:13px;height:13px;border-radius:4px;background:#EED4DB;vertical-align:-2px"></span> Đã nhập</p></section>':"")
-    +(lineChartSVG(groups)?'<section class="panel"><h3>GPA tích lũy qua <span class="accent">các học kỳ</span></h3>'
-      +'<div class="chart-box">'+lineChartSVG(groups)+'</div></section>':"");
-}
-
 /* ================= Dạy gia sư ================= */
 var tutorStudentId=null;
 var tutorTab="lich";
