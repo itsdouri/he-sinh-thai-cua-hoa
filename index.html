@@ -223,11 +223,6 @@ table.tbl input[type="checkbox"]{width:20px;height:20px;min-height:0;accent-colo
 .donut-wrap{display:flex;flex-wrap:wrap;gap:22px;align-items:center;justify-content:center}
 .donut-legend{display:flex;flex-direction:column;gap:9px;font-weight:700;font-size:.94rem}
 .donut-legend .sw{display:inline-block;width:14px;height:14px;border-radius:4px;margin-right:8px;vertical-align:-2px}
-.overview-hero{display:grid;grid-template-columns:230px minmax(0,1fr);gap:24px;align-items:center}
-.overview-hero .donut-wrap{flex-direction:column;flex-wrap:nowrap;gap:8px}
-.overview-hero .donut-wrap svg{max-width:100%;height:auto}
-.overview-hero .stat-grid{grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr))}
-@media (max-width:760px){.overview-hero{grid-template-columns:minmax(0,1fr)}}
 .chart-box{width:100%;overflow:hidden}.chart-box svg{width:100%;height:auto}
 .elective-row{display:flex;align-items:center;gap:12px;padding:11px 4px;border-bottom:1px dashed var(--line);cursor:pointer;min-width:0}
 .elective-row:last-child{border-bottom:0}
@@ -1026,16 +1021,11 @@ function renderOverview(){
       +'<span class="nc-note" style="display:block">'+esc(c[2])+'</span></span></button>';
   }).join("");
   var line=lineChartSVG(groups);
-  return '<section class="panel" style="margin-top:0"><div class="overview-hero">'
+  return '<section class="panel" style="margin-top:0">'
     +'<div class="donut-wrap">'+donutSVG(cumulative.credits,total)
     +'<div class="donut-legend">'
     +'<span><span class="sw" style="background:#73986F"></span>Đã tích lũy</span>'
     +'<span><span class="sw" style="background:#EED4DB"></span>Còn lại: '+fmtScore(Math.max(0,total-cumulative.credits))+' TC</span>'
-    +'</div></div>'
-    +'<div class="stat-grid">'
-    +statCard("GPA tích lũy",fmt2(cumulative.gpa),cumulative.gpa==null?"Chưa có điểm":bandOf(cumulative.gpa).label)
-    +statCard("Trung bình hệ 10",fmt2(cumulative.average10),cumulative.grade10Credits?fmtScore(cumulative.grade10Credits)+" tín chỉ có điểm hệ 10":"Chưa có điểm hệ 10","pink")
-    +statCard("Học kỳ đang học",current?esc(current.label):"—",upcoming?"Sắp tới: "+esc(upcoming.label):"Chưa xếp kỳ sắp tới","cream")
     +'</div></div></section>'
     +'<div class="stat-grid" style="margin-top:18px">'
     +statCard("Môn đã học",String(counts.completed),"Hoàn thành")
