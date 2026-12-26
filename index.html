@@ -289,7 +289,7 @@ table.tbl input[type="checkbox"]{width:20px;height:20px;min-height:0;accent-colo
 .weekday-pick{display:flex;flex-wrap:wrap;gap:7px}
 .weekday-pick label{flex-direction:row;align-items:center;gap:6px;background:#fff;border:1.5px solid var(--line);border-radius:999px;padding:8px 13px;cursor:pointer}
 .weekday-pick input{width:18px;height:18px;min-height:0;accent-color:var(--green-2);padding:0}
-.invoice-preview{display:block;width:100%;height:auto;border-radius:18px;border:1.5px solid var(--line);box-shadow:var(--shadow);background:#fff;margin-top:16px}.qr-thumb{width:54px;height:54px;object-fit:contain;background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:4px}.invoice-total{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;background:var(--green-soft);border-radius:16px;padding:15px 18px;margin-top:14px;font-weight:900;color:var(--green-3)}
+.invoice-preview{display:block;width:100%;height:auto;border-radius:18px;border:1.5px solid var(--line);box-shadow:var(--shadow);background:#fff;margin-top:12px;cursor:pointer}.qr-thumb{width:54px;height:54px;object-fit:contain;background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:4px}.qr-thumb-btn{border:0;background:transparent;padding:0;border-radius:12px;line-height:0}.invoice-toolbar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;background:var(--pink-soft);border:1.5px solid var(--pink-3);border-radius:16px;padding:14px 16px;margin-top:18px;font-weight:900;color:var(--green-3)}.invoice-qr-btn{min-height:50px;padding:12px 24px;font-size:1rem;box-shadow:0 6px 16px rgba(203,116,142,.35)}
 @media (max-width:1380px){.week{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media (max-width:1100px){
   .sidebar{width:212px;flex-basis:212px;padding:18px 11px calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
@@ -1949,10 +1949,12 @@ function renderExamsTab(student,special){
     +fileFormHTML(student,"exam",special?special.id:"gk1");
 }
 function qrControlsHTML(){
-  return (state.invoiceQr?'<img class="qr-thumb" src="'+esc(state.invoiceQr)+'" alt="Mã QR chuyển khoản">':"")
-    +'<label class="btn btn-soft" style="flex-direction:row;align-items:center;cursor:pointer">'
-    +(state.invoiceQr?"Đổi QR":"Đính kèm QR")
-    +'<input type="file" id="invoiceQrInput" accept="image/*" aria-label="'+(state.invoiceQr?"Đổi QR":"Đính kèm QR")+'" hidden></label>'
+  return (state.invoiceQr
+      ?'<button type="button" class="qr-thumb-btn" data-act="invoice-qr-pick" title="Bấm để đổi QR" aria-label="Bấm để đổi QR"><img class="qr-thumb" src="'+esc(state.invoiceQr)+'" alt="Mã QR chuyển khoản"></button>'
+      :"")
+    +'<button type="button" class="btn btn-pink invoice-qr-btn" data-act="invoice-qr-pick">'
+    +(state.invoiceQr?"Đổi QR":"Đính kèm mã QR")+'</button>'
+    +'<input type="file" id="invoiceQrInput" accept="image/*" aria-label="'+(state.invoiceQr?"Đổi QR":"Đính kèm mã QR")+'" hidden>'
     +(state.invoiceQr?'<button type="button" class="btn btn-soft" data-act="invoice-qr-del">Xóa QR</button>':"");
 }
 function renderInvoiceTab(student){
@@ -1981,12 +1983,12 @@ function renderInvoiceTab(student){
     +'</div>'
     +'<h4 style="margin:20px 0 2px;font-weight:900;color:var(--green-3)">Chưa thanh toán</h4>'
     +(unpaid.length?unpaid.map(payRow).join(""):emptyHTML("Không có buổi nào chưa thanh toán","sit"))
-    +(unpaid.length?'<canvas class="invoice-preview" id="invoicePreview" width="1754" height="1240" role="img" aria-label="Xem trước phiếu học phí"></canvas>'
-      +'<div class="invoice-total"><span>Tổng học phí: '+fmtMoney(unpaidTotal)+'</span>'
+    +(unpaid.length?'<div class="invoice-toolbar"><span>Tổng học phí: '+fmtMoney(unpaidTotal)+'</span>'
       +'<span class="form-actions">'+qrControlsHTML()
-      +'<button type="button" class="btn btn-pink" data-act="invoice-pdf">Xuất phiếu PDF</button>'
+      +'<button type="button" class="btn btn-green" data-act="invoice-pdf">Xuất phiếu PDF</button>'
       +'<button type="button" class="btn btn-soft" data-act="invoice-png">Xuất PNG</button></span></div>'
-      :'<div class="invoice-total"><span>QR chuyển khoản</span><span class="form-actions">'+qrControlsHTML()+'</span></div>')
+      +'<canvas class="invoice-preview" id="invoicePreview" width="1754" height="1240" data-act="invoice-preview" title="Bấm vào ô QR để '+(state.invoiceQr?"đổi":"đính kèm")+' QR" role="img" aria-label="Xem trước phiếu học phí"></canvas>'
+      :'<div class="invoice-toolbar"><span>QR chuyển khoản</span><span class="form-actions">'+qrControlsHTML()+'</span></div>')
     +(missing.length?'<h4 style="margin:20px 0 2px;font-weight:900;color:var(--green-3)">Chưa ghi nội dung</h4>'
       +missing.map(function(s){
         return '<div class="session-row"><div class="grow"><div class="when">'+esc(sessionWhen(s))+" "+sessionStatusChip(s)+'</div></div>'
@@ -2067,6 +2069,9 @@ function loadQrImage(){
     img.src=src;
   });
 }
+/* Vị trí ô QR trên phiếu xem trước (toạ độ canvas 1754×1240), để bấm
+   thẳng vào ô QR là mở hộp chọn ảnh. */
+var invoiceQrRect=null;
 function drawInvoiceCanvas(student,sessions,preview){
   return loadQrImage().then(function(qrImg){
     var W=1754,H=1240;
@@ -2185,6 +2190,8 @@ function drawInvoiceCanvas(student,sessions,preview){
     if(qrSize<0)qrSize=0;
     var blockH=(showQrBox&&qrSize>0?qrSize+30:0)+textBlockH;
     var y=boxY+(boxH-blockH)/2;
+    if(preview)invoiceQrRect=(showQrBox&&qrSize>0)
+      ?{x:cx-qrSize/2-14,y:y-14,w:qrSize+28,h:qrSize+28}:null;
     if(showQrBox&&qrSize>0){
       var qrX=cx-qrSize/2;
       if(qrImg){
@@ -2195,16 +2202,22 @@ function drawInvoiceCanvas(student,sessions,preview){
         var dw=qrImg.width*scale,dh=qrImg.height*scale;
         ctx.drawImage(qrImg,cx-dw/2,y+(qrSize-dh)/2,dw,dh);
       }else{
-        ctx.strokeStyle="#D698AB";
-        ctx.lineWidth=3;
-        ctx.setLineDash([12,9]);
+        ctx.fillStyle="rgba(255,255,255,.75)";
+        roundRectPath(ctx,qrX,y,qrSize,qrSize,22);
+        ctx.fill();
+        ctx.strokeStyle="#CB748E";
+        ctx.lineWidth=4;
+        ctx.setLineDash([14,10]);
         roundRectPath(ctx,qrX,y,qrSize,qrSize,22);
         ctx.stroke();
         ctx.setLineDash([]);
-        ctx.fillStyle="#CB748E";
-        ctx.font="800 40px "+FONT;
+        ctx.fillStyle="#A94E6C";
         ctx.textAlign="center";
-        ctx.fillText("QR",cx,y+qrSize/2+14);
+        ctx.font="900 52px "+FONT;
+        ctx.fillText("QR",cx,y+qrSize/2-34);
+        ctx.font="800 40px "+FONT;
+        ctx.fillText("Bấm để",cx,y+qrSize/2+28);
+        ctx.fillText("đính kèm QR",cx,y+qrSize/2+84);
         ctx.textAlign="left";
       }
       y+=qrSize+30;
@@ -2662,6 +2675,22 @@ main.addEventListener("click",function(e){
     if(reader&&reader.requestFullscreen)reader.requestFullscreen();
     return;
   }
+  else if(act==="invoice-qr-pick"){
+    var qrInput=document.getElementById("invoiceQrInput");
+    if(qrInput)qrInput.click();
+    return;
+  }
+  else if(act==="invoice-preview"){
+    var rect=b.getBoundingClientRect();
+    var px=(e.clientX-rect.left)/rect.width*1754;
+    var py=(e.clientY-rect.top)/rect.height*1240;
+    var qrRect=invoiceQrRect||{x:1211,y:447,w:392,h:392};
+    if(px>=qrRect.x&&px<=qrRect.x+qrRect.w&&py>=qrRect.y&&py<=qrRect.y+qrRect.h){
+      var qrInput2=document.getElementById("invoiceQrInput");
+      if(qrInput2)qrInput2.click();
+    }
+    return;
+  }
   else if(act==="invoice-pdf"){ exportInvoice("pdf"); return; }
   else if(act==="invoice-png"){ exportInvoice("png"); return; }
   else if(act==="invoice-qr-del"){ state.invoiceQr=""; save(); toast("Đã xóa QR"); }
@@ -2688,9 +2717,13 @@ main.addEventListener("change",function(e){
         var cx2=c.getContext("2d");
         cx2.fillStyle="#ffffff";cx2.fillRect(0,0,c.width,c.height);
         cx2.drawImage(img,0,0,c.width,c.height);
+        /* QR dùng chung cho mọi học sinh/phiếu: lưu một lần vào
+           localStorage, các lần xuất sau tự lấy lại, tải lại trang vẫn còn. */
         state.invoiceQr=c.toDataURL("image/png");
         save();render();
-        toast("Đã đính kèm QR");
+        var persisted=false;
+        try{persisted=JSON.parse(localStorage.getItem(STORE_KEY)||"{}").invoiceQr===state.invoiceQr;}catch(err){}
+        toast(persisted?"Đã đính kèm QR":"Chưa lưu được QR trên máy này");
       };
       img.onerror=function(){toast("Chưa đọc được ảnh QR");};
       img.src=String(qrReader.result||"");
