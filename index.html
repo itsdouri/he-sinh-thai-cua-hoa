@@ -159,7 +159,7 @@ svg{display:block;max-width:100%}
 .summary-card .sum-sub{font-size:.86rem;font-weight:700;color:var(--ink-soft)}
 .sheet-row{display:flex;gap:9px;flex-wrap:wrap;align-items:end}
 .sheet-row .grow{flex:1 1 220px;min-width:min(220px,100%)}
-.habit-row{display:flex;align-items:center;gap:12px;min-width:0;max-width:100%;background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:13px 15px;margin-top:10px}
+.habit-row{display:flex;align-items:center;flex-wrap:wrap;gap:12px;min-width:0;max-width:100%;background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:13px 15px;margin-top:10px}
 .habit-row .tick{flex:0 0 34px;width:34px;height:34px;border-radius:11px;border:2.5px solid var(--pink-2);background:#fff;color:#fff;font-weight:900;font-size:1rem}
 .habit-row.done .tick{background:var(--green);border-color:var(--green)}
 .habit-row .h-name{flex:1;min-width:0;font-weight:800;overflow-wrap:anywhere}
@@ -358,7 +358,7 @@ var VIEWS=[
  {id:"study",label:"Học tập"},
  {id:"tutor",label:"Dạy gia sư"},
  {id:"schedule",label:"Lịch trình"},
- {id:"goals",label:"Mục tiêu và thói quen"},
+ {id:"goals",label:"Mục tiêu"},
  {id:"hobbies",label:"Sở thích"}
 ];
 var currentView="home";
@@ -740,6 +740,16 @@ function renderSchedule(){
       +'<button class="mini-btn danger" type="button" data-act="event-del" data-id="'+esc(e.id)+'">Xoá</button></div></article>';
   }
   var ed=editing.event?state.events.find(function(e){return e.id===editing.event;}):null;
+  var habitRows=state.habits.map(function(h){
+    var done=(h.doneDates||[]).indexOf(todayISO)>=0;
+    return '<div class="habit-row'+(done?" done":"")+'">'
+      +'<button class="tick" type="button" data-act="habit-toggle" data-id="'+esc(h.id)+'" aria-label="Đánh dấu hôm nay">'+(done?"✓":"")+'</button>'
+      +'<span class="h-name">'+esc(h.name)+'</span>'
+      +'<span class="tag tag-green">'+(h.doneDates||[]).length+' ngày</span>'
+      +'<button class="mini-btn" type="button" data-act="habit-edit" data-id="'+esc(h.id)+'">Sửa</button>'
+      +'<button class="mini-btn danger" type="button" data-act="habit-del" data-id="'+esc(h.id)+'">Xoá</button></div>';
+  }).join("");
+  var edHabit=editing.habit?state.habits.find(function(h){return h.id===editing.habit;}):null;
   return headHTML('Lịch <span class="accent">trình</span>')
     +'<section class="panel" style="margin-top:0"><h3>'+(ed?"Sửa lịch":"Thêm lịch")+'</h3>'
     +'<form id="form-event"><div class="form-grid">'
@@ -753,13 +763,20 @@ function renderSchedule(){
     +'<label class="wide">Ghi chú<input name="note" value="'+esc(ed?ed.note:"")+'"></label>'
     +'</div><div class="form-actions" style="margin-top:14px"><button class="btn btn-green" type="submit">'+(ed?"Lưu thay đổi":"Thêm lịch")+'</button>'
     +(ed?'<button class="btn btn-soft" type="button" data-act="event-cancel">Huỷ sửa</button>':"")+'</div></form></section>'
+    +'<section class="panel"><h3>Thói quen <span class="accent">hằng ngày</span></h3>'
+    +'<form id="form-habit"><div class="sheet-row"><label class="grow">'+(edHabit?"Sửa thói quen":"Thói quen mới")+'<input name="name" required value="'+esc(edHabit?edHabit.name:"")+'"></label>'
+    +'<button class="btn btn-pink" type="submit">'+(edHabit?"Lưu thay đổi":"Thêm thói quen")+'</button>'
+    +(edHabit?'<button class="btn btn-soft" type="button" data-act="habit-cancel">Huỷ sửa</button>':"")
+    +'</div></form>'
+    +(state.habits.length?habitRows:emptyHTML("Chưa có thói quen nào","sleep"))
+    +'</section>'
     +'<section class="panel"><h3>Sắp <span class="accent">tới</span></h3>'
     +(upcoming.length?'<div class="cards" style="margin-top:0">'+upcoming.map(card).join("")+'</div>':emptyHTML("Chưa có lịch sắp tới","peek"))
     +'</section>'
     +(past.length?'<section class="panel"><h3>Đã <span class="accent">qua</span></h3><div class="cards" style="margin-top:0">'+past.map(card).join("")+'</div></section>':"");
 }
 
-/* ================= Mục tiêu và thói quen ================= */
+/* ================= Mục tiêu ================= */
 function renderGoals(){
   var goalCards=state.goals.map(function(g){
     var pct=Math.max(0,Math.min(100,num(g.progress)||0));
@@ -770,16 +787,8 @@ function renderGoals(){
       +'<div class="card-actions"><button class="mini-btn" type="button" data-act="goal-edit" data-id="'+esc(g.id)+'">Sửa</button>'
       +'<button class="mini-btn danger" type="button" data-act="goal-del" data-id="'+esc(g.id)+'">Xoá</button></div></article>';
   }).join("");
-  var habitRows=state.habits.map(function(h){
-    var done=(h.doneDates||[]).indexOf(todayISO)>=0;
-    return '<div class="habit-row'+(done?" done":"")+'">'
-      +'<button class="tick" type="button" data-act="habit-toggle" data-id="'+esc(h.id)+'" aria-label="Đánh dấu hôm nay">'+(done?"✓":"")+'</button>'
-      +'<span class="h-name">'+esc(h.name)+'</span>'
-      +'<span class="tag tag-green">'+(h.doneDates||[]).length+' ngày</span>'
-      +'<button class="mini-btn danger" type="button" data-act="habit-del" data-id="'+esc(h.id)+'">Xoá</button></div>';
-  }).join("");
   var ed=editing.goal?state.goals.find(function(g){return g.id===editing.goal;}):null;
-  return headHTML('Mục tiêu <span class="accent">và thói quen</span>')
+  return headHTML('Mục <span class="accent">tiêu</span>')
     +'<section class="panel" style="margin-top:0"><h3>'+(ed?"Sửa mục tiêu":"Thêm mục tiêu")+'</h3>'
     +'<form id="form-goal"><div class="form-grid">'
     +'<label class="wide">Mục tiêu<input name="title" required value="'+esc(ed?ed.title:"")+'"></label>'
@@ -789,11 +798,6 @@ function renderGoals(){
     +'</div><div class="form-actions" style="margin-top:14px"><button class="btn btn-green" type="submit">'+(ed?"Lưu thay đổi":"Thêm mục tiêu")+'</button>'
     +(ed?'<button class="btn btn-soft" type="button" data-act="goal-cancel">Huỷ sửa</button>':"")+'</div></form>'
     +(state.goals.length?'<div class="cards">'+goalCards+'</div>':emptyHTML("Chưa có mục tiêu nào","stretch"))
-    +'</section>'
-    +'<section class="panel"><h3>Thói quen <span class="accent">hằng ngày</span></h3>'
-    +'<form id="form-habit"><div class="sheet-row"><label class="grow">Thói quen mới<input name="name" required></label>'
-    +'<button class="btn btn-pink" type="submit">Thêm thói quen</button></div></form>'
-    +(state.habits.length?habitRows:emptyHTML("Chưa có thói quen nào","sleep"))
     +'</section>';
 }
 
@@ -850,7 +854,10 @@ main.addEventListener("submit",function(e){
   else if(form.id==="form-session"){ d.paid=editing.session?(state.sessions.find(function(s){return s.id===editing.session;})||{}).paid||false:false; upsert(state.sessions,editing.session,d); editing.session=null; toast("Đã lưu buổi dạy"); }
   else if(form.id==="form-event"){ upsert(state.events,editing.event,d); editing.event=null; toast("Đã lưu lịch"); }
   else if(form.id==="form-goal"){ upsert(state.goals,editing.goal,d); editing.goal=null; toast("Đã lưu mục tiêu"); }
-  else if(form.id==="form-habit"){ state.habits.push({id:uid(),name:d.name,doneDates:[]}); toast("Đã thêm thói quen"); }
+  else if(form.id==="form-habit"){
+    if(editing.habit){ var hh=state.habits.find(function(x){return x.id===editing.habit;}); if(hh)hh.name=d.name; editing.habit=null; toast("Đã lưu thói quen"); }
+    else { state.habits.push({id:uid(),name:d.name,doneDates:[]}); toast("Đã thêm thói quen"); }
+  }
   else if(form.id==="form-hobby"){ upsert(state.hobbies,editing.hobby,d); editing.hobby=null; toast("Đã lưu sở thích"); }
   else if(form.id==="form-programme"){ state.programme={name:d.name,totalCredits:d.totalCredits,link:d.link,note:d.note}; state.gpaTarget=d.gpaTarget; toast("Đã lưu chương trình đào tạo"); }
   else if(form.id==="form-plan"){ upsert(state.registrationPlan,editing.plan,d); editing.plan=null; toast("Đã lưu kế hoạch đăng ký"); }
@@ -891,7 +898,9 @@ main.addEventListener("click",function(e){
     if(h){ h.doneDates=h.doneDates||[]; var i=h.doneDates.indexOf(todayISO); if(i>=0)h.doneDates.splice(i,1); else h.doneDates.push(todayISO); }
     save();
   }
-  else if(act==="habit-del"){ remove(state.habits); save(); toast("Đã xoá thói quen"); }
+  else if(act==="habit-edit") editing.habit=id;
+  else if(act==="habit-cancel") editing.habit=null;
+  else if(act==="habit-del"){ remove(state.habits); if(editing.habit===id)editing.habit=null; save(); toast("Đã xoá thói quen"); }
   else if(act==="hobby-edit") editing.hobby=id;
   else if(act==="hobby-cancel") editing.hobby=null;
   else if(act==="hobby-del"){ remove(state.hobbies); if(editing.hobby===id)editing.hobby=null; save(); toast("Đã xoá sở thích"); }
