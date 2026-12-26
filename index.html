@@ -385,6 +385,24 @@ document.querySelectorAll("[data-cat]").forEach(function(el){ el.innerHTML=catSV
 var STORE_KEY="he-sinh-thai-cua-hoa-v1";
 function emptyState(){return {weekTasks:[],subjects:[],sessions:[],events:[],goals:[],habits:[],hobbies:[],sheetLink:"",students:[],tutorTopics:[],tutorFiles:[],programme:{name:"",totalCredits:"",link:"",note:""},registrationPlan:[],gpaTarget:"",targetKind:"custom",electiveChoices:[],simulation:[]};}
 var ARRAY_KEYS=["weekTasks","subjects","sessions","events","goals","habits","hobbies","students","tutorTopics","tutorFiles","registrationPlan","simulation"];
+function isBlankField(v){return v==null||(typeof v==="string"&&v.trim()==="");}
+var LETTER_POINTS={"A+":4,"A":4,"B+":3.5,"B":3,"C+":2.5,"C":2,"D+":1.5,"D":1,"F":0};
+/* File dữ liệu mới có thể dùng attendanceGrade/midtermGrade/finalGrade và
+   grade (hệ 4) thay cho attendance/midterm/final và grade4. Điền trường
+   còn trống từ trường tương ứng, giữ nguyên cả hai để không mất dữ liệu
+   đã nạp và xuất sao lưu vẫn đọc được ở cả hai schema. */
+function canonicalizeSubject(s){
+  [["attendance","attendanceGrade"],["midterm","midtermGrade"],["final","finalGrade"]].forEach(function(p){
+    if(isBlankField(s[p[0]])&&!isBlankField(s[p[1]]))s[p[0]]=s[p[1]];
+    else if(isBlankField(s[p[1]])&&!isBlankField(s[p[0]]))s[p[1]]=s[p[0]];
+  });
+  if(isBlankField(s.grade4)&&!isBlankField(s.grade)){
+    var g=String(s.grade).trim().toUpperCase();
+    s.grade4=(g in LETTER_POINTS)?String(LETTER_POINTS[g]):s.grade;
+  }else if(isBlankField(s.grade)&&!isBlankField(s.grade4)){
+    s.grade=s.grade4;
+  }
+}
 function normalizeState(data){
   var next=emptyState();
   if(!data||typeof data!=="object"||Array.isArray(data)) return next;
@@ -403,6 +421,8 @@ function normalizeState(data){
       });
     }
   });
+  next.subjects.forEach(canonicalizeSubject);
+  next.simulation.forEach(canonicalizeSubject);
   next.tutorFiles.forEach(function(f){
     if(typeof f.topicId==="string"&&idMaps.tutorTopics[f.topicId]) f.topicId=idMaps.tutorTopics[f.topicId];
     else if(typeof f.topicId!=="string"||!/^[A-Za-z0-9_-]{1,64}$/.test(f.topicId)) f.topicId="";
@@ -649,7 +669,26 @@ function roundComponent(x){
   if(frac>=0.25-1e-9) return whole+0.5;
   return whole;
 }
-function validScore(v){var n=num(v);return (n!=null&&n>=0&&n<=10)?n:null;}
+function strictScore(v){
+  if(typeof v==="number")return isFinite(v)?v:null;
+  var t=String(v==null?"":v).trim().replace(",",".");
+  if(!t)return null;
+  var n=Number(t);
+  return isFinite(n)?n:null;
+}
+function validScore(v){var n=strictScore(v);return (n!=null&&n>=0&&n<=10)?n:null;}
+function validGrade4Value(v){
+  if(typeof v==="string"){
+    var letter=v.trim().toUpperCase();
+    if(letter in LETTER_POINTS)return LETTER_POINTS[letter];
+  }
+  var n=strictScore(v);
+  return (n!=null&&n>=0&&n<=4)?n:null;
+}
+function subjectField(s,keys){
+  for(var i=0;i<keys.length;i++)if(!isBlankField(s[keys[i]]))return s[keys[i]];
+  return null;
+}
 function grade4OfTotal(total){
   var s=Math.round((total+1e-9)*10)/10;
   if(s>=8.5)return 4; if(s>=8)return 3.5; if(s>=7)return 3; if(s>=6.5)return 2.5;
@@ -679,28 +718,93 @@ function subjectIncluded(s){
   if(s.included===true||s.included==="true"||s.included===1) return true;
   return !isPE(s);
 }
+/* Điểm của một môn, theo đúng thứ tự bản Muse dùng:
+   - grade10 (tổng hệ 10) và grade/grade4 (hệ 4) đã có trong dữ liệu là
+     điểm chính thức của môn, dùng nguyên, không tính lại từ thành phần.
+   - Dữ liệu cũ chỉ có điểm hệ 10 tổng, được xuất thành
+     attendance=midterm=final=điểm tổng đó. Ba trường bằng nhau như vậy là
+     điểm tổng, không phải ba điểm thành phần thật, nên không áp dụng lại
+     làm tròn 40%/50% lên nó (làm tròn lại sẽ đẩy cả hệ 10 lẫn hệ 4 lệch).
+   - Điểm thành phần thật: chuyên cần 10% giữ nguyên, kiểm tra 40% và thi
+     50% làm tròn tới 0,5 gần nhất (mốc ,25/,75 làm tròn lên), tổng không
+     làm tròn; hệ 4 theo thang A từ 8,5, B+ 8,0, B 7,0, C+ 6,5, C 5,5,
+     D+ 5,0, D 4,0. Môn giả lập luôn là thành phần thật (realComponents). */
 function componentGrades(s){
-  var a=validScore(s.attendance), m=validScore(s.midterm), f=validScore(s.final);
-  var rm=m==null?null:roundComponent(m), rf=f==null?null:roundComponent(f);
-  var total=(a==null||rm==null||rf==null)?null:Number((a*0.1+rm*0.4+rf*0.5).toFixed(10));
+  var a=validScore(subjectField(s,["attendance","attendanceGrade"]));
+  var m=validScore(subjectField(s,["midterm","midtermGrade"]));
+  var f=validScore(subjectField(s,["final","finalGrade"]));
+  var explicit10=validScore(s.grade10);
+  var explicit4=validGrade4Value(subjectField(s,["grade4","grade"]));
+  var equalTriple=a!=null&&m!=null&&f!=null&&a===m&&m===f&&!s.realComponents;
+  var placeholder=equalTriple&&(explicit10==null||explicit10===a);
+  var rm=placeholder||m==null?null:roundComponent(m);
+  var rf=placeholder||f==null?null:roundComponent(f);
+  var total=null;
+  if(explicit10!=null)total=explicit10;
+  else if(placeholder)total=a;
+  else if(a!=null&&rm!=null&&rf!=null)
+    total=Number((a*0.1+rm*0.4+rf*0.5).toFixed(10));
+  var grade4=explicit4!=null?explicit4:(total==null?null:grade4OfTotal(total));
   return {attendance:a,midterm:m,final:f,roundedMidterm:rm,roundedFinal:rf,total:total,
-    grade4:total==null?null:grade4OfTotal(total)};
+    grade4:grade4,placeholder:placeholder,
+    explicitGrade10:explicit10,explicitGrade4:explicit4};
 }
-function subjectGrade10(s){
-  var c=componentGrades(s);
-  if(c.total!=null) return c.total;
-  return validScore(s.grade10);
-}
-function subjectGrade4(s){
-  var c=componentGrades(s);
-  if(c.grade4!=null) return c.grade4;
-  var g=num(s.grade4); if(g!=null&&g>=0&&g<=4) return g;
-  var t=subjectGrade10(s);
-  return t==null?null:grade4OfTotal(t);
+function subjectGrade10(s){return componentGrades(s).total;}
+function subjectGrade4(s){return componentGrades(s).grade4;}
+/* Đồng bộ grade10/grade4/grade khi lưu form môn học. Môn cũ dạng
+   placeholder: sửa ba trường bằng nhau sang điểm tổng mới thì grade10 và
+   grade4 cũ còn nguyên trong form phải cập nhật theo, trừ khi người dùng
+   cũng tự sửa hai trường đó trong cùng lần lưu. Thành phần thật đủ ba
+   điểm thì tổng và hệ 4 tính lại như bản Muse. */
+function syncSubjectGrades(d,existing){
+  var comp=componentGrades(d);
+  function unchanged(field){
+    return !!existing&&String(d[field]==null?"":d[field])===String(existing[field]==null?"":existing[field]);
+  }
+  var grade10Unchanged=unchanged("grade10"), grade4Unchanged=unchanged("grade4");
+  var equalTriple=comp.attendance!=null&&comp.attendance===comp.midterm
+    &&comp.attendance===comp.final&&!d.realComponents;
+  if(equalTriple){
+    var old=existing?componentGrades(existing):null;
+    var oldEqual=!!old&&old.attendance!=null&&old.attendance===old.midterm
+      &&old.attendance===old.final;
+    var tripleChanged=!oldEqual||old.attendance!==comp.attendance;
+    if(isBlankField(d.grade10)||(tripleChanged&&grade10Unchanged))
+      d.grade10=String(comp.attendance);
+    var final10=validScore(d.grade10);
+    if(isBlankField(d.grade4)||(tripleChanged&&grade4Unchanged)
+      ||(existing&&!grade10Unchanged&&grade4Unchanged))
+      d.grade4=String(final10!=null?grade4OfTotal(final10):comp.grade4);
+  }else if(comp.attendance!=null&&comp.midterm!=null&&comp.final!=null){
+    /* Tổng tính thẳng từ ba thành phần, không lấy comp.total vì trường
+       grade10 cũ trong form đang che mất tổng mới. Chỉ ghi đè grade10/
+       grade4 khi chúng còn nguyên giá trị cũ; sửa tay hai trường đó trong
+       cùng lần lưu thì giữ giá trị sửa tay. */
+    var derived=Number((comp.attendance*0.1+roundComponent(comp.midterm)*0.4
+      +roundComponent(comp.final)*0.5).toFixed(10));
+    var compChanged=!existing||!unchanged("attendance")
+      ||!unchanged("midterm")||!unchanged("final");
+    if(isBlankField(d.grade10)||(compChanged&&grade10Unchanged))
+      d.grade10=String(derived);
+    var final10r=validScore(d.grade10);
+    if(isBlankField(d.grade4)||(compChanged&&grade4Unchanged)
+      ||(existing&&!grade10Unchanged&&grade4Unchanged))
+      d.grade4=String(grade4OfTotal(final10r!=null?final10r:derived));
+  }else if(existing&&!grade10Unchanged&&grade4Unchanged&&validScore(d.grade10)!=null){
+    d.grade4=String(grade4OfTotal(validScore(d.grade10)));
+  }else if(isBlankField(d.grade4)&&comp.grade4!=null
+    &&comp.attendance==null&&comp.midterm==null&&comp.final==null){
+    d.grade4=String(comp.grade4);
+  }
+  d.grade=d.grade4;
+  d.attendanceGrade=d.attendance;
+  d.midtermGrade=d.midterm;
+  d.finalGrade=d.final;
+  return d;
 }
 function neededFinalForA(s){
   var c=componentGrades(s);
-  if(c.attendance==null||c.roundedMidterm==null||c.final!=null) return null;
+  if(c.total!=null||c.attendance==null||c.roundedMidterm==null||c.final!=null) return null;
   for(var cand=0;cand<=10;cand+=0.5){
     if(grade4OfTotal(c.attendance*0.1+c.roundedMidterm*0.4+cand*0.5)>=4) return cand;
   }
@@ -712,12 +816,25 @@ function fmtScore(n){
   var v=Number(n.toFixed(10));
   return String(v).replace(".",",");
 }
+function isEnteredSubject(s){
+  return !!(String(s.name||"").trim()
+    ||subjectField(s,["attendance","attendanceGrade"])!=null
+    ||subjectField(s,["midterm","midtermGrade"])!=null
+    ||subjectField(s,["final","finalGrade"])!=null
+    ||!isBlankField(s.grade10)
+    ||subjectField(s,["grade4","grade"])!=null);
+}
+/* GPA tích lũy và trung bình hệ 10 đều gia quyền theo tín chỉ, chỉ trên
+   môn được tính GPA và đã có điểm: môn chưa có điểm không vào mẫu số,
+   môn thể chất (included=false, hoặc tên thể dục/thể chất khi chưa có
+   included, hoặc credits=0 ở dữ liệu cũ) không tính GPA, không tính tín
+   chỉ tích lũy, cũng không vào trung bình hệ 10. */
 function totalsOf(list){
   var credits=0,points=0,count=0,c10=0,p10=0,entered=0;
   list.forEach(function(s){
     if(!subjectIncluded(s))return;
     var tc=num(s.credits); if(tc==null||tc<=0)return;
-    entered+=tc;
+    if(isEnteredSubject(s))entered+=tc;
     var t10=subjectGrade10(s);
     if(t10!=null){c10+=tc;p10+=tc*t10;}
     var g4=subjectGrade4(s);
@@ -939,6 +1056,17 @@ function renderStudyNotes(){
 }
 function subjectDetailHTML(s){
   var c=componentGrades(s);
+  /* Môn cũ chỉ có điểm tổng (ba trường thành phần bằng nhau) hoặc chỉ có
+     grade10/grade: hiện điểm tổng, không dựng bảng thành phần giả. */
+  if(c.placeholder||(c.attendance==null&&c.midterm==null&&c.final==null)){
+    return '<div class="detail-box"><h4>Điểm tổng kết · '+esc(s.name)+'</h4>'
+      +'<div class="tbl-wrap"><table class="tbl"><tbody>'
+      +'<tr><th>Tổng kết hệ 10</th><td class="num"><b>'+fmtScore(c.total)+'</b></td>'
+      +'<td class="num">'+fmt2(c.grade4)+" · "+letterOfGrade4(c.grade4)+'</td></tr>'
+      +'</tbody></table></div>'
+      +(s.componentNote?'<p style="font-weight:700;color:var(--ink-soft);margin:10px 0 0">'+esc(s.componentNote)+'</p>':"")
+      +'</div>';
+  }
   var rows=[
     ["Chuyên cần","10%",c.attendance,c.attendance],
     ["Kiểm tra thường xuyên","40%",c.midterm,c.roundedMidterm],
@@ -966,11 +1094,11 @@ function subjectFormHTML(ed){
     +'<label>Học kỳ<input name="semester" list="semester-list" value="'+esc(ed?ed.semester:"")+'"><datalist id="semester-list">'
     +semesters.map(function(x){return '<option value="'+esc(x)+'">';}).join("")+'</datalist></label>'
     +'<label>Tín chỉ<input name="credits" type="number" min="0" step="0.5" value="'+esc(ed?ed.credits:"")+'"></label>'
-    +'<label>Chuyên cần (10%)<input name="attendance" type="number" min="0" max="10" step="0.1" value="'+esc(ed?ed.attendance:"")+'"></label>'
-    +'<label>Kiểm tra thường xuyên (40%)<input name="midterm" type="number" min="0" max="10" step="0.1" value="'+esc(ed?ed.midterm:"")+'"></label>'
-    +'<label>Thi kết thúc (50%)<input name="final" type="number" min="0" max="10" step="0.1" value="'+esc(ed?ed.final:"")+'"></label>'
-    +'<label>Điểm tổng hệ 10<input name="grade10" type="number" min="0" max="10" step="0.01" value="'+esc(ed?ed.grade10:"")+'"></label>'
-    +'<label>Điểm hệ 4<input name="grade4" type="number" min="0" max="4" step="0.5" value="'+esc(ed?ed.grade4:"")+'"></label>'
+    +'<label>Chuyên cần (10%)<input name="attendance" type="number" min="0" max="10" step="any" value="'+esc(ed?ed.attendance:"")+'"></label>'
+    +'<label>Kiểm tra thường xuyên (40%)<input name="midterm" type="number" min="0" max="10" step="any" value="'+esc(ed?ed.midterm:"")+'"></label>'
+    +'<label>Thi kết thúc (50%)<input name="final" type="number" min="0" max="10" step="any" value="'+esc(ed?ed.final:"")+'"></label>'
+    +'<label>Điểm tổng hệ 10<input name="grade10" type="number" min="0" max="10" step="any" value="'+esc(ed?ed.grade10:"")+'"></label>'
+    +'<label>Điểm hệ 4<input name="grade4" type="number" min="0" max="4" step="any" value="'+esc(ed?ed.grade4:"")+'"></label>'
     +'<label>Giảng viên<input name="teacher" value="'+esc(ed?ed.teacher:"")+'"></label>'
     +'<label>Lịch học<input name="schedule" value="'+esc(ed?ed.schedule:"")+'"></label>'
     +'<label>Phòng<input name="room" value="'+esc(ed?ed.room:"")+'"></label>'
@@ -1021,14 +1149,14 @@ function renderGrades(){
 }
 function renderSimulation(){
   var simList=state.simulation.map(function(r){
-    return {name:r.name,credits:r.credits,attendance:r.attendance,midterm:r.midterm,final:r.final,included:true};
+    return {name:r.name,credits:r.credits,attendance:r.attendance,midterm:r.midterm,final:r.final,included:true,realComponents:true};
   });
   var simTotals=totalsOf(simList);
   var cumulative=totalsOf(state.subjects);
   var combined=(cumulative.credits+simTotals.credits)
     ?(cumulative.points+simTotals.points)/(cumulative.credits+simTotals.credits):null;
-  var cards=state.simulation.map(function(r){
-    var g10=subjectGrade10(r),g4=subjectGrade4(r);
+  var cards=state.simulation.map(function(r,i){
+    var g10=subjectGrade10(simList[i]),g4=subjectGrade4(simList[i]);
     return '<article class="card"><h4>'+esc(r.name)+' <span class="tag tag-pink">'+letterOfGrade4(g4)+" · "+fmtScore(g10)+'</span></h4>'
       +'<div class="meta">'+fmtScore(num(r.credits))+' tín chỉ · hệ 4 '+fmt2(g4)+'</div>'
       +'<div class="card-actions"><button class="mini-btn" type="button" data-act="sim-edit" data-id="'+esc(r.id)+'">Sửa</button>'
@@ -1043,9 +1171,9 @@ function renderSimulation(){
     +'<form id="form-sim" style="margin-top:16px"><div class="form-grid">'
     +'<label class="wide">Tên môn<input name="name" required value="'+esc(ed?ed.name:"")+'"></label>'
     +'<label>Tín chỉ<input name="credits" type="number" min="0" step="0.5" value="'+esc(ed?ed.credits:"")+'"></label>'
-    +'<label>Chuyên cần (10%)<input name="attendance" type="number" min="0" max="10" step="0.1" value="'+esc(ed?ed.attendance:"")+'"></label>'
-    +'<label>Kiểm tra thường xuyên (40%)<input name="midterm" type="number" min="0" max="10" step="0.1" value="'+esc(ed?ed.midterm:"")+'"></label>'
-    +'<label>Thi kết thúc (50%)<input name="final" type="number" min="0" max="10" step="0.1" value="'+esc(ed?ed.final:"")+'"></label>'
+    +'<label>Chuyên cần (10%)<input name="attendance" type="number" min="0" max="10" step="any" value="'+esc(ed?ed.attendance:"")+'"></label>'
+    +'<label>Kiểm tra thường xuyên (40%)<input name="midterm" type="number" min="0" max="10" step="any" value="'+esc(ed?ed.midterm:"")+'"></label>'
+    +'<label>Thi kết thúc (50%)<input name="final" type="number" min="0" max="10" step="any" value="'+esc(ed?ed.final:"")+'"></label>'
     +'</div><div class="form-actions" style="margin-top:14px"><button class="btn btn-pink" type="submit">'+(ed?"Lưu thay đổi":"Thêm môn giả lập")+'</button>'
     +(ed?'<button class="btn btn-soft" type="button" data-act="sim-cancel">Huỷ sửa</button>':"")+'</div></form>'
     +(state.simulation.length?'<div class="cards">'+cards+'</div>':"")
@@ -2176,6 +2304,9 @@ main.addEventListener("submit",function(e){
   if(form.id==="form-subject"){
     var incBox=form.querySelector('[name="included"]');
     d.included=incBox?incBox.checked:true;
+    var existingSubject=editing.subject?state.subjects.find(function(x){return x.id===editing.subject;}):null;
+    if(existingSubject&&existingSubject.realComponents)d.realComponents=true;
+    syncSubjectGrades(d,existingSubject);
     upsert(state.subjects,editing.subject,d); editing.subject=null; toast("Đã lưu môn học");
   }
   else if(form.id==="form-goal-gpa"){
@@ -2265,7 +2396,7 @@ main.addEventListener("submit",function(e){
     toast("Đã lưu chương trình đào tạo");
   }
   else if(form.id==="form-plan"){ upsert(state.registrationPlan,editing.plan,d); editing.plan=null; toast("Đã lưu kế hoạch đăng ký"); }
-  else if(form.id==="form-sim"){ upsert(state.simulation,editing.sim,d); editing.sim=null; toast("Đã lưu môn giả lập"); }
+  else if(form.id==="form-sim"){ d.realComponents=true; upsert(state.simulation,editing.sim,d); editing.sim=null; toast("Đã lưu môn giả lập"); }
   else if(form.id==="form-topic"){
     d.studentId=tutorStudentId||"";
     upsert(state.tutorTopics,editing.topic,d); editing.topic=null; toast("Đã lưu chuyên đề");
