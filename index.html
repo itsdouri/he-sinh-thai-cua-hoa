@@ -701,6 +701,47 @@ function canonicalizeSubject(s){
     s.grade=s.grade4;
   }
 }
+/* Tết Dương lịch thứ Sáu 01/01/2027: Marketing trực tuyến nghỉ hôm đó,
+   buổi dạy 15:00 chuyển sang thứ Bảy 02/01/2027 (buổi 03/01 giữ nguyên).
+   Chỉnh ngay khi nạp dữ liệu nên file sao lưu cũ nạp lại cũng đúng; chạy
+   lại không đổi thêm vì không còn buổi/lịch nào ở mốc 01/01 nữa. Nội dung
+   và trạng thái thanh toán của buổi dạy giữ nguyên. */
+function applyNewYear2027Fix(next){
+  next.sessions.forEach(function(s){
+    if(s.date==="2027-01-01"&&/^15[:h]00/.test(String(s.time||"").replace(/\s+/g,""))){
+      s.movedFrom="Thứ 6 01/01/2027 15:00";
+      s.date="2027-01-02";
+      s.manual=true;
+    }
+  });
+  var rangeRe=/\d{1,2}\/\d{1,2}(?:\/\d{2,4})?\s*[–—-]\s*\d{1,2}\/\d{1,2}(?:\/\d{2,4})?/;
+  next.events=next.events.filter(function(e){
+    if(e.date!=="2027-01-01")return true;
+    if(plainText(e.title).indexOf("marketing truc tuyen")<0)return true;
+    var text=String(e.title||"")+" "+String(e.note||"");
+    var endIso=/^\d{4}-\d{2}-\d{2}$/.test(String(e.endDate||e.end||e.to||""))
+      ?String(e.endDate||e.end||e.to):"";
+    var isRange=!!endIso||rangeRe.test(text)||/(trước|sau)\s+Tết/i.test(text);
+    if(!isRange)return false; /* buổi lẻ 01/01: nghỉ, bỏ khỏi lịch */
+    /* Dòng lịch hằng tuần bắt đầu 01/01: dời mốc bắt đầu sang 08/01,
+       các thứ Sáu sau giữ nguyên. Khoảng kết thúc trước 08/01 thì bỏ. */
+    if(endIso&&endIso<"2027-01-08")return false;
+    var m=text.match(/\d{1,2}\/\d{1,2}(?:\/\d{2,4})?\s*[–—-]\s*(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?/);
+    if(m){
+      var endY=m[3]?(m[3].length===2?"20"+m[3]:m[3]):"2027";
+      var endKey=endY+"-"+m[2].padStart(2,"0")+"-"+m[1].padStart(2,"0");
+      if(endKey<"2027-01-08")return false;
+    }
+    e.date="2027-01-08";
+    ["title","note"].forEach(function(k){
+      if(typeof e[k]==="string"){
+        e[k]=e[k].replace(/(^|[^\d])0?1\/0?1(\/2027)?(?=\s*[–—-]\s*\d{1,2}\/\d{1,2})/,
+          function(all,pre,year){return pre+"08/01"+(year||"");});
+      }
+    });
+    return true;
+  });
+}
 function normalizeState(data){
   var next=emptyState();
   if(!data||typeof data!=="object"||Array.isArray(data)) return next;
@@ -817,6 +858,7 @@ function normalizeState(data){
         x.studentId=next.students[0].id;
     });
   });
+  applyNewYear2027Fix(next);
   return next;
 }
 function hasKnownKey(data){
