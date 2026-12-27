@@ -347,6 +347,25 @@ button.dash-row:hover{background:rgba(255,255,255,.75)}
 .study-chips button{min-height:40px;padding:8px 14px;border-radius:999px;border:1.5px solid var(--line);background:#fff;font-weight:800;font-size:.88rem;color:var(--green-2)}
 .study-chips button.active{background:var(--green-soft);border-color:var(--green-pastel);color:var(--green-3)}
 @media (max-width:1100px){.study-chips{display:flex}.nav .subnav{display:none}}
+/* ---------- Mục nhỏ Kho tri thức ---------- */
+.nav .nav-row{display:flex;align-items:stretch;gap:2px;min-width:0;flex:0 0 auto}
+.nav .nav-row>button:first-child{flex:1 1 auto}
+.nav .nav-toggle{flex:0 0 34px;width:34px;justify-content:center;padding:10px 2px;color:var(--pink)}
+.nav .nav-toggle svg{width:18px;height:18px;flex-basis:18px;transition:transform .18s}
+.nav .nav-toggle.open svg{transform:rotate(180deg)}
+.nav .nav-toggle.current{background:#fff;box-shadow:var(--shadow)}
+.nav .subnav-knowledge .nav-label{flex:1 1 auto}
+.nav .subnav-num{color:var(--pink);font-weight:900}
+.nav .subnav-count{margin-left:auto;flex:0 0 auto;min-width:24px;padding:2px 8px;border-radius:999px;background:var(--green-soft);color:var(--green-2);font-size:.76rem;font-weight:900;text-align:center}
+.nav .subnav-knowledge button.active .subnav-count{background:#fff;color:#A94E6C}
+@media (max-width:1100px){.nav .subnav.subnav-knowledge{display:flex}}
+@media (max-width:860px){
+  .nav .nav-row{flex-direction:column;gap:0}
+  .nav .nav-toggle{flex:0 0 auto;width:100%;min-height:30px;padding:2px}
+  .nav .subnav.subnav-knowledge{margin:2px 0 6px 3px;padding-left:5px}
+  .nav .subnav-knowledge button{flex-direction:column;gap:3px;min-height:54px;padding:7px 2px}
+  .nav .subnav-count{margin-left:0;min-width:20px;padding:1px 6px}
+}
 /* ---------- Bảng điểm ---------- */
 .tbl-wrap{overflow-x:auto;max-width:100%}
 table.tbl{width:100%;border-collapse:collapse;font-size:.94rem}
@@ -1133,9 +1152,41 @@ var VIEWS=[
  {id:"schedule",label:"Lịch trình"}
 ];
 var currentView="home";
+var knowledgeNavOpen=false;
 var nav=document.getElementById("nav");
 function renderNav(){
   nav.innerHTML=VIEWS.map(function(v){
+    if(v.id==="knowledge"){
+      var khtml='<div class="nav-row"><button type="button" data-view="knowledge" aria-label="Kho tri thức" title="Kho tri thức"'
+        +' aria-expanded="'+knowledgeNavOpen+'" aria-controls="knowledgeSubnav"'
+        +(currentView==="knowledge"?' class="active" aria-current="page"':"")+'>'+ICONS.knowledge
+        +'<span class="nav-label">Kho tri thức</span></button>'
+        +'<button type="button" class="nav-toggle'+(knowledgeNavOpen?" open":"")
+        +(currentView==="knowledge"?" current":"")+'" data-nav-toggle="knowledge"'
+        +' aria-expanded="'+knowledgeNavOpen+'" aria-controls="knowledgeSubnav"'
+        +' aria-label="'+(knowledgeNavOpen?"Thu gọn mục nhỏ của Kho tri thức":"Xổ mục nhỏ của Kho tri thức")+'"'
+        +' title="'+(knowledgeNavOpen?"Thu gọn":"Xổ mục nhỏ")+'">'
+        +'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg></button></div>';
+      if(knowledgeNavOpen&&typeof KNOWLEDGE_CATEGORIES!=="undefined"){
+        var counts={};
+        knowledgeItems().forEach(function(item){
+          counts[item.section]=(counts[item.section]||0)+1;
+        });
+        khtml+='<div class="subnav subnav-knowledge" id="knowledgeSubnav" role="group" aria-label="Mục nhỏ của Kho tri thức">'
+          +KNOWLEDGE_CATEGORIES.map(function(cat){
+            var active=currentView==="knowledge"&&knowledgeCategory===cat.id;
+            var count=counts[cat.id]||0;
+            return '<button type="button" data-knowledge-cat="'+cat.id+'" class="'+(active?"active":"")+'"'
+              +(active?' aria-current="page"':"")
+              +' aria-label="'+cat.num+'. '+esc(cat.label)+', '+count+' mục"'
+              +' title="'+cat.num+'. '+esc(cat.label)+'">'
+              +cat.icon+'<span class="nav-label"><span class="subnav-num">'+cat.num+'.</span> '
+              +esc(cat.label)+'</span>'
+              +'<span class="subnav-count" aria-hidden="true">'+count+'</span></button>';
+          }).join("")+'</div>';
+      }
+      return khtml;
+    }
     var html='<button type="button" data-view="'+v.id+'" aria-label="'+v.label+'" title="'+v.label+'"'
       +(currentView===v.id?' class="active" aria-current="page"':"")+'>'+ICONS[v.id]
       +'<span class="nav-label">'+v.label+'</span></button>';
@@ -1148,7 +1199,29 @@ function renderNav(){
     return html;
   }).join("");
 }
+function scrollKnowledgeSubnav(){
+  var el=document.getElementById("knowledgeSubnav");
+  if(el)el.scrollIntoView({block:"nearest"});
+}
 nav.addEventListener("click",function(e){
+  var toggle=e.target.closest("[data-nav-toggle]");
+  if(toggle){
+    knowledgeNavOpen=!knowledgeNavOpen;
+    renderNav();
+    if(knowledgeNavOpen)scrollKnowledgeSubnav();
+    return;
+  }
+  var ksub=e.target.closest("[data-knowledge-cat]");
+  if(ksub){
+    clearPendingFileContent();
+    currentView="knowledge";
+    knowledgeCategory=ksub.getAttribute("data-knowledge-cat")||"";
+    knowledgeQuery=""; knowledgeTag="";
+    knowledgeNavOpen=true;
+    render();
+    document.getElementById("main").scrollTop=0;
+    return;
+  }
   var sub=e.target.closest("[data-study-view]");
   if(sub){
     clearPendingFileContent();
@@ -1159,9 +1232,12 @@ nav.addEventListener("click",function(e){
   var b=e.target.closest("[data-view]"); if(!b)return;
   clearPendingFileContent();
   currentView=b.getAttribute("data-view");
-  if(currentView==="knowledge"){knowledgeCategory="";knowledgeQuery="";knowledgeTag="";}
+  if(currentView==="knowledge"){
+    knowledgeCategory="";knowledgeQuery="";knowledgeTag="";knowledgeNavOpen=true;
+  }
   render();
   document.getElementById("main").scrollTop=0;
+  if(currentView==="knowledge")scrollKnowledgeSubnav();
 });
 function emptyHTML(msg,kind){return '<div class="empty">'+catSVG(kind||"sleep")+'<p>'+esc(msg)+'</p></div>';}
 function headHTML(title){return '<div class="view-head"><h2>'+title+'</h2><span class="head-cat">'+catSVG("peek")+'</span></div>';}
@@ -4306,12 +4382,12 @@ function goSearchResult(e){
     var parts=e.id.split(":");
     currentView=parts[0];
     if(parts[1])studyView=parts[1];
-    if(currentView==="knowledge"){knowledgeCategory="";knowledgeQuery="";knowledgeTag="";}
+    if(currentView==="knowledge"){knowledgeCategory="";knowledgeQuery="";knowledgeTag="";knowledgeNavOpen=true;}
     anchorKind="";
   }else if(e.kind==="knowledge"){
     currentView="knowledge"; knowledgeQuery=""; knowledgeTag="";
     var kItem=knowledgeItems().find(function(item){return item.anchor===e.id;});
-    knowledgeCategory=kItem?kItem.section:"";
+    knowledgeCategory=kItem?kItem.section:""; knowledgeNavOpen=true;
   }else if(e.kind==="subject"){
     var subj=state.subjects.find(function(x){return x.id===e.id;});
     currentView="study";
@@ -4621,7 +4697,7 @@ main.addEventListener("submit",function(e){
     d.updatedAt=nowISO;
     upsert(state.knowledgeLinks,editing.knowledge,d);
     editing.knowledge=null;
-    knowledgeQuery=""; knowledgeTag=""; knowledgeCategory=d.category;
+    knowledgeQuery=""; knowledgeTag=""; knowledgeCategory=d.category; knowledgeNavOpen=true;
     toast("Đã lưu link vào "+knowledgeCategoryOf(d.category).label);
   }
   else return;
@@ -4789,7 +4865,7 @@ main.addEventListener("click",function(e){
   else if(act==="sim-edit") editing.sim=id;
   else if(act==="sim-cancel") editing.sim=null;
   else if(act==="knowledge-cat"){
-    knowledgeCategory=b.getAttribute("data-id")||"";
+    knowledgeCategory=b.getAttribute("data-id")||""; knowledgeNavOpen=true;
     render(); document.getElementById("main").scrollTop=0; return;
   }
   else if(act==="knowledge-back"){
