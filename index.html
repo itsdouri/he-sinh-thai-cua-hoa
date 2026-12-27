@@ -267,8 +267,9 @@ button.dash-row:hover{background:rgba(255,255,255,.75)}
 .dash-row .grow{flex:1;min-width:0;overflow-wrap:anywhere;line-height:1.4}
 .dash-row .when{font-weight:900;color:var(--green-2);white-space:nowrap;font-variant-numeric:tabular-nums}
 .dash-row .tick{flex:0 0 24px;width:24px;height:24px;border-radius:7px;border:2px solid var(--pink-2);background:#fff;color:#fff;font-size:.85rem;font-weight:900;padding:0}
-.dash-empty{display:flex;align-items:center;gap:12px;font-weight:800;color:var(--green-2);padding:4px 0}
-.dash-empty svg{width:58px;flex:0 0 58px;height:auto}
+.dash-card.compact{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 16px}
+.dash-card.compact h3{margin:0}
+.dash-compact-msg{font-weight:700;color:var(--ink-soft)}
 .dash-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(96px,100%),1fr));gap:9px;margin-top:11px}
 .dash-stat{background:#fff;border-radius:14px;padding:10px 8px;text-align:center;min-width:0}
 .dash-stat .ds-label{font-size:.74rem;font-weight:900;color:var(--ink-soft)}
@@ -368,13 +369,9 @@ table.tbl input[type="checkbox"]{width:20px;height:20px;min-height:0;accent-colo
 .stat-card .st-val{font-size:1.65rem;font-weight:900;color:var(--green-2);line-height:1.2;font-variant-numeric:tabular-nums}
 .stat-card.pink .st-val{color:#A94E6C}
 .stat-card .st-note{font-size:.84rem;font-weight:600;color:var(--ink-soft)}
-.nav-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:14px;margin-top:14px}
-.nav-card{display:flex;align-items:center;gap:14px;text-align:left;background:var(--paper);border:1.5px solid var(--line);border-radius:var(--radius);padding:16px;box-shadow:0 6px 18px rgba(45,72,57,.06);min-width:0}
-.nav-card:hover{border-color:var(--green-pastel);background:#fff}
-.nav-card .nc-ico{flex:0 0 46px;width:46px;height:46px;border-radius:15px;background:var(--green-soft);color:var(--green-2);display:grid;place-items:center}
-.nav-card .nc-ico svg{width:23px;height:23px}
-.nav-card .nc-label{font-weight:900;color:var(--green-3);overflow-wrap:anywhere}
-.nav-card .nc-note{font-size:.86rem;font-weight:600;color:var(--ink-soft);overflow-wrap:anywhere}
+.event-range-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 0;border-top:1px dashed var(--line)}
+.event-range-row .grow{flex:1;min-width:min(180px,100%);font-weight:800;color:var(--green-3);overflow-wrap:anywhere}
+.event-range-row .card-actions{margin-top:0}
 .list-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px dashed var(--line);font-size:.94rem;min-width:0}
 .list-row:last-child{border-bottom:0}.list-row>*{min-width:0;overflow-wrap:anywhere}
 .list-row .grow{flex:1}.list-row .tc{color:var(--ink-soft);font-weight:700;white-space:nowrap}
@@ -620,7 +617,7 @@ table.tbl input[type="checkbox"]{width:20px;height:20px;min-height:0;accent-colo
   </div>
 </div>
 <div class="update-banner" id="updateBanner" role="status" hidden>
-  <span>Có bản mới của web. Dữ liệu trên máy này vẫn giữ nguyên.</span>
+  <span>Có bản mới của web.</span>
   <button class="update-reload" id="updateReload" type="button">Tải lại</button>
   <button class="update-dismiss" id="updateDismiss" type="button" aria-label="Để sau">×</button>
 </div>
@@ -1224,8 +1221,9 @@ function sortedDeadlines(){
     return ((a.date||"9999-12-31")+(a.time||""))<((b.date||"9999-12-31")+(b.time||""))?-1:1;
   });
 }
-function dashEmpty(msg,kind){
-  return '<div class="dash-empty">'+catSVG(kind||"sleep")+'<span>'+esc(msg)+'</span></div>';
+function dashCompact(title,tint,msg){
+  return '<section class="dash-card compact '+tint+'"><h3>'+title+'</h3>'
+    +'<span class="dash-compact-msg">'+esc(msg)+'</span></section>';
 }
 function dashboardHTML(){
   var prefs=dashPrefs();
@@ -1238,8 +1236,8 @@ function dashboardHTML(){
         +TYPE_LABEL[e.type]+'</span><span class="grow">'+esc(e.title)+'</span>'
         +(e.time?'<span class="when">'+esc(e.time)+'</span>':"")+'</div>';
     }).join("");
-    cards+='<section class="dash-card tint-green"><h3>Hôm <span class="accent">nay</span></h3>'
-      +(rows||dashEmpty("Hôm nay chưa có lịch","sleep"))+'</section>';
+    cards+=rows?'<section class="dash-card tint-green"><h3>Hôm <span class="accent">nay</span></h3>'+rows+'</section>'
+      :dashCompact('Hôm <span class="accent">nay</span>',"tint-green","Chưa có lịch");
   }
   if(prefs.upcoming){
     var up=[];
@@ -1247,7 +1245,7 @@ function dashboardHTML(){
       if(e.date>=todayISO)up.push({date:e.date,time:e.time||"",title:e.title,type:e.type||"khac",kind:"event",id:e.id});
     });
     state.sessions.forEach(function(x){
-      if(x.date>=todayISO)up.push({date:x.date,time:x.time||"",
+      if(x.date>=todayISO&&!(prefs.today&&x.date===todayISO))up.push({date:x.date,time:x.time||"",
         title:"Dạy gia sư"+(sessionStudentName(x)?" · "+sessionStudentName(x):""),
         type:"day",kind:"session",id:x.id});
     });
@@ -1259,8 +1257,8 @@ function dashboardHTML(){
         +" · "+weekdayLabel(e.date)+" "+fmtDate(e.date)+(e.time?" · "+esc(e.time):"")+'</span></span>'
         +'<span class="si-go" style="color:var(--pink);font-weight:900">›</span></button>';
     }).join("");
-    cards+='<section class="dash-card tint-pink"><h3>Sắp <span class="accent">tới</span></h3>'
-      +(upRows||dashEmpty("Chưa có lịch sắp tới","peek"))+'</section>';
+    cards+=upRows?'<section class="dash-card tint-pink"><h3>Sắp <span class="accent">tới</span></h3>'+upRows+'</section>'
+      :dashCompact('Sắp <span class="accent">tới</span>',"tint-pink",prefs.today?"Chưa có lịch sau hôm nay":"Chưa có lịch sắp tới");
   }
   if(prefs.deadlines){
     var deadlines=sortedDeadlines();
@@ -1272,10 +1270,11 @@ function dashboardHTML(){
         +'<br><span class="dash-sub">'+esc([d.subject,weekdayLabel(d.date)+" "+fmtDate(d.date),d.time,d.status].filter(Boolean).join(" · "))+'</span></span>'
         +'<span class="si-go" style="color:var(--pink);font-weight:900">›</span></button>';
     }).join("");
-    cards+='<section class="dash-card tint-cream"><h3>Deadline <span class="accent">sắp tới</span></h3>'
-      +(deadlineRows||dashEmpty("Chưa có deadline nào","peek"))
-      +(deadlines.length>5?'<div class="dash-sub" style="margin-top:6px">Còn '+(deadlines.length-5)+' deadline nữa trong Lịch trình</div>':"")
-      +'</section>';
+    cards+=deadlineRows?'<section class="dash-card tint-cream"><h3>Deadline <span class="accent">sắp tới</span></h3>'
+      +deadlineRows
+      +(deadlines.length>5?'<div class="dash-sub" style="margin-top:6px">Còn '+(deadlines.length-5)+' deadline nữa</div>':"")
+      +'</section>'
+      :dashCompact('Deadline <span class="accent">sắp tới</span>',"tint-cream","Chưa có deadline");
   }
   if(prefs.tasks){
     var monday=mondayOf(new Date());
@@ -1289,14 +1288,14 @@ function dashboardHTML(){
       return '<div class="dash-row"><button class="tick" type="button" data-act="task-toggle" data-id="'+esc(t.id)+'" aria-label="Đánh dấu xong"></button>'
         +'<span class="grow">'+esc(t.text)+'<br><span class="dash-sub">'+esc(colLabel)+'</span></span></div>';
     }).join("");
-    cards+='<section class="dash-card tint-cream"><h3>Việc tuần <span class="accent">này</span></h3>'
-      +(open.length
-        ?'<div class="dash-big">'+open.length+' việc chưa xong</div>'
-          +'<div class="dash-sub">Đã xong '+(weekTasks.length-open.length)+"/"+weekTasks.length+" việc trong tuần</div>"
-          +taskRows
-          +(open.length>6?'<div class="dash-sub" style="margin-top:6px">Còn '+(open.length-6)+' việc nữa trong Lịch trình</div>':"")
-        :dashEmpty(weekTasks.length?"Tuần này xong hết rồi":"Tuần này chưa có việc nào","stretch"))
-      +'</section>';
+    cards+=open.length?'<section class="dash-card tint-cream"><h3>Việc tuần <span class="accent">này</span></h3>'
+        +'<div class="dash-big">'+open.length+' việc chưa xong</div>'
+        +'<div class="dash-sub">Đã xong '+(weekTasks.length-open.length)+"/"+weekTasks.length+"</div>"
+        +taskRows
+        +(open.length>6?'<div class="dash-sub" style="margin-top:6px">Còn '+(open.length-6)+' việc nữa</div>':"")
+        +'</section>'
+      :dashCompact('Việc tuần <span class="accent">này</span>',"tint-cream",
+        weekTasks.length?"Xong hết rồi":"Chưa có việc");
   }
   if(prefs.progress){
     var cumulative=totalsOf(state.subjects);
@@ -1321,9 +1320,7 @@ function dashboardHTML(){
       +'<div class="dash-stat"><div class="ds-label">Tín chỉ</div><div class="ds-val">'+fmtScore(cumulative.credits)+"/"+fmtScore(total)+'</div></div>'
       +'</div>'
       +'<div class="progress-bar"><div class="progress-fill" style="width:'+pct+'%"></div></div>'
-      +'<div class="dash-sub" style="margin-top:7px">Đã tích lũy '+fmtScore(cumulative.credits)
-      +" / "+fmtScore(total)+" tín chỉ"
-      +(num(state.gpaTarget)!=null?" · mục tiêu GPA "+fmt2(num(state.gpaTarget)):"")+'</div>'
+      +(num(state.gpaTarget)!=null?'<div class="dash-sub" style="margin-top:7px">Mục tiêu GPA '+fmt2(num(state.gpaTarget))+'</div>':"")
       +'<div class="card-actions"><button type="button" class="mini-btn" data-act="dash-open" data-kind="study" data-id="overview">Mở Tổng quan</button></div>'
       +'</section>';
   }
@@ -1332,14 +1329,14 @@ function dashboardHTML(){
     var missing=state.sessions.filter(isMissingContent);
     var owed=unpaid.reduce(function(a,x){return a+sessionFee(x,studentById(x.studentId));},0);
     var firstDue=unpaid[0]||missing[0];
-    cards+='<section class="dash-card tint-pink"><h3>Học phí <span class="accent">chưa thu</span></h3>'
-      +(unpaid.length||missing.length
-        ?'<div class="dash-big pink">'+fmtMoney(owed)+'</div>'
-          +'<div class="dash-sub">'+unpaid.length+" buổi đã dạy chưa thanh toán"
-          +(missing.length?" · "+missing.length+" buổi chưa ghi nội dung":"")+'</div>'
-          +(firstDue?'<div class="card-actions"><button type="button" class="mini-btn solid-pink" data-act="dash-open" data-kind="tuition" data-id="'+esc(firstDue.studentId||"")+'">Mở hóa đơn</button></div>':"")
-        :dashEmpty("Đã thu hết học phí","sit"))
-      +'</section>';
+    cards+=(unpaid.length||missing.length)
+      ?'<section class="dash-card tint-pink"><h3>Học phí <span class="accent">chưa thu</span></h3>'
+        +'<div class="dash-big pink">'+fmtMoney(owed)+'</div>'
+        +'<div class="dash-sub">'+unpaid.length+" buổi chưa thanh toán"
+        +(missing.length?" · "+missing.length+" buổi chưa ghi nội dung":"")+'</div>'
+        +(firstDue?'<div class="card-actions"><button type="button" class="mini-btn solid-pink" data-act="dash-open" data-kind="tuition" data-id="'+esc(firstDue.studentId||"")+'">Mở hóa đơn</button></div>':"")
+        +'</section>'
+      :dashCompact('Học phí <span class="accent">chưa thu</span>',"tint-pink","Đã thu hết");
   }
   var custom=dashCustomizing
     ?'<div class="dash-custom" role="group" aria-label="Ẩn hiện khối trang chủ">'
@@ -2134,7 +2131,7 @@ function studyChips(){
 }
 function statCard(label,value,note,cls){
   return '<div class="stat-card '+(cls||"")+'"><div class="st-label">'+label+'</div>'
-    +'<div class="st-val">'+value+'</div><div class="st-note">'+note+'</div></div>';
+    +'<div class="st-val">'+value+'</div>'+(note?'<div class="st-note">'+note+'</div>':"")+'</div>';
 }
 function renderStudy(){
   if(!STUDY_NAV.some(function(v){return v.id===studyView;}))studyView="overview";
@@ -2200,19 +2197,6 @@ function renderOverview(){
   var currentEmpty=cur.phase==="summer"?"Chưa đăng ký môn kỳ Hè."
     :cur.phase==="break"?"Kỳ "+cur.next.name+" chưa bắt đầu."
     :"Chưa có học kỳ nào đang học.";
-  var cards=[
-    ["grades","Điểm & GPA","Bảng điểm từng học kỳ · "+currentTermNote()],
-    ["curriculum","Chương trình đào tạo","Bảy khối kiến thức toàn khóa"],
-    ["plan","Kế hoạch đăng ký",(cur.phase==="main"&&cur.term>=5?"Đang học ":"Sắp tới ")
-      +"Kỳ "+Math.min(8,cur.phase==="main"&&cur.term>=5?cur.term:nt)
-      +" · "+termPeriod(Math.min(8,cur.phase==="main"&&cur.term>=5?cur.term:nt)).name
-      +" · môn tự chọn tự tick"],
-    ["goal","Mục tiêu GPA",num(state.gpaTarget)!=null?"Đang hướng tới GPA "+fmt2(num(state.gpaTarget)):"Đặt GPA tốt nghiệp mong muốn"]
-  ].map(function(c){
-    return '<button type="button" class="nav-card" data-act="study-view" data-view="'+c[0]+'">'
-      +'<span class="nc-ico">'+ICONS.study+'</span><span style="min-width:0"><span class="nc-label">'+c[1]+'</span>'
-      +'<span class="nc-note" style="display:block">'+esc(c[2])+'</span></span></button>';
-  }).join("");
   var line=lineChartSVG(groups);
   return '<section class="panel" style="margin-top:0">'
     +'<div class="donut-wrap">'+donutSVG(cumulative.credits,total)
@@ -2221,9 +2205,9 @@ function renderOverview(){
     +'<span><span class="sw" style="background:#EED4DB"></span>Còn lại: '+fmtScore(Math.max(0,total-cumulative.credits))+' TC</span>'
     +'</div></div></section>'
     +'<div class="stat-grid" style="margin-top:18px">'
-    +statCard("Môn đã học",String(counts.completed),"Hoàn thành")
+    +statCard("Môn đã học",String(counts.completed),"")
     +statCard("Môn đang học",String(counts.current),currentTermNote(),"pink")
-    +statCard("Môn chưa học",String(counts.upcoming),"Chưa học","cream")
+    +statCard("Môn chưa học",String(counts.upcoming),"","cream")
     +'</div>'
     +(groups.length?'<section class="panel"><h3>Tín chỉ theo <span class="accent">năm và học kỳ</span></h3>'
       +'<div class="chart-box">'+barChartSVG(groups)+'</div>'
@@ -2239,8 +2223,7 @@ function renderOverview(){
     +courseList(upcomingGroups,upcomingPlan,
       nextPeriod?semesterDisplay(nextPeriod):"","upcoming",
       "Chưa xếp môn cho học kỳ sắp tới.")+'</section>'
-    +'</div>'
-    +'<div class="nav-cards">'+cards+'</div>';
+    +'</div>';
 }
 /* Lưu ý môn học nay nằm trong mục 1 Tài liệu học tập đại học của Kho
    tri thức: panel Google Trang tính tổng hợp + thẻ từng môn (giảng viên,
@@ -2262,7 +2245,7 @@ function subjectNotesHTML(){
     +'<button class="btn btn-soft" type="submit">Lưu link</button>'
     +(safeHttps(state.sheetLink)?'<a class="btn btn-pink" href="'+esc(safeHttps(state.sheetLink))+'" target="_blank" rel="noopener">Mở trang tính tổng hợp</a>':"")
     +'</div></form></section>'
-    +(notes.length?'<div class="cards">'+cards+'</div>':emptyHTML("Chưa có lưu ý môn học nào","peek"));
+    +(notes.length?'<div class="cards">'+cards+'</div>':"");
 }
 function subjectDetailHTML(s){
   var c=componentGrades(s);
@@ -2415,7 +2398,7 @@ function renderCurriculum(){
     +'<div style="margin-top:18px"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-weight:800">'
     +'<span>Đã tích lũy '+fmtScore(cumulative.credits)+" / "+fmtScore(total)+' tín chỉ</span><span>'+fmtScore(Math.round(pct*10)/10)+'%</span></div>'
     +'<div class="progress-bar"><div class="progress-fill" style="width:'+pct+'%"></div></div></div>'
-    +(listed!==total?'<p style="font-weight:700;color:var(--ink-soft);margin:12px 0 0">Bảy khối dưới đây cộng '+listed+' tín chỉ; tổng toàn khóa đang đặt '+fmtScore(total)+' tín chỉ.</p>':"")
+    +(listed!==total?'<p style="font-weight:700;color:var(--ink-soft);margin:12px 0 0">Khối: '+listed+' TC · Tổng: '+fmtScore(total)+' TC</p>':"")
     +'</section>';
   CURRICULUM_BLOCKS.forEach(function(block){
     var blockRows=rows.filter(function(r){return r.course.blockId===block.id;});
@@ -3504,7 +3487,7 @@ function renderFinance(){
     +'<div class="stat-grid">'
     +statCard("Tổng thu",fmtMoney(totalIn),entries.filter(function(e){return e.type==="thu";}).length+" khoản thu")
     +statCard("Tổng chi",fmtMoney(totalOut),entries.filter(function(e){return e.type==="chi";}).length+" khoản chi","pink")
-    +statCard("Còn lại",fmtMoney(balance),balance<0?"Chi nhiều hơn thu trong tháng":"Thu trừ chi trong tháng","cream")
+    +statCard("Còn lại",fmtMoney(balance),balance<0?"Chi nhiều hơn thu":"","cream")
     +'</div></section>'
     +'<section class="panel"><h3>'+(ed?"Sửa khoản thu chi":"Thêm khoản thu chi")+'</h3>'
     +'<form id="form-transaction"><div class="form-grid">'
@@ -3517,7 +3500,7 @@ function renderFinance(){
     +FINANCE_CATEGORIES.map(function(c){
       return '<option value="'+esc(c)+'"'+((customCategory?"Khác":edCategory)===c?" selected":"")+'>'+esc(c)+'</option>';
     }).join("")+'</select></label>'
-    +'<label>Phân loại riêng<input name="customCategory" value="'+esc(customCategory)+'" placeholder="Để trống nếu dùng phân loại trên"></label>'
+    +'<label>Phân loại riêng<input name="customCategory" value="'+esc(customCategory)+'" placeholder="Phân loại khác"></label>'
     +'<label class="wide">Ghi chú<input name="note" value="'+esc(ed?ed.note:"")+'"></label>'
     +'</div><div class="form-actions" style="margin-top:14px"><button class="btn btn-green" type="submit">'+(ed?"Lưu thay đổi":"Thêm khoản")+'</button>'
     +(ed?'<button class="btn btn-soft" type="button" data-act="transaction-cancel">Huỷ sửa</button>':"")
@@ -3577,18 +3560,98 @@ function deadlinePanelHTML(){
     +(ed?'<button class="btn btn-soft" type="button" data-act="deadline-cancel">Huỷ sửa</button>':"")
     +'</div></form></section>';
 }
+
+/* Dòng tóm tắt dạy hằng tuần không hiện trong danh sách lịch: buổi dạy
+   thật đã có ở bảng tuần, lịch tháng, Gia sư và dashboard. */
+function isWeeklyTeachingSummary(e){
+  var text=plainText((e.title||"")+" "+(e.note||""));
+  return text.indexOf("hang tuan")>=0
+    &&((e.type||"")==="day"||plainText(e.title).indexOf("day ")===0);
+}
+var EVENT_DATE_RE=/\d{1,2}\/\d{1,2}(?:\/\d{2,4})?/g;
+var EVENT_RANGE_RE=/\d{1,2}\/\d{1,2}(?:\/\d{2,4})?\s*[–—-]\s*\d{1,2}\/\d{1,2}(?:\/\d{2,4})?/;
+function eventEndDate(e){
+  var v=e.endDate||e.end||e.to||"";
+  return /^\d{4}-\d{2}-\d{2}$/.test(String(v))?String(v):"";
+}
+function eventRangeLabel(e){
+  var note=String(e.note||"");
+  var range=note.match(EVENT_RANGE_RE);
+  if(range)return range[0].replace(/\s*[–—-]\s*/," – ");
+  var end=eventEndDate(e);
+  if(end)return fmtDate(e.date)+" – "+fmtDate(end);
+  var dates=note.match(EVENT_DATE_RE)||[];
+  var plain=plainText(note);
+  if(dates.length===1&&(plain.indexOf("den ")>=0||plain.indexOf("toi ")>=0))
+    return fmtDate(e.date)+" – "+dates[0];
+  var tet=note.match(/(trước|sau)\s+Tết/i);
+  return fmtDate(e.date)+(tet?" · "+tet[0]:"");
+}
+function eventCommonNote(e){
+  return String(e.note||"")
+    .replace(EVENT_RANGE_RE,"")
+    .replace(/(?:đến|tới)\s+\d{1,2}\/\d{1,2}(?:\/\d{2,4})?/gi,"")
+    .replace(/\(?\s*(trước|sau)\s+Tết\s*\)?/gi,"")
+    .replace(/^[\s·,;:–—-]+|[\s·,;:–—-]+$/g,"")
+    .replace(/\s{2,}/g," ").trim();
+}
+function eventCommonTitle(e){
+  return String(e.title||"").replace(EVENT_RANGE_RE,"")
+    .replace(/\(?\s*(trước|sau)\s+Tết\s*\)?/gi,"")
+    .replace(/[\s·,;:–—-]+$/,"").trim()||String(e.title||"");
+}
+function eventGroupKey(e){
+  var note=String(e.note||"");
+  var hasRange=EVENT_RANGE_RE.test(note)||!!eventEndDate(e)
+    ||/(trước|sau)\s+Tết/i.test(note);
+  if(!hasRange)return "";
+  var idx=(parseISO(e.date).getDay()+6)%7;
+  return [plainText(eventCommonTitle(e)),e.type||"khac",e.time||"",plainText(e.place),
+    idx,plainText(eventCommonNote(e))].join("|");
+}
 function renderSchedule(){
-  var sorted=state.events.slice().sort(function(a,b){return (a.date+a.time)<(b.date+b.time)?-1:1;});
-  var upcoming=sorted.filter(function(e){return e.date>=todayISO;});
-  var past=sorted.filter(function(e){return e.date<todayISO;}).reverse();
-  function card(e){
-    var d=parseISO(e.date), idx=(d.getDay()+6)%7;
-    return '<article class="card" data-anchor="event-'+esc(e.id)+'"><h4>'+esc(e.title)+' <span class="tag '+(e.type==="thi"?"tag-pink":e.type==="hoc"?"tag-green":"tag-cream")+'">'+TYPE_LABEL[e.type||"khac"]+'</span></h4>'
-      +'<div class="meta"><b>'+DAY_SHORT[idx]+", "+fmtDate(e.date)+(e.time?" · "+esc(e.time):"")+'</b>'
-      +(e.place?"<br>"+esc(e.place):"")+(e.note?"<br>"+esc(e.note):"")+'</div>'
-      +'<div class="card-actions"><button class="mini-btn" type="button" data-act="event-edit" data-id="'+esc(e.id)+'">Sửa</button>'
-      +'<button class="mini-btn danger" type="button" data-act="event-del" data-id="'+esc(e.id)+'">Xoá</button></div></article>';
+  var sorted=state.events.slice()
+    .filter(function(e){return !isWeeklyTeachingSummary(e)||editing.event===e.id;})
+    .sort(function(a,b){return (a.date+a.time)<(b.date+b.time)?-1:1;});
+  /* Gộp các dòng cùng môn/giờ/phòng chỉ khác khoảng ngày (trước/sau Tết)
+     thành một thẻ ghi đủ các khoảng; mỗi khoảng vẫn sửa/xoá riêng. */
+  var groups={},order=[];
+  sorted.forEach(function(e){
+    var key=eventGroupKey(e);
+    if(key&&groups[key]){groups[key].push(e);return;}
+    var list=[e];
+    if(key)groups[key]=list;
+    order.push(list);
+  });
+  function actions(e){
+    return '<span class="card-actions"><button class="mini-btn" type="button" data-act="event-edit" data-id="'+esc(e.id)+'">Sửa</button>'
+      +'<button class="mini-btn danger" type="button" data-act="event-del" data-id="'+esc(e.id)+'">Xoá</button></span>';
   }
+  function card(list){
+    var e=list[0];
+    var d=parseISO(e.date), idx=(d.getDay()+6)%7;
+    var head='<article class="card" data-anchor="event-'+esc(e.id)+'"><h4>'+esc(list.length>1?eventCommonTitle(e):e.title)
+      +' <span class="tag '+(e.type==="thi"?"tag-pink":e.type==="hoc"?"tag-green":"tag-cream")+'">'
+      +TYPE_LABEL[e.type||"khac"]+'</span></h4>';
+    if(list.length===1){
+      return head+'<div class="meta"><b>'+DAY_SHORT[idx]+", "+fmtDate(e.date)
+        +(e.time?" · "+esc(e.time):"")+'</b>'
+        +(e.place?"<br>"+esc(e.place):"")+(e.note?"<br>"+esc(e.note):"")+'</div>'
+         +actions(e)+'</article>';
+    }
+    var common=eventCommonNote(e);
+    return head+'<div class="meta"><b>'+DAY_SHORT[idx]
+      +(e.time?" · "+esc(e.time):"")+'</b>'
+      +(e.place?"<br>"+esc(e.place):"")+(common?"<br>"+esc(common):"")+'</div>'
+      +list.map(function(x){
+        return '<div class="event-range-row" data-anchor="event-'+esc(x.id)+'">'
+          +'<span class="grow">'+esc(eventRangeLabel(x))+'</span>'+actions(x)+'</div>';
+      }).join("")+'</article>';
+  }
+  var upcoming=order.filter(function(list){
+    return list.some(function(e){return e.date>=todayISO||editing.event===e.id;});
+  });
+  var past=order.filter(function(list){return upcoming.indexOf(list)<0;}).reverse();
   var ed=editing.event?state.events.find(function(e){return e.id===editing.event;}):null;
   var habitWeekStart=mondayOf(new Date());
   var habitRows=state.habits.map(function(h){
@@ -3656,16 +3719,16 @@ function renderSchedule(){
    chỉ gom đường dẫn để mở nhanh. */
 var KNOWLEDGE_CATEGORIES=[
   {id:"study",num:"01",label:"Tài liệu học tập đại học",
-   desc:"Môn học, bài giảng, bài tập, đề thi, tài liệu ôn tập, ghi chép.",
+   desc:"Môn học · ghi chép",
    icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4 2 9l10 5 10-5Z"/><path d="M6 11.5V16c0 1.7 2.7 3 6 3s6-1.3 6-3v-4.5"/><path d="M22 9v5"/></svg>'},
   {id:"tutor",num:"02",label:"Tài liệu gia sư",
-   desc:"Tài liệu giảng dạy, đề kiểm tra, bài tập, hồ sơ học sinh.",
+   desc:"File dạy · đề ôn",
    icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6c-2-1.5-4.5-2-8-2v14c3.5 0 6 .5 8 2 2-1.5 4.5-2 8-2V4c-3.5 0-6 .5-8 2Z"/><path d="M12 6v14"/></svg>'},
   {id:"self",num:"03",label:"Tài liệu tự học và phát triển",
-   desc:"Tiếng Anh cho nghiên cứu, SQL, Excel, Data Analytics, ngoại ngữ, kỹ năng.",
+   desc:"Tiếng Anh nghiên cứu · kỹ năng",
    icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17l6-6 4 4 6-7"/><path d="M14 8h6v6"/></svg>'},
   {id:"archive",num:"04",label:"Kho lưu trữ cá nhân",
-   desc:"Ghi chú nhanh, website, sách, công cụ và link lưu trữ của riêng Hoa.",
+   desc:"Ghi chú · link riêng",
    icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="4" rx="1"/><path d="M5 9v10h14V9"/><path d="M10 13h4"/></svg>'}
 ];
 function knowledgeCategoryOf(id){
@@ -4023,6 +4086,7 @@ function buildSearchIndex(){
       [],"note",n.id));
   });
   state.events.forEach(function(e){
+    if(isWeeklyTeachingSummary(e))return;
     out.push(searchEntry("Lịch trình",e.title,
       [TYPE_LABEL[e.type||"khac"],weekdayLabel(e.date)+" "+fmtDate(e.date),
         e.time,e.place].filter(Boolean).join(" · "),
@@ -4063,17 +4127,17 @@ function buildSearchIndex(){
 }
 function quickLinks(){
   return [
-    searchEntry("Đi tới","Trang chủ","Dashboard · việc tuần này · deadline sắp tới",[],"nav","home"),
-    searchEntry("Đi tới","Tổng quan học tập","Tiến độ · môn đang học · sắp học",[],"nav","study:overview"),
-    searchEntry("Đi tới","Điểm & GPA","Bảng điểm từng học kỳ",[],"nav","study:grades"),
-    searchEntry("Đi tới","Lưu ý môn học","Kho tri thức · Tài liệu học tập đại học · giảng viên · lịch học · ghi chú môn",[],"nav","knowledge:study"),
-    searchEntry("Đi tới","Kế hoạch đăng ký","Môn các kỳ sau · tự chọn chuyên sâu",[],"nav","study:plan"),
-    searchEntry("Đi tới","Kho tri thức","Tài liệu học tập đại học · Tài liệu gia sư · Tài liệu tự học và phát triển · Kho lưu trữ cá nhân",[],"nav","knowledge"),
-    searchEntry("Đi tới","Dạy gia sư","Học sinh · lịch dạy · hóa đơn",[],"nav","tutor"),
-    searchEntry("Đi tới","Thu chi","Thu nhập · chi tiêu · còn lại theo tháng",[],"nav","finance"),
-    searchEntry("Đi tới","Deadline","Bài tập · đồ án · hạn nộp",[],"nav","schedule"),
-    searchEntry("Đi tới","Ghi chú nhanh","Thanh cố định ở đáy màn hình",[],"note-open",""),
-    searchEntry("Đi tới","Lịch trình","Lịch tuần · lịch tháng · sự kiện · thói quen · deadline",[],"nav","schedule")
+    searchEntry("Đi tới","Trang chủ","",[],"nav","home"),
+    searchEntry("Đi tới","Tổng quan học tập","",[],"nav","study:overview"),
+    searchEntry("Đi tới","Điểm & GPA","",[],"nav","study:grades"),
+    searchEntry("Đi tới","Lưu ý môn học","",[],"nav","knowledge:study"),
+    searchEntry("Đi tới","Kế hoạch đăng ký","",[],"nav","study:plan"),
+    searchEntry("Đi tới","Kho tri thức","",[],"nav","knowledge"),
+    searchEntry("Đi tới","Dạy gia sư","",[],"nav","tutor"),
+    searchEntry("Đi tới","Thu chi","",[],"nav","finance"),
+    searchEntry("Đi tới","Deadline","",[],"nav","schedule"),
+    searchEntry("Đi tới","Ghi chú nhanh","",[],"note-open",""),
+    searchEntry("Đi tới","Lịch trình","",[],"nav","schedule")
   ];
 }
 function runSearch(query){
