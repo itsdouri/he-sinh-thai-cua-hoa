@@ -2746,6 +2746,14 @@ function sessionWhen(s){
 var TOPIC_STATUS={dang_hoc:"Đang học",sap_on:"Sắp ôn lại",da_on:"Đã ôn",
   "Đang học":"Đang học","Chưa học":"Sắp ôn lại","Đã xong":"Đã ôn"};
 function topicStatusLabel(t){return TOPIC_STATUS[t.status]||t.status||"Sắp ôn lại";}
+function topicStatusRank(t){
+  var label=topicStatusLabel(t);
+  return label==="Đang học"?0:label==="Đã ôn"?2:1;
+}
+function sortedTopics(list){
+  return list.map(function(t,i){return {t:t,i:i};})
+    .sort(function(a,b){return topicStatusRank(a.t)-topicStatusRank(b.t)||a.i-b.i;});
+}
 
 function renderTutor(){
   var student=tutorStudentId?studentById(tutorStudentId):null;
@@ -2999,7 +3007,8 @@ function rescheduleHTML(s){
 function renderTopicsTab(student){
   var topics=studentTopics(student.id);
   var ed=editing.topic?topics.find(function(t){return t.id===editing.topic;}):null;
-  var rows=topics.map(function(t,i){
+  var rows=sortedTopics(topics).map(function(entry){
+    var t=entry.t,i=entry.i;
     var pct=Math.max(0,Math.min(100,num(t.progress)||0));
     var fileCount=studentFiles(student.id).filter(function(f){return f.topicId===t.id;}).length;
     return '<div class="session-row" data-anchor="topic-'+esc(t.id)+'"><div class="grow"><div class="when">'+(i+1)+". "+esc(t.title)
@@ -3731,11 +3740,11 @@ function knowledgeItems(){
       tags:["Môn học","Chương trình đào tạo"],icon:"study"
     });
   }
-  state.tutorTopics.slice().sort(function(a,b){
-    var sa=studentById(a.studentId),sb=studentById(b.studentId);
+  state.tutorTopics.map(function(t,i){return {t:t,i:i};}).sort(function(a,b){
+    var sa=studentById(a.t.studentId),sb=studentById(b.t.studentId);
     var byStudent=String(sa?sa.name:"").localeCompare(String(sb?sb.name:""),"vi");
-    return byStudent||String(a.title||"").localeCompare(String(b.title||""),"vi");
-  }).forEach(function(topic){
+    return byStudent||topicStatusRank(a.t)-topicStatusRank(b.t)||a.i-b.i;
+  }).map(function(entry){return entry.t;}).forEach(function(topic){
     var student=studentById(topic.studentId);
     var fileCount=state.tutorFiles.filter(function(f){return f.topicId===topic.id;}).length;
     var pct=Math.max(0,Math.min(100,num(topic.progress)||0));
