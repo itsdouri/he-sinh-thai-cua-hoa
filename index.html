@@ -849,6 +849,30 @@ function semesterSortKey(label){
   var hk=String(label||"").match(/(?:HK|học kỳ|kỳ)\s*([12])/i);
   return [(y?+y[0]:9999),(hk?+hk[1]:9),String(label||"")];
 }
+/* Khoảng thời gian của một học kỳ đọc từ nhãn kỳ, ví dụ "HK2 2026–2027"
+   hay "Học kỳ 1 năm học 2026-2027": HK1 bắt đầu khoảng tháng 8, HK2 bắt
+   đầu khoảng giữa tháng 12 của năm đầu trong nhãn. Nhãn chỉ ghi một năm
+   thì HK1 lấy năm đó, HK2 lấy năm trước (HK2 của năm học bắt đầu năm
+   trước). Nhãn không đọc được kỳ/năm thì trả null. */
+function semesterPeriod(label){
+  var text=String(label||"");
+  var range=text.match(/(\d{4})\s*[–—-]\s*(\d{4})/);
+  var hkMatch=text.match(/(?:HK|học\s*kỳ)\s*(II|I|1|2)(?!\d)/i);
+  if(!hkMatch&&range)hkMatch=text.match(/kỳ\s*(II|I|1|2)(?!\d)/i);
+  if(!hkMatch)return null;
+  var hk=(hkMatch[1]==="2"||/^II$/i.test(hkMatch[1]))?2:1;
+  var year=null;
+  if(range)year=+range[1];
+  else{
+    var single=text.match(/\b(\d{4})\b/);
+    if(!single)return null;
+    year=hk===2?+single[1]-1:+single[1];
+  }
+  if(year<2000||year>2100)return null;
+  return hk===1
+    ?{start:new Date(year,7,1),end:new Date(year,11,15)}
+    :{start:new Date(year,11,15),end:new Date(year+1,7,1)};
+}
 function semesterGroups(){
   var map={},order=[];
   state.subjects.forEach(function(s){
@@ -863,12 +887,24 @@ function semesterGroups(){
     return ka[2].localeCompare(kb[2],"vi");
   });
   var accumulated=[];
+  var today=new Date();
+  var earlierIncomplete=false;
   return order.map(function(k){
     var list=map[k];
     accumulated=accumulated.concat(list);
     var graded=list.filter(function(s){return subjectGrade4(s)!=null;}).length;
-    var status=!list.length?"empty":graded===list.length?"completed":graded>0?"current":"upcoming";
-    return {label:k,list:list,totals:totalsOf(list),cumulative:totalsOf(accumulated),status:status};
+    var period=semesterPeriod(k);
+    /* Đã có điểm hết là kỳ đã học. Kỳ chưa xong mà đã bắt đầu — kể cả
+       chưa môn nào có điểm — là kỳ đang học; chỉ kỳ bắt đầu trong tương
+       lai mới là sắp học. Nhãn không đọc được ngày thì kỳ chưa xong sớm
+       nhất là kỳ đang học, các kỳ chưa xong sau đó là sắp học. */
+    var status;
+    if(!list.length)status="empty";
+    else if(graded===list.length)status="completed";
+    else if(period)status=period.start>today?"upcoming":"current";
+    else status=earlierIncomplete?"upcoming":"current";
+    if(list.length&&graded<list.length)earlierIncomplete=true;
+    return {label:k,list:list,totals:totalsOf(list),cumulative:totalsOf(accumulated),status:status,period:period};
   });
 }
 var SEM_STATUS={completed:"Đã học",current:"Đang học",upcoming:"Sắp học",empty:"Chưa có môn"};
@@ -996,7 +1032,10 @@ function renderOverview(){
   var groups=semesterGroups();
   var cumulative=totalsOf(state.subjects);
   var total=totalProgrammeCredits();
-  var current=groups.find(function(g){return g.status==="current";});
+  var now=new Date();
+  var current=groups.find(function(g){
+      return g.status==="current"&&g.period&&g.period.start<=now&&now<g.period.end;
+    })||groups.find(function(g){return g.status==="current";});
   var upcoming=groups.find(function(g){return g.status==="upcoming";});
   var counts={completed:0,current:0,upcoming:0};
   groups.forEach(function(g){g.list.forEach(function(s){counts[courseStatus(s,g.status)]++;});});
