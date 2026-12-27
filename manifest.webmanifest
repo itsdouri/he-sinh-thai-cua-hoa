@@ -1,0 +1,17 @@
+{
+  "name": "Hệ sinh thái của Hoa",
+  "short_name": "Hoa",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#FEF9E7",
+  "theme_color": "#426E55",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
