@@ -392,7 +392,8 @@ button.dash-row:hover{background:rgba(255,255,255,.75)}
 .tx-suggest{display:none;margin-top:9px}
 .tx-suggest.show{display:block}
 .tx-suggest button{min-height:38px;padding:6px 14px;border-radius:999px;border:1.5px dashed var(--green);background:var(--green-soft);font-weight:800;font-size:.86rem;color:var(--green-2)}
-.tx-grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:12px}
+.tx-col{min-width:0}
+.tx-col-meta>div+div .tx-label{margin-top:16px}
 .tx-date-chips{display:flex;gap:7px;margin-top:8px;flex-wrap:wrap}
 .tx-date-chips button{min-height:36px;padding:5px 13px;border-radius:999px;border:1.5px solid var(--line);background:#fff;font-weight:800;font-size:.84rem;color:var(--green-2)}
 .tx-error{display:none;background:#FDEBF0;border:1.5px solid var(--pink-2);color:#8C3E58;border-radius:14px;padding:11px 14px;font-weight:800;line-height:1.5;margin-top:16px}
@@ -409,6 +410,37 @@ button.dash-row:hover{background:rgba(255,255,255,.75)}
 .tx-preview-grid .wide{grid-column:span 2}
 .tx-preview-row .row-del{margin-top:9px}
 .tx-preview-total{font-weight:900;color:var(--green-3);margin-top:14px;font-variant-numeric:tabular-nums}
+/* Máy tính: modal Thêm giao dịch dàn ngang 3 cột (số tiền + mệnh giá /
+   danh mục / tài khoản–ngày–ghi chú), vừa một màn hình không cuộn trong
+   modal. Danh sách Thu chi chính cũng chia 2 cột cho đỡ cuộn dọc. */
+@media (min-width:1024px){
+  .tx-modal{max-width:min(1180px,100%);padding:18px 24px 20px}
+  .tx-modal-head{margin-bottom:10px}
+  .tx-modal-head .tx-cat{width:44px;flex-basis:44px}
+  .tx-mode-tabs{width:min(460px,100%);margin-bottom:14px}
+  .tx-mode-tabs button{min-height:40px}
+  #txSinglePane{display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,1.28fr) minmax(0,.92fr);gap:6px 22px;align-items:start}
+  #txRecentWrap{grid-column:1/-1}
+  #txRecentWrap .tx-label{margin:0 0 7px}
+  #txRecentWrap .recent-chips{margin-bottom:8px!important}
+  .tx-modal[data-type="chuyen"] #txSinglePane{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr)}
+  .tx-modal[data-type="chuyen"] .tx-col-cat{display:none}
+  .tx-type-seg{margin-bottom:4px}
+  .tx-type-seg button{min-height:42px}
+  .tx-col .tx-label{margin:12px 0 7px}
+  .tx-col-cat .tx-label,.tx-col-meta>div:first-child .tx-label{margin-top:0}
+  .tx-amount-wrap input{font-size:1.9rem;min-height:50px}
+  .tx-quick-amounts button{min-height:36px;padding:5px 13px}
+  .tx-cat-btn{min-height:52px}
+  .tx-date-chips button{min-height:34px}
+  .tx-actions{margin-top:16px}
+  .tx-save,.tx-save-more{min-height:52px}
+  .tx-preview-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
+}
+@media (min-width:1200px){
+  .finance-list-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 30px;align-items:start}
+  .finance-list-grid>.empty{grid-column:1/-1}
+}
 @media (max-width:680px){
   .tx-fab{right:14px;bottom:calc(84px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));min-height:52px;padding:12px 20px}
   .tx-backdrop{padding:0;place-items:end stretch}
@@ -849,24 +881,28 @@ table.tbl input[type="checkbox"]{width:20px;height:20px;min-height:0;accent-colo
     </div>
     <div id="txSinglePane">
       <div id="txRecentWrap"></div>
-      <div class="tx-type-seg" role="group" aria-label="Loại giao dịch">
-        <button type="button" data-tx-type="chi" class="active" aria-pressed="true">Chi tiền</button>
-        <button type="button" data-tx-type="thu" aria-pressed="false">Thu tiền</button>
-        <button type="button" data-tx-type="chuyen" aria-pressed="false">Chuyển tiền</button>
+      <div class="tx-col tx-col-amount">
+        <div class="tx-type-seg" role="group" aria-label="Loại giao dịch">
+          <button type="button" data-tx-type="chi" class="active" aria-pressed="true">Chi tiền</button>
+          <button type="button" data-tx-type="thu" aria-pressed="false">Thu tiền</button>
+          <button type="button" data-tx-type="chuyen" aria-pressed="false">Chuyển tiền</button>
+        </div>
+        <div class="tx-label">Số tiền</div>
+        <div class="tx-amount-wrap">
+          <input id="txAmount" type="text" inputmode="decimal" autocomplete="off" placeholder="0" aria-label="Số tiền">
+          <div class="tx-amount-hint" id="txAmountHint" aria-live="polite"></div>
+        </div>
+        <div class="tx-quick-amounts" id="txQuickAmounts"></div>
       </div>
-      <div class="tx-label">Số tiền</div>
-      <div class="tx-amount-wrap">
-        <input id="txAmount" type="text" inputmode="decimal" autocomplete="off" placeholder="0" aria-label="Số tiền">
-        <div class="tx-amount-hint" id="txAmountHint" aria-live="polite"></div>
+      <div class="tx-col tx-col-cat">
+        <div id="txCategoryWrap">
+          <div class="tx-label">Danh mục</div>
+          <div class="tx-cat-grid" id="txCategoryGrid"></div>
+          <div class="tx-suggest" id="txSuggest"></div>
+          <div style="margin-top:10px"><input id="txCustomCategory" type="text" placeholder="Danh mục riêng…" autocomplete="off" aria-label="Danh mục riêng"></div>
+        </div>
       </div>
-      <div class="tx-quick-amounts" id="txQuickAmounts"></div>
-      <div id="txCategoryWrap">
-        <div class="tx-label">Danh mục</div>
-        <div class="tx-cat-grid" id="txCategoryGrid"></div>
-        <div class="tx-suggest" id="txSuggest"></div>
-        <div style="margin-top:10px"><input id="txCustomCategory" type="text" placeholder="Danh mục riêng…" autocomplete="off" aria-label="Danh mục riêng"></div>
-      </div>
-      <div class="tx-grid-2">
+      <div class="tx-col tx-col-meta">
         <div>
           <div class="tx-label" id="txAccountLabel">Tài khoản giao dịch</div>
           <input id="txAccount" type="text" list="txAccountList" autocomplete="off" aria-label="Tài khoản giao dịch">
@@ -884,9 +920,11 @@ table.tbl input[type="checkbox"]{width:20px;height:20px;min-height:0;accent-colo
             <button type="button" id="txDateYesterday">Hôm qua</button>
           </div>
         </div>
+        <div>
+          <div class="tx-label">Ghi chú (không bắt buộc)</div>
+          <input id="txNote" type="text" placeholder="Ví dụ: Ăn trưa" autocomplete="off" aria-label="Ghi chú">
+        </div>
       </div>
-      <div class="tx-label">Ghi chú (không bắt buộc)</div>
-      <input id="txNote" type="text" placeholder="Ví dụ: Ăn trưa" autocomplete="off" aria-label="Ghi chú">
     </div>
     <div id="txMultiPane" hidden>
       <div class="tx-label">Nhập bằng câu tự nhiên</div>
@@ -3932,9 +3970,13 @@ function exportInvoice(kind){
   if(!sessions.length){toast("Không có buổi nào chưa thanh toán");return;}
   var base="phieu-hoc-phi-"+todayISO;
   function done(){
-    /* Xuất phiếu không đổi trạng thái thanh toán: phụ huynh chuyển khoản
-       rồi người dùng tự bấm "Đánh dấu đã trả" ở mục Hóa đơn. */
-    toast("Đã xuất phiếu");
+    /* Xuất phiếu thành công là các buổi trong phiếu thành đã thanh toán,
+       ghi ngày thanh toán là hôm nay (paidAt). Thu chi tính khoản thu
+       Gia sư theo tháng của paidAt, không theo ngày dạy. Xuất lỗi thì
+       không vào đây nên trạng thái giữ nguyên. */
+    sessions.forEach(function(s){ s.paid=true; s.paidAt=todayISO; });
+    save(); render();
+    toast("Đã xuất phiếu — "+sessions.length+" buổi đã thanh toán");
   }
   var fontsReady=(document.fonts&&document.fonts.ready)?document.fonts.ready:Promise.resolve();
   fontsReady.catch(function(){}).then(function(){return drawInvoiceCanvas(student,sessions,false);})
@@ -3955,12 +3997,14 @@ function exportInvoice(kind){
    Khoản thu/chi nhập tay lưu trong state.transactions. Học phí gia sư
    đã đánh dấu "đã trả" được suy ra từ buổi dạy ngay khi hiển thị, không
    ghi thêm bản sao vào transactions nên bỏ đánh dấu là tự mất, không
-   bao giờ trùng. Ngày thu lấy paidAt (lúc bấm đã trả), dữ liệu cũ chưa
-   có paidAt thì lấy ngày dạy.
-   Thu chi bắt đầu dùng từ 01/2027: buổi dạy trước mốc này không suy vào
-   Thu chi nữa (kể cả khi đánh dấu đã trả sau mốc), để tháng 12/2026 về
-   0; buổi dạy từ 01/2027 vẫn tự vào. Chỉ lọc lúc hiển thị, không đổi
-   trạng thái đã trả/chưa trả của buổi dạy. */
+   bao giờ trùng. Ngày thu lấy paidAt (ngày xuất hóa đơn / bấm đã trả),
+   không lấy ngày dạy: xuất 06/01/2027 cho buổi tháng 12/2026 thì tiền
+   vào thu tháng 01/2027. Dữ liệu cũ chưa có paidAt thì lấy ngày dạy
+   như cũ để không xáo trộn.
+   Thu chi bắt đầu dùng từ 01/2027: khoản thu có ngày thanh toán trước
+   mốc này không hiện trong Thu chi, để tháng 12/2026 về 0. Bỏ đánh dấu
+   đã trả là khoản thu mất theo. Chỉ lọc lúc hiển thị, không đổi trạng
+   thái đã trả/chưa trả của buổi dạy. */
 var FINANCE_TUTOR_START="2027-01-01";
 var financeMonth=new Date(new Date().getFullYear(),new Date().getMonth(),1);
 /* Danh mục mặc định: Chi theo nút chọn nhanh, Thu giữ các nhóm thu quen
@@ -4021,7 +4065,8 @@ function financeEntries(){
       recurringId:t.recurringId||""};
   });
   var tutor=state.sessions.filter(function(s){
-    return s.paid&&String(s.date||"").slice(0,10)>=FINANCE_TUTOR_START;
+    return s.paid
+      &&String(s.paidAt||s.date||"").slice(0,10)>=FINANCE_TUTOR_START;
   }).map(function(s){
     var student=studentById(s.studentId);
     return {id:"tutor:"+s.id,source:"tutor",sessionId:s.id,studentId:s.studentId||"",
@@ -4360,6 +4405,7 @@ function financeOverviewHTML(){
         +'<div class="progress-bar"><div class="progress-fill" style="width:'+pct+'%"></div></div></div>';
     }).join(""):emptyHTML("Tháng này chưa có khoản chi nào","sleep"))
     +'</section></div>'
+    +'<div class="two-panels" style="margin-top:18px">'
     +'<section class="panel"><h3>Số dư <span class="accent">tài khoản</span></h3>'
     +'<div class="account-grid">'+balances.map(function(b){
       return '<div class="account-card"><div class="a-name">'+esc(b.name)+'</div>'
@@ -4368,7 +4414,7 @@ function financeOverviewHTML(){
     +'<section class="panel"><h3>Giao dịch <span class="accent">gần nhất</span></h3>'
     +(recent.length?recent.map(financeRowHTML).join("")
       :emptyHTML("Chưa có giao dịch nào","peek"))
-    +'</section>';
+    +'</section></div>';
 }
 function financeFilteredEntries(){
   var q=plainText(financeQuery);
@@ -4391,7 +4437,8 @@ function financeTxListHTML(){
     +(totals.chuyenCount?' · Chuyển '+fmtMoney(totals.chuyen):"")
     +(entries.length>shown.length?' · đang hiện '+shown.length+' gần nhất':"")
     +'</p>'
-    +(shown.length?shown.map(financeRowHTML).join("")
+    +(shown.length?'<div class="finance-list-grid">'
+      +shown.map(financeRowHTML).join("")+'</div>'
       :emptyHTML("Không có giao dịch nào khớp","peek"));
 }
 function financeRecurringHTML(){
@@ -4421,7 +4468,8 @@ function financeRecurringHTML(){
   var type=ed?financeTypeOf(ed.type):"chi";
   var cats=financeCategoriesFor(type==="chuyen"?"chi":type);
   return '<section class="panel"><h3>Giao dịch <span class="accent">định kỳ</span></h3>'
-    +(rows||emptyHTML("Chưa có giao dịch định kỳ nào","sleep"))
+    +(rows?'<div class="finance-list-grid">'+rows+'</div>'
+      :emptyHTML("Chưa có giao dịch định kỳ nào","sleep"))
     +'<h3 style="margin-top:18px">'+(ed?"Sửa định kỳ":"Thêm định kỳ")+'</h3>'
     +'<form id="form-finance-recurring"><div class="form-grid">'
     +'<label>Loại<select name="type">'
@@ -4563,7 +4611,8 @@ function financeBudgetsHTML(){
   var cats=["__total__"].concat(financeCategoriesFor("chi"));
   return financeMonthBarHTML()
     +'<section class="panel" style="margin-top:0"><h3>Ngân sách <span class="accent">tháng này</span></h3>'
-    +(rows||emptyHTML("Chưa đặt ngân sách nào","peek"))
+    +(rows?'<div class="finance-list-grid">'+rows+'</div>'
+      :emptyHTML("Chưa đặt ngân sách nào","peek"))
     +'<h3 style="margin-top:18px">'+(ed?"Sửa ngân sách":"Đặt ngân sách")+'</h3>'
     +'<form id="form-finance-budget"><div class="form-grid">'
     +'<label>Áp dụng cho<select name="category">'
@@ -4606,7 +4655,8 @@ function financeGoalsHTML(){
       +'</span></div>';
   }).join("");
   return '<section class="panel" style="margin-top:0"><h3>Mục tiêu <span class="accent">tiết kiệm</span></h3>'
-    +(rows||emptyHTML("Chưa có mục tiêu tiết kiệm nào","peek"))
+    +(rows?'<div class="finance-list-grid">'+rows+'</div>'
+      :emptyHTML("Chưa có mục tiêu tiết kiệm nào","peek"))
     +'<h3 style="margin-top:18px">'+(ed?"Sửa mục tiêu":"Thêm mục tiêu")+'</h3>'
     +'<form id="form-finance-goal"><div class="form-grid">'
     +'<label>Tên mục tiêu<input name="name" required value="'+esc(ed?ed.name:"")+'" placeholder="Ví dụ: Đi Ba Vì"></label>'
@@ -6440,7 +6490,10 @@ main.addEventListener("submit",function(e){
   }
   else if(form.id==="form-sheet"){ state.sheetLink=d.sheetLink; toast("Đã lưu link trang tính"); }
   else if(form.id==="form-session"){
-    d.paid=editing.session?(state.sessions.find(function(s){return s.id===editing.session;})||{}).paid||false:false;
+    var prevSession=editing.session
+      ?(state.sessions.find(function(s){return s.id===editing.session;})||{}):{};
+    d.paid=prevSession.paid||false;
+    if(prevSession.paidAt)d.paidAt=prevSession.paidAt;
     d.studentId=tutorStudentId||"";
     var stS=studentById(tutorStudentId);
     d.student=stS?stS.name:(d.student||"");
