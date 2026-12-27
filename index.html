@@ -3425,7 +3425,12 @@ function exportInvoice(kind){
    đã đánh dấu "đã trả" được suy ra từ buổi dạy ngay khi hiển thị, không
    ghi thêm bản sao vào transactions nên bỏ đánh dấu là tự mất, không
    bao giờ trùng. Ngày thu lấy paidAt (lúc bấm đã trả), dữ liệu cũ chưa
-   có paidAt thì lấy ngày dạy. */
+   có paidAt thì lấy ngày dạy.
+   Thu chi bắt đầu dùng từ 01/2027: buổi dạy trước mốc này không suy vào
+   Thu chi nữa (kể cả khi đánh dấu đã trả sau mốc), để tháng 12/2026 về
+   0; buổi dạy từ 01/2027 vẫn tự vào. Chỉ lọc lúc hiển thị, không đổi
+   trạng thái đã trả/chưa trả của buổi dạy. */
+var FINANCE_TUTOR_START="2027-01-01";
 var financeMonth=new Date(new Date().getFullYear(),new Date().getMonth(),1);
 var FINANCE_CATEGORIES=["Ăn uống","Nhà trọ","Đi lại","Học phí","Học tập","Gia sư","Khác"];
 function financeEntries(){
@@ -3434,7 +3439,9 @@ function financeEntries(){
       date:t.date||"",amount:Math.abs(num(t.amount)||0),
       category:t.category||"Khác",note:t.note||""};
   });
-  var tutor=state.sessions.filter(function(s){return s.paid;}).map(function(s){
+  var tutor=state.sessions.filter(function(s){
+    return s.paid&&String(s.date||"").slice(0,10)>=FINANCE_TUTOR_START;
+  }).map(function(s){
     var student=studentById(s.studentId);
     return {id:"tutor:"+s.id,source:"tutor",sessionId:s.id,studentId:s.studentId||"",
       type:"thu",date:s.paidAt||s.date||"",amount:sessionFee(s,student),
