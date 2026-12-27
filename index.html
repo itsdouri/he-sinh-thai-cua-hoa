@@ -47,6 +47,17 @@ svg{display:block;max-width:100%}
 .btn-import:hover{background:var(--green-3)}
 .btn-export{background:#fff;color:var(--pink);border:1.5px solid var(--pink-3)}
 .btn-export:hover{border-color:var(--pink-2)}
+.btn-restore{background:#fff;color:var(--green-2);border:1.5px solid var(--green-pastel)}
+.btn-restore:hover{border-color:var(--green)}
+.save-status{display:flex;gap:8px;align-items:flex-start;background:rgba(255,255,255,.72);border:1.5px solid var(--line);border-radius:14px;padding:9px 11px;font-size:.8rem;line-height:1.4;color:var(--ink-soft);font-weight:600;cursor:pointer;text-align:left;width:100%}
+.save-time{display:none}
+.save-dot{flex:0 0 10px;width:10px;height:10px;border-radius:50%;margin-top:4px;background:var(--green)}
+.save-dot.warn{background:#D9A62E}.save-dot.err{background:var(--pink)}
+.save-text{display:flex;flex-direction:column;min-width:0;overflow-wrap:anywhere}
+.save-text b{color:var(--green-3);font-size:.82rem}
+.save-warn{color:#A94E6C;font-weight:800}
+.backup-reminder{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;max-width:1720px;margin:0 auto 18px;background:var(--pink-soft);border:1.5px solid var(--pink-3);border-radius:var(--radius);padding:13px 16px;font-weight:700;color:#8C3E58;line-height:1.45}
+.backup-reminder-actions{display:flex;gap:8px;flex-wrap:wrap}
 .side-cat{display:flex;justify-content:center;padding-top:10px;flex:0 1 auto;min-height:0;overflow:hidden}
 .side-cat svg{width:104px;max-width:100%;height:auto}
 /* ---------- Main ---------- */
@@ -171,6 +182,22 @@ svg{display:block;max-width:100%}
 .modal h3{margin:0 0 10px;font-size:1.18rem;font-weight:900;color:var(--green-3)}
 .modal p{margin:0 0 18px;font-weight:600;line-height:1.55;color:var(--ink-soft)}
 .modal-actions{display:flex;gap:9px;justify-content:flex-end;flex-wrap:wrap}
+.modal.wide{max-width:min(580px,100%);max-height:min(92dvh,860px);overflow-y:auto}
+#confirmModal{z-index:70}
+.preview-table{width:100%;border-collapse:collapse;margin:0 0 14px;font-size:.92rem}
+.preview-table th,.preview-table td{padding:7px 8px;border-bottom:1px dashed var(--line);text-align:left;font-weight:600}
+.preview-table th{color:var(--green-2);font-weight:900}
+.preview-table td.num,.preview-table th.num{text-align:right;font-weight:800}
+.preview-less{color:#A94E6C}
+.import-warn{background:#FFF6D9;border:1.5px solid #EAD9A0;color:#6B5A1E;border-radius:12px;padding:10px 12px;font-weight:700;font-size:.9rem;line-height:1.5;margin:0 0 12px}
+.point-list{display:flex;flex-direction:column;gap:9px;max-height:min(52dvh,460px);overflow-y:auto;margin-bottom:14px;padding-right:2px}
+.point-row{display:flex;gap:10px;align-items:center;justify-content:space-between;background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:11px 13px;flex-wrap:wrap}
+.point-main{min-width:0;display:flex;flex-direction:column;gap:2px}
+.point-main b{color:var(--green-3)}
+.point-main span{font-size:.84rem;font-weight:600;color:var(--ink-soft);overflow-wrap:anywhere}
+.point-actions{display:flex;gap:7px;flex-wrap:wrap}
+.point-actions .btn{min-height:38px;padding:7px 14px;font-size:.86rem}
+.restore-foot{font-weight:700;color:var(--ink-soft);font-size:.9rem;margin:0 0 16px;line-height:1.5}
 .toast{position:fixed;left:50%;bottom:calc(22px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));transform:translate(-50%,80px);background:var(--green-3);color:#fff;font-weight:800;padding:13px 24px;border-radius:999px;box-shadow:0 14px 34px rgba(45,72,57,.35);opacity:0;transition:transform .25s,opacity .25s;z-index:50;max-width:min(92vw,560px);text-align:center;overflow-wrap:anywhere}
 .toast.show{transform:translate(-50%,0);opacity:1}
 /* ---------- Mục con Học tập ---------- */
@@ -312,6 +339,11 @@ table.tbl input[type="checkbox"]{width:20px;height:20px;min-height:0;accent-colo
   .nav button.active::before{left:-8px}
   .side-data button{font-size:0;padding:0;min-height:48px}
   .side-data button .btn-ico{font-size:1.15rem}
+  .save-status{flex-direction:column;align-items:center;gap:3px;padding:9px 2px}
+  .save-text{display:none}
+  .save-dot{margin-top:0}
+  .save-time{display:block;font-size:.66rem;font-weight:800;color:var(--green-3);line-height:1.2;text-align:center}
+  .save-time.err{color:#A94E6C}
   .side-cat svg{width:48px}
 }
 @media (max-width:680px){
@@ -341,8 +373,10 @@ table.tbl input[type="checkbox"]{width:20px;height:20px;min-height:0;accent-colo
     <nav class="nav" id="nav" tabindex="0" aria-label="Điều hướng chính"></nav>
     <div class="side-spacer"></div>
     <div class="side-data">
+      <button class="save-status" id="saveStatus" type="button" aria-live="polite" title="Xem điểm khôi phục"></button>
       <button class="btn-import" id="btnImport" type="button"><span class="btn-ico">⤒</span> Nạp dữ liệu</button>
       <button class="btn-export" id="btnExport" type="button"><span class="btn-ico">⤓</span> Xuất sao lưu</button>
+      <button class="btn-restore" id="btnRestore" type="button"><span class="btn-ico">↺</span> Điểm khôi phục</button>
       <input type="file" id="fileImport" accept=".json,application/json" hidden>
     </div>
     <div class="side-cat" data-cat="sit"></div>
@@ -351,12 +385,32 @@ table.tbl input[type="checkbox"]{width:20px;height:20px;min-height:0;accent-colo
 </div>
 <div class="toast" id="toast" role="status"></div>
 <div class="modal-backdrop" id="importModal" role="dialog" aria-modal="true" aria-labelledby="importModalTitle">
-  <div class="modal">
+  <div class="modal wide">
     <h3 id="importModalTitle">Nạp dữ liệu?</h3>
-    <p>Dữ liệu trong file sẽ thay thế toàn bộ dữ liệu đang lưu trên máy này.</p>
+    <div id="importPreview"></div>
     <div class="modal-actions">
       <button class="btn btn-soft" type="button" id="importCancel">Huỷ</button>
       <button class="btn btn-pink" type="button" id="importConfirm">Nạp và ghi đè</button>
+    </div>
+  </div>
+</div>
+<div class="modal-backdrop" id="restoreModal" role="dialog" aria-modal="true" aria-labelledby="restoreModalTitle">
+  <div class="modal wide">
+    <h3 id="restoreModalTitle">Điểm khôi phục</h3>
+    <div id="restoreBody"></div>
+    <div class="modal-actions" style="justify-content:space-between">
+      <button class="btn btn-soft" type="button" id="restoreCreate">Tạo điểm ngay</button>
+      <button class="btn btn-green" type="button" id="restoreClose">Đóng</button>
+    </div>
+  </div>
+</div>
+<div class="modal-backdrop" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+  <div class="modal">
+    <h3 id="confirmTitle">Xác nhận</h3>
+    <p id="confirmText"></p>
+    <div class="modal-actions">
+      <button class="btn btn-soft" type="button" id="confirmCancel">Huỷ</button>
+      <button class="btn btn-pink" type="button" id="confirmOk">Xoá</button>
     </div>
   </div>
 </div>
@@ -485,14 +539,155 @@ function safeHttps(url){
   if(!/^https:\/\/[^\s]+$/i.test(u)) return "";
   try{ var parsed=new URL(u); return parsed.protocol==="https:"?u:""; }catch(e){ return ""; }
 }
+/* ================= An toàn dữ liệu =================
+   Dữ liệu chính giữ nguyên khóa cũ. Điểm khôi phục và thông tin lưu/xuất
+   nằm ở khóa riêng. Điểm khôi phục không lặp lại ảnh QR (chỉ giữ QR hiện
+   tại khi khôi phục) để không làm đầy bộ nhớ trình duyệt. */
+var META_KEY="he-sinh-thai-cua-hoa-meta-v1";
+var POINTS_KEY="he-sinh-thai-cua-hoa-restore-v1";
+var CORRUPT_KEY="he-sinh-thai-cua-hoa-corrupt-v1";
+var meta={lastSavedAt:"",lastExportAt:"",firstSeenAt:"",snoozeUntil:"",lastDailyPoint:""};
+try{
+  var metaRaw=JSON.parse(localStorage.getItem(META_KEY)||"null");
+  if(metaRaw&&typeof metaRaw==="object"&&!Array.isArray(metaRaw)) meta=Object.assign(meta,metaRaw);
+}catch(e){}
+function persistMeta(){ try{ localStorage.setItem(META_KEY,JSON.stringify(meta)); }catch(e){} }
+if(!meta.firstSeenAt){ meta.firstSeenAt=new Date().toISOString(); persistMeta(); }
+function stateHasData(s){
+  return ARRAY_KEYS.some(function(k){return s[k].length>0;})
+    ||!!s.invoiceQr||!!s.sheetLink||!!s.gpaTarget;
+}
+function dataCounts(s){
+  return {subjects:s.subjects.length,students:s.students.length,sessions:s.sessions.length,
+    events:s.events.length,tutorTopics:s.tutorTopics.length,tutorFiles:s.tutorFiles.length,
+    weekTasks:s.weekTasks.length,habits:s.habits.length,
+    registrationPlan:s.registrationPlan.length,hasQr:!!s.invoiceQr};
+}
+function storageUsage(){
+  var total=0;
+  [STORE_KEY,POINTS_KEY,META_KEY,CORRUPT_KEY].forEach(function(k){
+    try{ var v=localStorage.getItem(k); if(v)total+=v.length+k.length; }catch(e){}
+  });
+  return total;
+}
+function fmtMB(chars){
+  if(chars<104857) return Math.max(1,Math.round(chars/1024))+" KB";
+  return (Math.round(chars/104857.6)/10).toString().replace(".",",")+" MB";
+}
+function fmtDateTime(isoStr){
+  var d=new Date(isoStr); if(isNaN(d.getTime()))return "";
+  return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")
+    +" · "+String(d.getDate()).padStart(2,"0")+"/"+String(d.getMonth()+1).padStart(2,"0")+"/"+d.getFullYear();
+}
+var saveError="";
+function renderSaveStatus(){
+  var el=document.getElementById("saveStatus"); if(!el)return;
+  var used=storageUsage(), warn=used>3.8*1048576;
+  var line1;
+  if(saveError) line1=saveError;
+  else if(meta.lastSavedAt) line1="Đã lưu "+fmtDateTime(meta.lastSavedAt);
+  else if(stateHasData(state)) line1="Dữ liệu đang ở trên máy này";
+  else line1="Chưa có dữ liệu";
+  var line2="Dung lượng "+fmtMB(used)+" / khoảng 5 MB";
+  if(warn&&!saveError) line2+=" · sắp đầy, hãy xuất sao lưu";
+  var shortTime=saveError?"Lỗi lưu"
+    :(meta.lastSavedAt?fmtDateTime(meta.lastSavedAt).slice(0,5):"Chưa lưu");
+  el.innerHTML='<span class="save-dot '+(saveError?"err":warn?"warn":"ok")+'"></span>'
+    +'<span class="save-text"><b>'+esc(line1)+'</b>'
+    +'<span class="'+(warn||saveError?"save-warn":"")+'">'+esc(line2)+'</span></span>'
+    +'<span class="save-time'+(saveError?" err":"")+'">'+esc(shortTime)+'</span>';
+  el.title=line1+" · "+line2;
+  el.setAttribute("aria-label",line1+". "+line2+". Bấm để xem điểm khôi phục.");
+}
+function loadPoints(){
+  try{
+    var p=JSON.parse(localStorage.getItem(POINTS_KEY)||"[]");
+    if(!Array.isArray(p))return [];
+    return p.filter(function(x){return x&&typeof x==="object"&&x.data&&typeof x.data==="object";});
+  }catch(e){ return []; }
+}
+function createRestorePoint(reason){
+  if(!stateHasData(state)) return {ok:true,skipped:true};
+  var copy=Object.assign({},state); copy.invoiceQr="";
+  var point={id:uid(),createdAt:new Date().toISOString(),reason:reason,
+    counts:dataCounts(state),hasQr:!!state.invoiceQr,data:copy};
+  var points=loadPoints(); points.unshift(point);
+  while(points.length>10)points.pop();
+  var serialized=JSON.stringify(points);
+  while(serialized.length>1800000&&points.length>1){ points.pop(); serialized=JSON.stringify(points); }
+  try{ localStorage.setItem(POINTS_KEY,serialized); return {ok:true,point:point}; }
+  catch(e){
+    while(points.length>1){
+      points.pop();
+      try{ localStorage.setItem(POINTS_KEY,JSON.stringify(points)); return {ok:true,point:point,pruned:true}; }
+      catch(e2){}
+    }
+    return {ok:false};
+  }
+}
 var state=emptyState();
+var loadWarning="";
 try{
   var raw=localStorage.getItem(STORE_KEY);
-  if(raw){ state=normalizeState(JSON.parse(raw)); }
-}catch(e){}
+  if(raw){
+    var parsed=JSON.parse(raw);
+    if(!hasKnownKey(parsed)) throw new Error("unknown");
+    state=normalizeState(parsed);
+  }
+}catch(e){
+  /* Dữ liệu hỏng: giữ nguyên bản gốc ở khóa riêng, không ghi đè mất dấu vết. */
+  try{
+    if(raw&&!localStorage.getItem(CORRUPT_KEY))
+      localStorage.setItem(CORRUPT_KEY,JSON.stringify({savedAt:new Date().toISOString(),raw:raw}));
+  }catch(e2){}
+  state=emptyState();
+  saveError="Dữ liệu trên máy bị hỏng";
+  loadWarning="Dữ liệu trên máy bị hỏng, bản gốc đã được giữ lại. Hãy khôi phục từ Điểm khôi phục hoặc nạp file sao lưu.";
+}
+var suppressDailyPoint=false;
 function save(){
-  try{ localStorage.setItem(STORE_KEY,JSON.stringify(state)); }
-  catch(e){ toast("Không lưu được trên trình duyệt này"); }
+  var payload;
+  try{ payload=JSON.stringify(state); }
+  catch(e){
+    saveError="Không lưu được dữ liệu"; renderSaveStatus();
+    toast("Không lưu được dữ liệu trên máy này"); return false;
+  }
+  var prunedPoints=false;
+  try{
+    localStorage.setItem(STORE_KEY,payload);
+    if(localStorage.getItem(STORE_KEY)!==payload) throw new Error("verify");
+  }catch(e){
+    /* Hết chỗ: bỏ bớt điểm khôi phục cũ nhất rồi thử lưu lại một lần. */
+    var points=loadPoints();
+    if(points.length>2){
+      try{ localStorage.setItem(POINTS_KEY,JSON.stringify(points.slice(0,2))); prunedPoints=true; }catch(e2){}
+    }
+    try{
+      localStorage.setItem(STORE_KEY,payload);
+      if(localStorage.getItem(STORE_KEY)!==payload) throw new Error("verify");
+    }catch(e3){
+      saveError="Không lưu được — bộ nhớ đã đầy"; renderSaveStatus();
+      toast("Không lưu được: bộ nhớ trình duyệt đã đầy. Hãy xuất sao lưu ngay.",5200);
+      return false;
+    }
+  }
+  saveError="";
+  meta.lastSavedAt=new Date().toISOString(); persistMeta();
+  if(!suppressDailyPoint&&meta.lastDailyPoint!==iso(new Date())&&stateHasData(state)){
+    var daily=createRestorePoint("Tự động hằng ngày");
+    if(daily.ok){ meta.lastDailyPoint=iso(new Date()); persistMeta(); }
+  }
+  renderSaveStatus();
+  if(prunedPoints) toast("Đã lưu. Đã bỏ bớt điểm khôi phục cũ để lấy chỗ.",4200);
+  return true;
+}
+function exportDue(){
+  if(!stateHasData(state))return false;
+  var now=Date.now();
+  if(meta.snoozeUntil&&new Date(meta.snoozeUntil).getTime()>now)return false;
+  var base=meta.lastExportAt?new Date(meta.lastExportAt).getTime()
+    :(meta.firstSeenAt?new Date(meta.firstSeenAt).getTime():now);
+  return now-base>7*24*3600*1000;
 }
 function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8);}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
@@ -500,7 +695,7 @@ function num(v){var n=parseFloat(String(v).replace(",","."));return isNaN(n)?nul
 function fmtNum(n){if(n==null)return "—";return (Math.round(n*100)/100).toString().replace(".",",");}
 function fmtMoney(n){if(n==null)return "—";return Math.round(n).toLocaleString("vi-VN")+"đ";}
 var toastTimer=null;
-function toast(msg){var t=document.getElementById("toast");t.textContent=msg;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.classList.remove("show");},2600);}
+function toast(msg,ms){var t=document.getElementById("toast");t.textContent=msg;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.classList.remove("show");},ms||2600);}
 
 /* ================= Ngày tháng ================= */
 function iso(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
@@ -2612,7 +2807,18 @@ var RENDER={home:renderHome,study:renderStudy,tutor:renderTutor,schedule:renderS
 function render(){
   if(!RENDER[currentView])currentView="home";
   renderNav();
-  document.getElementById("main").innerHTML='<section class="view active">'+RENDER[currentView]()+'</section>';
+  var reminder="";
+  if(exportDue()){
+    reminder='<div class="backup-reminder" role="status"><span>'
+      +(meta.lastExportAt
+        ?"Đã hơn 7 ngày chưa xuất sao lưu (lần cuối "+esc(fmtDateTime(meta.lastExportAt))+")."
+        :"Chưa xuất sao lưu lần nào trên máy này.")
+      +'</span><span class="backup-reminder-actions">'
+      +'<button type="button" class="btn btn-green" data-act="backup-export-now">Xuất sao lưu</button>'
+      +'<button type="button" class="btn btn-soft" data-act="backup-snooze">Để sau</button>'
+      +'</span></div>';
+  }
+  document.getElementById("main").innerHTML=reminder+'<section class="view active">'+RENDER[currentView]()+'</section>';
   paintInvoicePreview();
   if(document.fonts&&document.fonts.ready)document.fonts.ready.then(paintInvoicePreview);
 }
@@ -2753,10 +2959,48 @@ main.addEventListener("submit",function(e){
   else return;
   save(); render();
 });
+/* Xác nhận trước khi xoá mục quan trọng */
+var DELETE_ACTS=["subject-del","session-del","event-del","habit-del","topic-del","file-del","plan-del","sim-del","invoice-qr-del"];
+function deleteInfo(act,id){
+  function find(list){return list.find(function(x){return x.id===id;})||{};}
+  if(act==="subject-del")return {label:"môn học",name:find(state.subjects).name||""};
+  if(act==="session-del"){var s=find(state.sessions);
+    return {label:"buổi dạy",name:((s.student||"")+(s.date?" · "+fmtDate(s.date):"")).trim()};}
+  if(act==="event-del")return {label:"lịch",name:find(state.events).title||""};
+  if(act==="habit-del")return {label:"thói quen",name:find(state.habits).name||""};
+  if(act==="topic-del"){var t=find(state.tutorTopics);return {label:"chuyên đề",name:t.title||t.name||""};}
+  if(act==="file-del"){var f=find(state.tutorFiles);return {label:"tài liệu",name:f.title||f.name||""};}
+  if(act==="plan-del"){var p=find(state.registrationPlan);return {label:"môn trong kế hoạch đăng ký",name:p.name||p.code||""};}
+  if(act==="sim-del")return {label:"môn giả lập",name:find(state.simulation).name||""};
+  return {label:"mã QR thanh toán",name:""};
+}
+function performDelete(act,id){
+  function remove(list){var i=list.findIndex(function(x){return x.id===id;});if(i>=0)list.splice(i,1);}
+  if(act==="subject-del"){ remove(state.subjects); if(editing.subject===id)editing.subject=null; save(); toast("Đã xoá môn học"); }
+  else if(act==="session-del"){ remove(state.sessions); if(editing.session===id)editing.session=null; save(); toast("Đã xoá buổi dạy"); }
+  else if(act==="event-del"){ remove(state.events); if(editing.event===id)editing.event=null; save(); toast("Đã xoá lịch"); }
+  else if(act==="habit-del"){ remove(state.habits); if(editing.habit===id)editing.habit=null; save(); toast("Đã xoá thói quen"); }
+  else if(act==="topic-del"){ remove(state.tutorTopics); if(editing.topic===id)editing.topic=null; save(); toast("Đã xoá chuyên đề"); }
+  else if(act==="file-del"){ remove(state.tutorFiles); if(editing.file===id)editing.file=null; save(); toast("Đã xoá tài liệu"); }
+  else if(act==="plan-del"){ remove(state.registrationPlan); if(editing.plan===id)editing.plan=null; save(); toast("Đã xoá khỏi kế hoạch"); }
+  else if(act==="sim-del"){ remove(state.simulation); if(editing.sim===id)editing.sim=null; save(); toast("Đã xoá môn giả lập"); }
+  else if(act==="invoice-qr-del"){ state.invoiceQr=""; save(); toast("Đã xóa QR"); }
+}
 main.addEventListener("click",function(e){
   var b=e.target.closest("[data-act]"); if(!b) return;
   var act=b.getAttribute("data-act"), id=b.getAttribute("data-id");
   function remove(list){var i=list.findIndex(function(x){return x.id===id;});if(i>=0)list.splice(i,1);}
+  if(DELETE_ACTS.indexOf(act)>=0){
+    var info=deleteInfo(act,id);
+    askConfirm("Xoá "+info.label+"?",
+      info.name?"“"+info.name+"” sẽ bị xoá khỏi máy này.":"Mục này sẽ bị xoá khỏi máy này.",
+      "Xoá",function(){ performDelete(act,id); render(); });
+    return;
+  }
+  if(act==="backup-export-now"){ doExport(); render(); return; }
+  if(act==="backup-snooze"){
+    meta.snoozeUntil=new Date(Date.now()+3*24*3600*1000).toISOString(); persistMeta(); render(); return;
+  }
   if(act==="week-prev") weekStart=addDays(weekStart,-7);
   else if(act==="week-next") weekStart=addDays(weekStart,7);
   else if(act==="week-today"){ weekStart=mondayOf(new Date()); selectedDay=todayISO; }
@@ -2768,14 +3012,11 @@ main.addEventListener("click",function(e){
   else if(act==="task-del"){ remove(state.weekTasks); save(); }
   else if(act==="subject-edit"){ editing.subject=id; if(currentView==="study")studyView="grades"; }
   else if(act==="subject-cancel") editing.subject=null;
-  else if(act==="subject-del"){ remove(state.subjects); if(editing.subject===id)editing.subject=null; save(); toast("Đã xoá môn học"); }
   else if(act==="session-paid"){ var s=state.sessions.find(function(x){return x.id===id;}); if(s)s.paid=!s.paid; save(); }
   else if(act==="session-edit"){ editing.session=id; if(currentView==="tutor")tutorTab="lich"; }
   else if(act==="session-cancel") editing.session=null;
-  else if(act==="session-del"){ remove(state.sessions); if(editing.session===id)editing.session=null; save(); toast("Đã xoá buổi dạy"); }
   else if(act==="event-edit") editing.event=id;
   else if(act==="event-cancel") editing.event=null;
-  else if(act==="event-del"){ remove(state.events); if(editing.event===id)editing.event=null; save(); toast("Đã xoá lịch"); }
   else if(act==="habit-toggle"){
     var h=state.habits.find(function(x){return x.id===id;});
     if(h){ h.doneDates=h.doneDates||[]; var hd=b.getAttribute("data-date")||todayISO; var i=h.doneDates.indexOf(hd); if(i>=0)h.doneDates.splice(i,1); else h.doneDates.push(hd); }
@@ -2783,19 +3024,14 @@ main.addEventListener("click",function(e){
   }
   else if(act==="habit-edit") editing.habit=id;
   else if(act==="habit-cancel") editing.habit=null;
-  else if(act==="habit-del"){ remove(state.habits); if(editing.habit===id)editing.habit=null; save(); toast("Đã xoá thói quen"); }
   else if(act==="topic-edit") editing.topic=id;
   else if(act==="topic-cancel") editing.topic=null;
-  else if(act==="topic-del"){ remove(state.tutorTopics); if(editing.topic===id)editing.topic=null; save(); toast("Đã xoá chuyên đề"); }
   else if(act==="file-edit") editing.file=id;
   else if(act==="file-cancel") editing.file=null;
-  else if(act==="file-del"){ remove(state.tutorFiles); if(editing.file===id)editing.file=null; save(); toast("Đã xoá tài liệu"); }
   else if(act==="plan-edit") editing.plan=id;
   else if(act==="plan-cancel") editing.plan=null;
-  else if(act==="plan-del"){ remove(state.registrationPlan); if(editing.plan===id)editing.plan=null; save(); toast("Đã xoá khỏi kế hoạch"); }
   else if(act==="sim-edit") editing.sim=id;
   else if(act==="sim-cancel") editing.sim=null;
-  else if(act==="sim-del"){ remove(state.simulation); if(editing.sim===id)editing.sim=null; save(); toast("Đã xoá môn giả lập"); }
   else if(act==="study-view"){ studyView=b.getAttribute("data-view"); }
   else if(act==="subject-detail"){ openSubject=openSubject===id?null:id; }
   else if(act==="tutor-open-student"){ tutorStudentId=id; tutorTab="lich"; editing.session=null; editing.topic=null; editing.file=null; openFileId=null; rescheduleId=null; }
@@ -2810,12 +3046,16 @@ main.addEventListener("click",function(e){
   else if(act==="tutor-delete-back"){ tutorConfirmDelete=false; }
   else if(act==="tutor-delete-do"){
     var delIds=Object.keys(tutorSelected).filter(function(x){return tutorSelected[x];});
+    var prePoint=createRestorePoint("Trước khi xoá học sinh");
     state.students=state.students.filter(function(x){return delIds.indexOf(x.id)<0;});
     state.sessions=state.sessions.filter(function(x){return delIds.indexOf(x.studentId)<0;});
     state.tutorTopics=state.tutorTopics.filter(function(x){return delIds.indexOf(x.studentId)<0;});
     state.tutorFiles=state.tutorFiles.filter(function(x){return delIds.indexOf(x.studentId)<0;});
     tutorSelecting=false; tutorSelected={}; tutorConfirmDelete=false;
-    save(); toast("Đã xóa "+delIds.length+" học sinh");
+    save();
+    toast(prePoint.ok
+      ?"Đã xóa "+delIds.length+" học sinh, đã tạo điểm khôi phục"
+      :"Đã xóa "+delIds.length+" học sinh — không tạo được điểm khôi phục vì bộ nhớ đầy",4200);
   }
   else if(act==="combined-prev") combinedMonth=new Date(combinedMonth.getFullYear(),combinedMonth.getMonth()-1,1);
   else if(act==="combined-next") combinedMonth=new Date(combinedMonth.getFullYear(),combinedMonth.getMonth()+1,1);
@@ -2852,7 +3092,6 @@ main.addEventListener("click",function(e){
   }
   else if(act==="invoice-pdf"){ exportInvoice("pdf"); return; }
   else if(act==="invoice-png"){ exportInvoice("png"); return; }
-  else if(act==="invoice-qr-del"){ state.invoiceQr=""; save(); toast("Đã xóa QR"); }
   else return;
   render();
   if(/-edit$/.test(act)) main.scrollTop=0;
@@ -2928,16 +3167,47 @@ main.addEventListener("change",function(e){
   }
 });
 
-/* ================= Nạp / xuất JSON ================= */
-document.getElementById("btnExport").addEventListener("click",function(){
-  var blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"});
+/* ================= Sao lưu, nạp dữ liệu, khôi phục ================= */
+function resetTransient(){
+  editing={subject:null,session:null,event:null,habit:null,topic:null,file:null,plan:null,sim:null,student:null};
+  tutorStudentId=null;tutorTab="lich";tutorSelecting=false;tutorSelected={};
+  tutorConfirmDelete=false;openFileId=null;rescheduleId=null;openSubject=null;
+}
+function doExport(){
+  var now=new Date();
+  var payload=Object.assign({},state,{_backup:{app:"he-sinh-thai-cua-hoa",version:2,exportedAt:now.toISOString()}});
+  var blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});
   var a=document.createElement("a");
   a.href=URL.createObjectURL(blob);
-  a.download="he-sinh-thai-cua-hoa-sao-luu-"+todayISO+".json";
+  a.download="he-sinh-thai-cua-hoa-sao-luu-"+iso(now)+"-"
+    +String(now.getHours()).padStart(2,"0")+String(now.getMinutes()).padStart(2,"0")+".json";
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(function(){URL.revokeObjectURL(a.href);},1500);
-  toast("Đã xuất file sao lưu");
+  meta.lastExportAt=now.toISOString(); meta.snoozeUntil=""; persistMeta();
+  renderSaveStatus();
+  toast("Đã xuất sao lưu "+fmtDateTime(meta.lastExportAt));
+}
+document.getElementById("btnExport").addEventListener("click",function(){ doExport(); render(); });
+
+/* Hộp xác nhận dùng chung */
+var confirmModal=document.getElementById("confirmModal");
+var pendingConfirm=null;
+function askConfirm(title,text,confirmLabel,onConfirm){
+  document.getElementById("confirmTitle").textContent=title;
+  document.getElementById("confirmText").textContent=text;
+  document.getElementById("confirmOk").textContent=confirmLabel;
+  pendingConfirm=onConfirm;
+  confirmModal.classList.add("show");
+  document.getElementById("confirmCancel").focus();
+}
+function closeConfirm(){ pendingConfirm=null; confirmModal.classList.remove("show"); }
+document.getElementById("confirmCancel").addEventListener("click",closeConfirm);
+confirmModal.addEventListener("click",function(e){ if(e.target===confirmModal)closeConfirm(); });
+document.getElementById("confirmOk").addEventListener("click",function(){
+  var fn=pendingConfirm; closeConfirm(); if(fn)fn();
 });
+
+/* Nạp dữ liệu: kiểm tra hợp lệ rồi xem trước mới ghi đè */
 var fileInput=document.getElementById("fileImport");
 var pendingImport=null;
 var importModal=document.getElementById("importModal");
@@ -2945,29 +3215,211 @@ function closeImportModal(){ pendingImport=null; importModal.classList.remove("s
 document.getElementById("btnImport").addEventListener("click",function(){ fileInput.click(); });
 document.getElementById("importCancel").addEventListener("click",closeImportModal);
 importModal.addEventListener("click",function(e){ if(e.target===importModal) closeImportModal(); });
+function validateImport(data){
+  var errors=[],warnings=[];
+  if(!data||typeof data!=="object"||Array.isArray(data)){
+    errors.push("File không phải dữ liệu của Hệ sinh thái của Hoa.");
+    return {errors:errors,warnings:warnings};
+  }
+  if(!hasKnownKey(data)) errors.push("File không chứa dữ liệu nhận diện được.");
+  ARRAY_KEYS.forEach(function(k){
+    if(k in data&&!Array.isArray(data[k])) errors.push("Một mục dữ liệu trong file bị hỏng ("+k+").");
+    else if(Array.isArray(data[k])){
+      var bad=data[k].filter(function(x){return !x||typeof x!=="object"||Array.isArray(x);}).length;
+      if(bad)warnings.push(bad+" mục không hợp lệ trong file sẽ bị bỏ qua.");
+    }
+  });
+  if(typeof data.invoiceQr==="string"&&data.invoiceQr
+     &&!/^data:image\/(png|jpeg|webp);base64,/.test(data.invoiceQr))
+    warnings.push("Ảnh QR trong file không hợp lệ, sẽ không nạp QR từ file.");
+  return {errors:errors,warnings:warnings};
+}
+var COUNT_ROWS=[
+  ["subjects","Môn học"],["students","Học sinh"],["sessions","Buổi dạy"],
+  ["events","Sự kiện"],["tutorTopics","Chuyên đề"],["tutorFiles","Tài liệu"],
+  ["weekTasks","Việc trong tuần"],["habits","Thói quen"],
+  ["registrationPlan","Kế hoạch đăng ký"]
+];
+function importPreviewHTML(incoming,rawData,warnings){
+  var cur=dataCounts(state), inc=dataCounts(incoming);
+  var html="";
+  if(rawData._backup&&rawData._backup.exportedAt)
+    html+='<p style="margin-bottom:12px">File sao lưu xuất lúc <b>'
+      +esc(fmtDateTime(rawData._backup.exportedAt))+'</b>.</p>';
+  if(!stateHasData(incoming)&&stateHasData(state))
+    html+='<div class="import-warn">File này trống. Nạp vào sẽ xoá toàn bộ dữ liệu hiện tại trên máy này.</div>';
+  warnings.forEach(function(w){ html+='<div class="import-warn">'+esc(w)+'</div>'; });
+  html+='<table class="preview-table"><thead><tr><th>Mục</th>'
+    +'<th class="num">Hiện tại</th><th class="num">Trong file</th></tr></thead><tbody>';
+  COUNT_ROWS.forEach(function(r){
+    var less=inc[r[0]]<cur[r[0]]&&cur[r[0]]>0;
+    html+='<tr><td>'+r[1]+'</td><td class="num">'+cur[r[0]]+'</td>'
+      +'<td class="num'+(less?" preview-less":"")+'">'+inc[r[0]]+'</td></tr>';
+  });
+  html+='<tr><td>QR thanh toán</td><td class="num">'+(cur.hasQr?"Có":"Không")+'</td>'
+    +'<td class="num">'+(inc.hasQr?"Có":(cur.hasQr?"Không · giữ QR hiện tại":"Không"))+'</td></tr>';
+  html+='</tbody></table>';
+  html+='<p style="margin-bottom:0">Dữ liệu trong file sẽ thay thế dữ liệu hiện tại. '
+    +'Trước khi ghi đè, trạng thái hiện tại được lưu thành một điểm khôi phục.</p>';
+  return html;
+}
 document.getElementById("importConfirm").addEventListener("click",function(){
   if(!pendingImport){ closeImportModal(); return; }
+  if(stateHasData(state)){
+    var point=createRestorePoint("Trước khi nạp dữ liệu");
+    if(!point.ok){
+      toast("Không tạo được điểm khôi phục vì bộ nhớ đầy. Hãy xuất sao lưu trước rồi nạp lại.",5200);
+      return;
+    }
+  }
+  if(!pendingImport.invoiceQr&&state.invoiceQr) pendingImport.invoiceQr=state.invoiceQr;
   state=pendingImport;
-  editing={subject:null,session:null,event:null,habit:null,topic:null,file:null,plan:null,sim:null,student:null};
-  tutorStudentId=null;tutorTab="lich";tutorSelecting=false;tutorSelected={};tutorConfirmDelete=false;openFileId=null;rescheduleId=null;openSubject=null;
-  closeImportModal(); save(); render(); toast("Đã nạp dữ liệu vào máy này");
+  resetTransient();
+  closeImportModal();
+  suppressDailyPoint=true;
+  var ok=save();
+  suppressDailyPoint=false;
+  meta.lastDailyPoint=iso(new Date()); persistMeta();
+  render();
+  toast(ok?"Đã nạp dữ liệu vào máy này":"Đã nạp nhưng chưa lưu được — hãy xuất sao lưu ngay",ok?2600:5200);
 });
 fileInput.addEventListener("change",function(){
   var file=fileInput.files&&fileInput.files[0];
   fileInput.value="";
   if(!file) return;
+  if(file.size>15*1024*1024){
+    toast("File quá lớn, không phải file sao lưu hợp lệ. Dữ liệu hiện tại không bị đụng tới.",5200);
+    return;
+  }
   var reader=new FileReader();
   reader.onload=function(){
-    try{
-      var data=JSON.parse(String(reader.result));
-      if(!hasKnownKey(data)) throw new Error("bad");
-      pendingImport=normalizeState(data);
-      importModal.classList.add("show");
-      document.getElementById("importCancel").focus();
-    }catch(err){ toast("File không đúng định dạng dữ liệu"); }
+    var data;
+    try{ data=JSON.parse(String(reader.result)); }
+    catch(err){
+      toast("File hỏng hoặc không đúng định dạng. Dữ liệu hiện tại không bị đụng tới.",5200);
+      return;
+    }
+    var check=validateImport(data);
+    if(check.errors.length){
+      toast(check.errors[0]+" Dữ liệu hiện tại không bị đụng tới.",5200);
+      return;
+    }
+    pendingImport=normalizeState(data);
+    document.getElementById("importPreview").innerHTML=
+      importPreviewHTML(pendingImport,data,check.warnings);
+    importModal.classList.add("show");
+    document.getElementById("importCancel").focus();
   };
+  reader.onerror=function(){ toast("Không đọc được file. Dữ liệu hiện tại không bị đụng tới.",5200); };
   reader.readAsText(file);
 });
+
+/* Điểm khôi phục */
+var restoreModal=document.getElementById("restoreModal");
+function renderRestoreList(){
+  var points=loadPoints();
+  var html="";
+  if(!points.length){
+    html+='<p>Chưa có điểm khôi phục nào trên máy này.</p>';
+  }else{
+    html+='<div class="point-list">'+points.map(function(p){
+      var c=p.counts||dataCounts(normalizeState(p.data));
+      var size=0; try{ size=JSON.stringify(p.data).length; }catch(e){}
+      return '<div class="point-row"><div class="point-main">'
+        +'<b>'+esc(fmtDateTime(p.createdAt))+'</b>'
+        +'<span>'+esc(p.reason||"Điểm khôi phục")+' · '+c.subjects+' môn · '
+        +c.sessions+' buổi dạy · '+fmtMB(size)+'</span></div>'
+        +'<div class="point-actions">'
+        +'<button type="button" class="btn btn-green" data-point-restore="'+esc(p.id)+'">Khôi phục</button>'
+        +'<button type="button" class="btn btn-soft" data-point-del="'+esc(p.id)+'">Xoá</button>'
+        +'</div></div>';
+    }).join("")+'</div>';
+  }
+  html+='<p class="restore-foot">'
+    +(saveError?esc(saveError)+". "
+      :(meta.lastSavedAt?"Đã lưu gần nhất: "+esc(fmtDateTime(meta.lastSavedAt))+". ":""))
+    +'Dung lượng đang dùng: '+fmtMB(storageUsage())+' / khoảng 5 MB.<br>'
+    +'Lần xuất sao lưu gần nhất: '
+    +(meta.lastExportAt?esc(fmtDateTime(meta.lastExportAt)):"chưa xuất trên máy này")+'</p>';
+  document.getElementById("restoreBody").innerHTML=html;
+}
+function openRestoreModal(){
+  renderRestoreList();
+  restoreModal.classList.add("show");
+  document.getElementById("restoreClose").focus();
+}
+document.getElementById("btnRestore").addEventListener("click",openRestoreModal);
+document.getElementById("saveStatus").addEventListener("click",openRestoreModal);
+document.getElementById("restoreClose").addEventListener("click",function(){
+  restoreModal.classList.remove("show");
+});
+restoreModal.addEventListener("click",function(e){ if(e.target===restoreModal)restoreModal.classList.remove("show"); });
+document.getElementById("restoreCreate").addEventListener("click",function(){
+  var r=createRestorePoint("Tạo thủ công");
+  if(r.skipped){ toast("Chưa có dữ liệu để tạo điểm khôi phục"); return; }
+  if(!r.ok){ toast("Không tạo được điểm khôi phục vì bộ nhớ đầy. Hãy xuất sao lưu.",5200); return; }
+  renderRestoreList(); renderSaveStatus();
+  toast("Đã tạo điểm khôi phục "+fmtDateTime(r.point.createdAt));
+});
+document.getElementById("restoreBody").addEventListener("click",function(e){
+  var restoreBtn=e.target.closest("[data-point-restore]");
+  var delBtn=e.target.closest("[data-point-del]");
+  if(restoreBtn){
+    var pid=restoreBtn.getAttribute("data-point-restore");
+    var point=loadPoints().find(function(x){return x.id===pid;});
+    if(!point)return;
+    var c=point.counts||{};
+    askConfirm("Khôi phục điểm này?",
+      "Dữ liệu lúc "+fmtDateTime(point.createdAt)+" ("+(c.subjects||0)+" môn, "
+      +(c.sessions||0)+" buổi dạy) sẽ thay thế dữ liệu hiện tại. "
+      +"Trạng thái hiện tại được lưu thành điểm khôi phục trước, QR hiện tại được giữ nguyên.",
+      "Khôi phục",function(){
+        var current=loadPoints().find(function(x){return x.id===pid;});
+        if(!current){ toast("Điểm khôi phục không còn nữa"); renderRestoreList(); return; }
+        if(stateHasData(state)){
+          var pre=createRestorePoint("Trước khi khôi phục");
+          if(!pre.ok){
+            toast("Không tạo được điểm khôi phục cho trạng thái hiện tại vì bộ nhớ đầy. Hãy xuất sao lưu trước.",5200);
+            return;
+          }
+        }
+        var qr=state.invoiceQr;
+        state=normalizeState(current.data);
+        state.invoiceQr=qr;
+        resetTransient();
+        suppressDailyPoint=true;
+        var ok=save();
+        suppressDailyPoint=false;
+        meta.lastDailyPoint=iso(new Date()); persistMeta();
+        restoreModal.classList.remove("show");
+        render();
+        toast(ok?"Đã khôi phục dữ liệu lúc "+fmtDateTime(current.createdAt)
+          :"Đã khôi phục nhưng chưa lưu được — hãy xuất sao lưu ngay",ok?3200:5200);
+      });
+    return;
+  }
+  if(delBtn){
+    var did=delBtn.getAttribute("data-point-del");
+    var dpoint=loadPoints().find(function(x){return x.id===did;});
+    if(!dpoint)return;
+    askConfirm("Xoá điểm khôi phục này?",
+      "Điểm lúc "+fmtDateTime(dpoint.createdAt)+" sẽ bị xoá khỏi máy này.",
+      "Xoá",function(){
+        var rest=loadPoints().filter(function(x){return x.id!==did;});
+        try{ localStorage.setItem(POINTS_KEY,JSON.stringify(rest)); }catch(err){}
+        renderRestoreList(); renderSaveStatus();
+        toast("Đã xoá điểm khôi phục");
+      });
+  }
+});
+document.addEventListener("keydown",function(e){
+  if(e.key!=="Escape")return;
+  if(confirmModal.classList.contains("show"))closeConfirm();
+  else if(importModal.classList.contains("show"))closeImportModal();
+  else if(restoreModal.classList.contains("show"))restoreModal.classList.remove("show");
+});
+renderSaveStatus();
+if(loadWarning)setTimeout(function(){ toast(loadWarning,7000); },400);
 render();
 </script>
 </body>
