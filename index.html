@@ -396,16 +396,14 @@ table.tbl input[type="checkbox"]{width:20px;height:20px;min-height:0;accent-colo
 .elective-row.disabled{opacity:.5}
 
 /* ---------- Kho tri thức ---------- */
-.knowledge-toolbar{margin-top:0;padding:16px}
-.knowledge-search-row{display:flex;align-items:end;gap:10px;flex-wrap:wrap}
-.knowledge-search-row label{flex:1 1 280px;min-width:min(280px,100%)}
-.knowledge-search-row .btn{flex:0 0 auto}
-.knowledge-count{display:inline-flex;align-items:center;min-height:42px;padding:8px 14px;border-radius:999px;background:var(--green-soft);color:var(--green-2);font-weight:900;white-space:nowrap}
-.knowledge-tags{display:flex;flex-wrap:wrap;gap:7px;margin-top:13px}
-.knowledge-tag{min-height:38px;max-width:100%;padding:7px 13px;border-radius:999px;border:1.5px solid var(--line);background:#fff;color:var(--green-2);font-weight:800;font-size:.86rem;line-height:1.3;overflow-wrap:anywhere}
-.knowledge-tag:hover{border-color:var(--green-pastel)}
-.knowledge-tag.active{background:var(--green-2);border-color:var(--green-2);color:#fff}
-.knowledge-tag .tag-count{opacity:.72;font-size:.78rem;margin-left:4px}
+.knowledge-head{gap:12px}
+.knowledge-search{position:relative;flex:1 1 300px;max-width:540px;min-width:min(260px,100%)}
+.knowledge-search svg{position:absolute;left:15px;top:50%;transform:translateY(-50%);width:19px;height:19px;color:var(--pink);pointer-events:none}
+.knowledge-search input{min-height:46px;border-radius:999px;padding:10px 16px 10px 43px;font-weight:600}
+.knowledge-head .btn{flex:0 0 auto;min-height:46px}
+.visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+#knowledgeResults>.knowledge-section:first-child{margin-top:6px}
+.knowledge-reader{margin:0 0 22px}
 .knowledge-section{margin-top:28px;min-width:0}
 .knowledge-section-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:13px}
 .knowledge-section-head h3{margin:0;font-size:1.18rem;font-weight:900;color:var(--green-3);overflow-wrap:anywhere}
@@ -426,7 +424,7 @@ table.tbl input[type="checkbox"]{width:20px;height:20px;min-height:0;accent-colo
 .knowledge-card .card-actions{margin-top:auto;padding-top:14px}
 .knowledge-card .mini-btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
 .knowledge-form{margin-top:30px}
-.knowledge-cats{display:flex;flex-direction:column;gap:12px;margin-top:18px}
+.knowledge-cats{display:flex;flex-direction:column;gap:12px;margin-top:0}
 .knowledge-cat{display:flex;align-items:center;gap:16px;width:100%;min-width:0;text-align:left;background:var(--paper);border:1.5px solid var(--line);border-radius:var(--radius);padding:18px 20px;box-shadow:0 6px 18px rgba(45,72,57,.06);transition:border-color .15s,background .15s}
 .knowledge-cat:hover{border-color:var(--pink-2);background:#fff}
 .knowledge-cat-ico{flex:0 0 56px;width:56px;height:56px;border-radius:16px;display:grid;place-items:center}
@@ -441,7 +439,7 @@ table.tbl input[type="checkbox"]{width:20px;height:20px;min-height:0;accent-colo
 .knowledge-cat-main p{margin:4px 0 0;font-size:.92rem;font-weight:600;line-height:1.55;color:var(--ink-soft);overflow-wrap:anywhere}
 .knowledge-cat-count{flex:0 0 auto;padding:6px 13px;border-radius:999px;background:var(--green-soft);color:var(--green-2);font-weight:900;font-size:.86rem;white-space:nowrap}
 .knowledge-cat-arrow{flex:0 0 auto;font-size:1.35rem;font-weight:900;color:var(--pink);line-height:1}
-.knowledge-cat-head{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:24px}
+.knowledge-cat-head{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:2px}
 .knowledge-cat-head .knowledge-cat-ico{flex-basis:52px;width:52px;height:52px}
 .knowledge-cat-head h3{margin:0;font-size:1.3rem;font-weight:900;color:var(--green-3);overflow-wrap:anywhere}
 .knowledge-cat-head h3 .cat-num{color:var(--pink)}
@@ -458,11 +456,9 @@ table.tbl input[type="checkbox"]{width:20px;height:20px;min-height:0;accent-colo
 .update-banner .update-reload{background:var(--pink);color:#fff}
 .update-banner .update-dismiss{background:rgba(255,255,255,.14);color:#fff;width:40px;padding:0}
 @media (max-width:680px){
-  .knowledge-toolbar{padding:14px}
-  .knowledge-search-row{align-items:stretch}
-  .knowledge-search-row label{flex-basis:100%}
-  .knowledge-search-row .btn{flex:1 1 150px}
-  .knowledge-count{justify-content:center;flex:1 1 120px}
+  .knowledge-head h2{flex:1 1 100%}
+  .knowledge-search{flex:1 1 0;min-width:0;max-width:none}
+  .knowledge-head .btn{padding:9px 14px}
   .knowledge-grid{grid-template-columns:minmax(0,1fr)}
   .knowledge-card{padding:15px}
   .knowledge-cat{gap:12px;padding:15px;align-items:flex-start}
@@ -517,15 +513,6 @@ table.tbl input[type="checkbox"]{width:20px;height:20px;min-height:0;accent-colo
 .month-cell .dnum{white-space:nowrap}
 @media (max-width:680px){.cal-grid{gap:4px}.cal-cell{min-height:54px;padding:5px 3px}.cal-ev{font-size:.66rem;padding:2px 4px}}
 .cal-ev{font-size:.72rem;font-weight:800;border-radius:7px;padding:2px 6px;overflow-wrap:anywhere;line-height:1.3}
-.lms{display:grid;grid-template-columns:minmax(min(280px,100%),380px) minmax(0,1fr);gap:18px;align-items:start}
-.lms>*{min-width:0}
-@media (max-width:900px){.lms{grid-template-columns:minmax(0,1fr)}}
-.lms-group h4{margin:16px 0 6px;font-size:.95rem;font-weight:900;color:var(--green-2)}
-.lms-group h4:first-child{margin-top:0}
-.file-row{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:11px 13px;margin-top:8px;font-weight:700;min-width:0}
-.file-row:hover{border-color:var(--green-pastel)}
-.file-row.active{border-color:var(--green);background:var(--green-soft)}
-.file-row .grow{flex:1;min-width:0;overflow-wrap:anywhere}
 .reader{background:var(--paper);border:1.5px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
 .reader-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:14px 16px;border-bottom:1.5px solid var(--line)}
 .reader-head h4{margin:0;flex:1;min-width:min(200px,100%);font-weight:900;color:var(--green-3);overflow-wrap:anywhere}
@@ -1159,7 +1146,7 @@ nav.addEventListener("click",function(e){
     clearPendingFileContent();
     currentView="knowledge";
     knowledgeCategory=ksub.getAttribute("data-knowledge-cat")||"";
-    knowledgeQuery=""; knowledgeTag="";
+    knowledgeQuery=""; knowledgeTag=""; openFileId=null;
     render();
     document.getElementById("main").scrollTop=0;
     return;
@@ -1175,7 +1162,7 @@ nav.addEventListener("click",function(e){
   clearPendingFileContent();
   currentView=b.getAttribute("data-view");
   if(currentView==="knowledge"){
-    knowledgeCategory="";knowledgeQuery="";knowledgeTag="";
+    knowledgeCategory="";knowledgeQuery="";knowledgeTag="";openFileId=null;
   }
   render();
   document.getElementById("main").scrollTop=0;
@@ -2714,21 +2701,6 @@ var combinedMonth=new Date(new Date().getFullYear(),new Date().getMonth(),1);
 var combinedDay=todayISO;
 var openFileId=null;
 var rescheduleId=null;
-var LEVELS=[{id:"5-6",label:"Mức 5–6"},{id:"7-8",label:"Mức 7–8"},{id:"8-9",label:"Mức 8–9"}];
-var EXAM_TERMS=[
- {id:"gk1",label:"Giữa kì 1"},{id:"ck1",label:"Cuối kì 1"},
- {id:"gk2",label:"Giữa kì 2"},{id:"ck2",label:"Cuối kì 2"}
-];
-function gradeOfClass(label){
-  var m=String(label||"").match(/(?:^|\D)(1[0-2]|[1-9])(?!\d)/);
-  return m?+m[1]:null;
-}
-function specialExams(student){
-  var g=gradeOfClass(student&&student.classLabel);
-  if(g===9)return {id:"vao10",label:"Đề ôn vào 10"};
-  if(g===12)return {id:"thpt",label:"Đề THPT"};
-  return null;
-}
 function studentById(id){return state.students.find(function(s){return s.id===id;})||null;}
 function sessionContent(s){return String(s.content||s.topic||"");}
 function sessionStudentName(s){
@@ -2913,19 +2885,13 @@ function renderCombinedCalendar(){
     +'</div></div></section>';
 }
 function renderStudentPage(student){
-  var special=specialExams(student);
-  if(tutorTab==="de"&&!special)tutorTab="hocki";
+  if(["lich","bai","hoadon"].indexOf(tutorTab)<0)tutorTab="lich";
   var tabs=[
     {id:"lich",label:"Lịch học"},{id:"bai",label:"Bài học"},
-    {id:"tailieu",label:"Tài liệu"},{id:"hocki",label:"Đề ôn học kì"}
+    {id:"hoadon",label:"Hóa đơn"}
   ];
-  if(special)tabs.push({id:"de",label:special.label});
-  tabs.push({id:"hoadon",label:"Hóa đơn"});
   var body="";
   if(tutorTab==="bai")body=renderTopicsTab(student);
-  else if(tutorTab==="tailieu")body=renderMaterialsTab(student);
-  else if(tutorTab==="hocki")body=renderExamsTab(student,null);
-  else if(tutorTab==="de"&&special)body=renderExamsTab(student,special);
   else if(tutorTab==="hoadon")body=renderInvoiceTab(student);
   else body=renderScheduleTab(student);
   return '<div class="student-head"><button type="button" class="btn btn-soft" data-act="tutor-back">‹ Gia sư</button>'
@@ -3069,114 +3035,21 @@ function renderTopicsTab(student){
     +(ed?'<button class="btn btn-soft" type="button" data-act="topic-cancel">Huỷ sửa</button>':"")+'</div></form></section>';
 }
 function fileKind(f){return f.kind==="exam"?"exam":"material";}
-function fileRowHTML(f){
-  return '<div style="display:flex;gap:8px;align-items:stretch" data-anchor="file-'+esc(f.id)+'">'
-    +'<button type="button" class="file-row'+(openFileId===f.id?" active":"")+'" data-act="file-open" data-id="'+esc(f.id)+'">'
-    +'<span class="grow">'+esc(f.name||f.title||"Tài liệu")
-    +((f.type||f.level)?'<br><span style="font-size:.8rem;color:var(--ink-soft)">'
-      +esc([f.type,f.level?("Mức "+String(f.level).replace("-", "–")):""].filter(Boolean).join(" · "))+'</span>':"")
-    +'</span><span>›</span></button>'
-    +'<span style="display:flex;flex-direction:column;gap:6px;justify-content:center">'
-    +'<button type="button" class="row-btn" data-act="file-edit" data-id="'+esc(f.id)+'">Sửa</button>'
-    +'<button type="button" class="row-btn danger" data-act="file-del" data-id="'+esc(f.id)+'">Xoá</button></span></div>';
-}
-function readerHTML(student){
-  var f=studentFiles(student.id).find(function(x){return x.id===openFileId;});
-  if(!f)return '<div class="reader"><div class="reader-text">'+emptyHTML("Chọn một tài liệu để đọc trong web","peek")+'</div></div>';
+function readerHTML(){
+  var f=state.tutorFiles.find(function(x){return x.id===openFileId;});
+  if(!f)return "";
   var link=safeHttps(f.link||f.url);
   var body="";
   if(f.content)body='<div class="reader-text">'+esc(f.content)+'</div>';
   else if(link)body='<iframe title="'+esc(f.name||f.title||"Tài liệu")+'" src="'+esc(link)+'" sandbox="allow-scripts allow-same-origin allow-popups allow-forms"></iframe>';
   else body='<div class="reader-text">'+emptyHTML("Tài liệu này chưa có nội dung hoặc link","sleep")+'</div>';
-  return '<div class="reader"><div class="reader-head"><h4>'+esc(f.name||f.title||"Tài liệu")+'</h4>'
+  return '<div class="reader knowledge-reader"><div class="reader-head"><h4>'+esc(f.name||f.title||"Tài liệu")+'</h4>'
     +(link?'<a class="mini-btn solid" style="text-decoration:none;display:inline-flex;align-items:center" href="'+esc(link)+'" target="_blank" rel="noopener">Mở tab mới</a>':"")
-    +'<button type="button" class="mini-btn" data-act="file-fullscreen">Toàn màn hình</button></div>'
+    +'<button type="button" class="mini-btn" data-act="file-fullscreen">Toàn màn hình</button>'
+    +'<button type="button" class="mini-btn" data-act="knowledge-close-file">Đóng</button></div>'
     +body
     +(f.note?'<div style="padding:12px 16px;font-weight:700;color:var(--ink-soft)">'+esc(f.note)+'</div>':"")
     +'</div>';
-}
-function fileFormHTML(student,kind,examCategory){
-  var ed=editing.file?studentFiles(student.id).find(function(f){return f.id===editing.file;}):null;
-  var topics=studentTopics(student.id);
-  return '<section class="panel"><h3>'+(ed?"Sửa tài liệu":kind==="exam"?"Thêm đề ôn":"Thêm tài liệu")+'</h3>'
-    +'<form id="form-file"><input type="hidden" name="kind" value="'+kind+'">'
-    +'<input type="hidden" name="examCategory" value="'+esc(ed?ed.examCategory:(examCategory||""))+'">'
-    +'<div class="form-grid">'
-    +'<label class="wide">Tên tài liệu<input name="name" required value="'+esc(ed?(ed.name||ed.title):"")+'"></label>'
-    +(kind==="material"
-      ?'<label>Chuyên đề<select name="topicId"><option value="">—</option>'
-        +topics.map(function(t){return '<option value="'+esc(t.id)+'"'+(ed&&ed.topicId===t.id?" selected":"")+'>'+esc(t.title)+'</option>';}).join("")
-        +'</select></label>'
-        +'<label>Phần<select name="section">'
-        +[["ly_thuyet","Lý thuyết"],["bai_tap","Bài tập"]].map(function(x){
-          return '<option value="'+x[0]+'"'+(ed&&ed.section===x[0]?" selected":"")+'>'+x[1]+'</option>';
-        }).join("")+'</select></label>'
-      :'<label>Mục đề<select name="examCategorySelect">'
-        +EXAM_TERMS.concat(specialExams(student)?[specialExams(student)]:[]).map(function(x){
-          var cur=ed?ed.examCategory:examCategory;
-          return '<option value="'+x.id+'"'+(cur===x.id?" selected":"")+'>'+x.label+'</option>';
-        }).join("")+'</select></label>')
-    +'<label>Mức điểm<select name="level"><option value="">—</option>'
-    +LEVELS.map(function(l){return '<option value="'+l.id+'"'+(ed&&ed.level===l.id?" selected":"")+'>'+l.label+'</option>';}).join("")
-    +'</select></label>'
-    +'<label>Dạng bài / loại file<input name="type" value="'+esc(ed?(ed.exerciseType||ed.type):"")+'"></label>'
-    +'<label class="wide">Link tài liệu<input name="link" type="url" value="'+esc(ed?(ed.link||ed.url):"")+'"></label>'
-    +'<label class="wide">Nội dung đọc trong web<textarea name="content" rows="5">'+esc(ed?ed.content:"")+'</textarea></label>'
-    +'<label class="wide">Hoặc nạp file văn bản (.txt, .md)<input type="file" id="file-content-input" accept=".txt,.md,text/plain,text/markdown"></label>'
-    +'<label class="wide">Ghi chú<input name="note" value="'+esc(ed?ed.note:"")+'"></label>'
-    +'</div><div class="form-actions" style="margin-top:14px"><button class="btn btn-pink" type="submit">'+(ed?"Lưu thay đổi":"Thêm tài liệu")+'</button>'
-    +'<button class="btn btn-soft" type="button" data-act="file-cancel">'+(ed?"Huỷ sửa":"Huỷ")+'</button></div></form></section>';
-}
-function renderMaterialsTab(student){
-  var files=studentFiles(student.id).filter(function(f){return fileKind(f)==="material";});
-  var topics=studentTopics(student.id);
-  function sectionFiles(list,section){
-    var inSection=list.filter(function(f){
-      return section==="bai_tap"?f.section==="bai_tap":f.section!=="bai_tap";
-    });
-    if(!inSection.length)return "";
-    var byLevel=LEVELS.map(function(l){
-      var lf=inSection.filter(function(f){return f.level===l.id;});
-      if(!lf.length)return "";
-      return '<p style="font-weight:900;color:var(--pink);margin:10px 0 0">'+l.label+'</p>'+lf.map(fileRowHTML).join("");
-    }).join("");
-    var noLevel=inSection.filter(function(f){return !LEVELS.some(function(l){return l.id===f.level;});});
-    return byLevel+noLevel.map(fileRowHTML).join("");
-  }
-  var groups=topics.map(function(t){
-    var list=files.filter(function(f){return f.topicId===t.id;});
-    if(!list.length)return "";
-    return '<div class="lms-group"><h4>'+esc(t.title)+'</h4>'
-      +(sectionFiles(list,"ly_thuyet")?'<p style="font-weight:900;color:var(--green-2);margin:8px 0 0">Lý thuyết</p>'+sectionFiles(list,"ly_thuyet"):"")
-      +(sectionFiles(list,"bai_tap")?'<p style="font-weight:900;color:var(--green-2);margin:12px 0 0">Bài tập</p>'+sectionFiles(list,"bai_tap"):"")
-      +'</div>';
-  }).join("");
-  var orphan=files.filter(function(f){return !topics.some(function(t){return t.id===f.topicId;});});
-  if(orphan.length){
-    groups+='<div class="lms-group"><h4>Tài liệu khác</h4>'
-      +(sectionFiles(orphan,"ly_thuyet")?'<p style="font-weight:900;color:var(--green-2);margin:8px 0 0">Lý thuyết</p>'+sectionFiles(orphan,"ly_thuyet"):"")
-      +(sectionFiles(orphan,"bai_tap")?'<p style="font-weight:900;color:var(--green-2);margin:12px 0 0">Bài tập</p>'+sectionFiles(orphan,"bai_tap"):"")
-      +'</div>';
-  }
-  return '<div class="lms" style="margin-top:18px"><section class="panel" style="margin-top:0"><h3>Tài liệu <span class="accent">học tập</span></h3>'
-    +(files.length?groups:emptyHTML("Chưa có tài liệu nào","sleep"))
-    +'</section>'+readerHTML(student)+'</div>'
-    +fileFormHTML(student,"material","");
-}
-function renderExamsTab(student,special){
-  var files=studentFiles(student.id).filter(function(f){return fileKind(f)==="exam";});
-  var cats=special?[special]:EXAM_TERMS;
-  var groups=cats.map(function(cat){
-    var list=files.filter(function(f){return f.examCategory===cat.id;});
-    return '<div class="lms-group"><h4>'+cat.label+'</h4>'
-      +(list.length?list.map(fileRowHTML).join("")
-        :'<p style="font-weight:700;color:var(--ink-soft);margin:4px 0">Chưa có đề nào.</p>')
-      +'</div>';
-  }).join("");
-  return '<div class="lms" style="margin-top:18px"><section class="panel" style="margin-top:0"><h3>'
-    +(special?esc(special.label):'Đề ôn <span class="accent">học kì</span>')+'</h3>'
-    +groups+'</section>'+readerHTML(student)+'</div>'
-    +fileFormHTML(student,"exam",special?special.id:"gk1");
 }
 function qrControlsHTML(){
   return (state.invoiceQr
@@ -3916,26 +3789,6 @@ function knowledgeItems(){
   });
   return items;
 }
-function knowledgeTagCounts(items){
-  var counts={},labels={};
-  items.forEach(function(item){
-    item.tags.forEach(function(tag){
-      var key=plainText(tag);
-      if(!key)return;
-      counts[key]=(counts[key]||0)+1;
-      if(!labels[key])labels[key]=tag;
-    });
-  });
-  var priority=["Link riêng","Môn học","Google Doc","Google Trang tính","Gia sư",
-    "Chuyên đề","Tài liệu","Đề ôn","Ghi chú nhanh","Đã ghim"];
-  return Object.keys(counts).map(function(key){
-    return {key:key,label:labels[key],count:counts[key]};
-  }).sort(function(a,b){
-    var pa=priority.indexOf(a.label),pb=priority.indexOf(b.label);
-    if(pa>=0||pb>=0)return (pa<0?99:pa)-(pb<0?99:pb);
-    return a.label.localeCompare(b.label,"vi");
-  });
-}
 function knowledgeFilteredItems(items){
   var tokens=plainText(knowledgeQuery).split(" ").filter(Boolean);
   var tagKey=plainText(knowledgeTag);
@@ -3963,7 +3816,7 @@ function knowledgeCardHTML(item){
   }else if(item.kind==="topic"){
     actions+='<button type="button" class="mini-btn solid" data-act="knowledge-open-topic" data-id="'+esc(item.refId)+'" data-student="'+esc(item.studentId)+'">Mở chuyên đề</button>';
   }else if(item.kind==="file"){
-    actions+='<button type="button" class="mini-btn" data-act="knowledge-open-file" data-id="'+esc(item.refId)+'" data-student="'+esc(item.studentId)+'">Mở trong Gia sư</button>';
+    actions+='<button type="button" class="mini-btn'+(item.url?"":" solid")+'" data-act="knowledge-read-file" data-id="'+esc(item.refId)+'">Đọc tài liệu</button>';
   }else if(item.kind==="note"){
     actions+='<button type="button" class="mini-btn solid" data-act="knowledge-open-note" data-id="'+esc(item.refId)+'">Mở ghi chú</button>'
       +'<button type="button" class="mini-btn" data-act="knowledge-note-pin" data-id="'+esc(item.refId)+'">'
@@ -3977,7 +3830,7 @@ function knowledgeCardHTML(item){
     +'<span class="knowledge-card-tags">'
     +(item.pinned?'<span class="chip chip-pink">Đã ghim</span>':"")
     +item.tags.slice(0,4).map(function(tag){
-      return '<button type="button" class="tag tag-green" data-act="knowledge-tag" data-tag="'+esc(tag)+'">'+esc(tag)+'</button>';
+      return '<span class="tag tag-green">'+esc(tag)+'</span>';
     }).join("")
     +'</span></div>'
     +'<h4>'+esc(item.title)+'</h4>'
@@ -4048,11 +3901,6 @@ function knowledgeResultsHTML(items){
 }
 function renderKnowledge(){
   var items=knowledgeItems();
-  var tags=knowledgeTagCounts(items);
-  if(knowledgeTag&&!tags.some(function(tag){return plainText(tag.label)===plainText(knowledgeTag);})){
-    knowledgeTag="";
-  }
-  var filtered=knowledgeFilteredItems(items);
   var ed=editing.knowledge
     ?(state.knowledgeLinks||[]).find(function(link){return link.id===editing.knowledge;})
     :null;
@@ -4067,23 +3915,14 @@ function renderKnowledge(){
     if(customTags.indexOf(cat.label)<0)customTags.push(cat.label);
   });
   customTags.sort(function(a,b){return a.localeCompare(b,"vi");});
-  return headHTML('Kho <span class="accent">tri thức</span>')
-    +'<section class="panel knowledge-toolbar"><div class="knowledge-search-row">'
-    +'<label>Tìm trong kho<input id="knowledgeSearch" type="search" value="'+esc(knowledgeQuery)
+  return '<div class="view-head knowledge-head"><h2>Kho <span class="accent">tri thức</span></h2>'
+    +'<label class="knowledge-search"><span class="visually-hidden">Tìm trong kho</span>'
+    +'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20.5 20.5-4.6-4.6"/></svg>'
+    +'<input id="knowledgeSearch" type="search" value="'+esc(knowledgeQuery)
     +'" placeholder="Tên môn, chuyên đề, thẻ…" autocomplete="off"></label>'
-    +'<span class="knowledge-count" id="knowledgeCount">'+filtered.length+' / '+items.length+' mục</span>'
-    +'<button type="button" class="btn btn-pink" data-act="knowledge-add">+ Thêm link</button></div>'
-    +'<div class="knowledge-tags" aria-label="Lọc theo thẻ">'
-    +'<button type="button" class="knowledge-tag'+(!knowledgeTag?" active":"")
-    +'" data-act="knowledge-tag" data-tag="" aria-pressed="'+(!knowledgeTag)+'">Tất cả'
-    +'<span class="tag-count">'+items.length+'</span></button>'
-    +tags.map(function(tag){
-      var active=plainText(tag.label)===plainText(knowledgeTag);
-      return '<button type="button" class="knowledge-tag'+(active?" active":"")
-        +'" data-act="knowledge-tag" data-tag="'+esc(tag.label)+'" aria-pressed="'+active+'">'
-        +esc(tag.label)+'<span class="tag-count">'+tag.count+'</span></button>';
-    }).join("")
-    +'</div></section>'
+    +'<button type="button" class="btn btn-pink" data-act="knowledge-add">+ Thêm link</button>'
+    +'<span class="head-cat">'+catSVG("peek")+'</span></div>'
+    +readerHTML()
     +'<div id="knowledgeResults">'+knowledgeResultsHTML(items)+'</div>'
     +'<section class="panel knowledge-form"><h3>'+(ed?"Sửa link":"Thêm link riêng")+'</h3>'
     +'<form id="form-knowledge"><div class="form-grid">'
@@ -4362,13 +4201,11 @@ function goSearchResult(e){
   }else if(e.kind==="topic"){
     currentView="tutor";tutorStudentId=e.studentId;tutorTab="bai";
   }else if(e.kind==="file"){
-    var f=state.tutorFiles.find(function(x){return x.id===e.id;});
-    currentView="tutor";tutorStudentId=e.studentId;
-    tutorTab=fileKind(f||{})==="exam"
-      ?((f.examCategory==="vao10"||f.examCategory==="thpt")?"de":"hocki")
-      :"tailieu";
+    currentView="knowledge";knowledgeCategory="tutor";
+    knowledgeQuery="";knowledgeTag="";
     editing.file=null;
     openFileId=e.id;
+    anchorKind="";
   }else if(e.kind==="session"){
     var x=state.sessions.find(function(v){return v.id===e.id;});
     currentView="tutor";
@@ -4482,9 +4319,7 @@ main.addEventListener("input",function(e){
     knowledgeQuery=e.target.value;
     var items=knowledgeItems();
     var results=document.getElementById("knowledgeResults");
-    var count=document.getElementById("knowledgeCount");
     if(results)results.innerHTML=knowledgeResultsHTML(items);
-    if(count)count.textContent=knowledgeFilteredItems(items).length+" / "+items.length+" mục";
     return;
   }
   var form=e.target.closest?e.target.closest("form"):null;
@@ -4603,21 +4438,6 @@ main.addEventListener("submit",function(e){
   else if(form.id==="form-topic"){
     d.studentId=tutorStudentId||"";
     upsert(state.tutorTopics,editing.topic,d); editing.topic=null; toast("Đã lưu chuyên đề");
-  }
-  else if(form.id==="form-file"){
-    d.studentId=tutorStudentId||"";
-    d.title=d.name; d.exerciseType=d.type; d.url=d.link;
-    if(d.examCategorySelect)d.examCategory=d.examCategorySelect;
-    delete d.examCategorySelect;
-    if(pendingFileContent&&!d.content)d.content=pendingFileContent;
-    clearPendingFileContent();
-    var savedId=editing.file;
-    upsert(state.tutorFiles,editing.file,d);
-    if(!savedId){
-      var created=state.tutorFiles[state.tutorFiles.length-1];
-      if(created)openFileId=created.id;
-    }
-    editing.file=null; toast("Đã lưu tài liệu");
   }
   else if(form.id==="form-transaction"){
     if(d.customCategory)d.category=d.customCategory;
@@ -4817,21 +4637,18 @@ main.addEventListener("click",function(e){
   else if(act==="habit-cancel") editing.habit=null;
   else if(act==="topic-edit") editing.topic=id;
   else if(act==="topic-cancel") editing.topic=null;
-  else if(act==="file-edit"){ if(editing.file!==id)clearPendingFileContent(); editing.file=id; }
-  else if(act==="file-cancel"){ clearPendingFileContent(); editing.file=null; }
   else if(act==="plan-edit") editing.plan=id;
   else if(act==="plan-cancel") editing.plan=null;
   else if(act==="sim-edit") editing.sim=id;
   else if(act==="sim-cancel") editing.sim=null;
   else if(act==="knowledge-cat"){
-    knowledgeCategory=b.getAttribute("data-id")||"";
+    knowledgeCategory=b.getAttribute("data-id")||""; openFileId=null;
     render(); document.getElementById("main").scrollTop=0; return;
   }
   else if(act==="knowledge-back"){
-    knowledgeCategory="";
+    knowledgeCategory=""; openFileId=null;
     render(); document.getElementById("main").scrollTop=0; return;
   }
-  else if(act==="knowledge-tag"){ knowledgeTag=b.getAttribute("data-tag")||""; }
   else if(act==="knowledge-add"){
     editing.knowledge=null;
     render(); scrollToForm("form-knowledge");
@@ -4871,19 +4688,14 @@ main.addEventListener("click",function(e){
     }
     currentView="tutor";
   }
-  else if(act==="knowledge-open-file"){
-    var fileStudent=b.getAttribute("data-student");
-    var knowledgeFile=state.tutorFiles.find(function(x){return x.id===id;});
-    if(fileStudent&&studentById(fileStudent)&&knowledgeFile){
-      currentView="tutor"; tutorStudentId=fileStudent;
-      tutorTab=fileKind(knowledgeFile)==="exam"
-        ?((knowledgeFile.examCategory==="vao10"||knowledgeFile.examCategory==="thpt")?"de":"hocki")
-        :"tailieu";
-      editing.file=null; openFileId=id;
-      render(); flashAnchor("file",id); return;
-    }
-    currentView="tutor";
+  else if(act==="knowledge-read-file"){
+    openFileId=openFileId===id?null:id;
+    render();
+    var readerEl=document.querySelector(".knowledge-reader");
+    if(readerEl)readerEl.scrollIntoView({block:"start",behavior:"smooth"});
+    return;
   }
+  else if(act==="knowledge-close-file"){ openFileId=null; }
   else if(act==="knowledge-open-note"){
     quickNotesOpen=true; render(); flashAnchor("note",id); return;
   }
@@ -4959,8 +4771,20 @@ main.addEventListener("click",function(e){
     else rescheduleId=id;
   }
   else if(act==="session-reschedule-cancel"){ rescheduleId=null; }
-  else if(act==="topic-files"){ clearPendingFileContent(); tutorTab="tailieu"; }
-  else if(act==="file-open"){ if(editing.file!==id)clearPendingFileContent(); openFileId=openFileId===id?null:id; }
+  else if(act==="topic-files"){
+    clearPendingFileContent();
+    currentView="knowledge"; knowledgeCategory="tutor";
+    knowledgeQuery=""; knowledgeTag=""; openFileId=null;
+    render();
+    setTimeout(function(){
+      var el=document.querySelector('[data-anchor="knowledge-topic:'+id+'"]');
+      if(!el){document.getElementById("main").scrollTop=0;return;}
+      el.scrollIntoView({block:"center",behavior:"smooth"});
+      el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash");
+      setTimeout(function(){el.classList.remove("flash");},1800);
+    },40);
+    return;
+  }
   else if(act==="file-fullscreen"){
     var reader=b.closest(".reader");
     if(reader&&reader.requestFullscreen)reader.requestFullscreen();
@@ -4996,7 +4820,7 @@ main.addEventListener("click",function(e){
   render();
   var editForms={"subject-edit":"form-subject","session-edit":"form-session",
     "event-edit":"form-event","habit-edit":"form-habit","topic-edit":"form-topic",
-    "file-edit":"form-file","plan-edit":"form-plan","sim-edit":"form-sim",
+    "plan-edit":"form-plan","sim-edit":"form-sim",
     "transaction-edit":"form-transaction","deadline-edit":"form-deadline","knowledge-edit":"form-knowledge"};
   if(editForms[act])scrollToForm(editForms[act]);
 });
