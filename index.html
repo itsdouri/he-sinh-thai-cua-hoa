@@ -3649,7 +3649,8 @@ function renderSchedule(){
 
 /* ================= Kho tri thức =================
    Bốn mục lớn 01–04. Link tự gom: Trang tính/Doc môn/chương trình vào 01,
-   chuyên đề/tài liệu gia sư vào 02, ghi chú nhanh vào 04; link riêng chọn
+   file tài liệu/đề ôn gia sư vào 02 (chuyên đề chỉ ở Dạy gia sư, không
+   vào kho), ghi chú nhanh vào 04; link riêng chọn
    mục khi thêm/sửa, link cũ thuộc Tài nguyên tham khảo (đã bỏ) hoặc chưa
    có mục chuyển vào 04. Ghi chú môn học vẫn nằm ở Google Doc; kho này
    chỉ gom đường dẫn để mở nhanh. */
@@ -3658,7 +3659,7 @@ var KNOWLEDGE_CATEGORIES=[
    desc:"Môn học, bài giảng, bài tập, đề thi, tài liệu ôn tập, ghi chép.",
    icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4 2 9l10 5 10-5Z"/><path d="M6 11.5V16c0 1.7 2.7 3 6 3s6-1.3 6-3v-4.5"/><path d="M22 9v5"/></svg>'},
   {id:"tutor",num:"02",label:"Tài liệu gia sư",
-   desc:"Tài liệu giảng dạy, chuyên đề, đề kiểm tra, bài tập, hồ sơ học sinh.",
+   desc:"Tài liệu giảng dạy, đề kiểm tra, bài tập, hồ sơ học sinh.",
    icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6c-2-1.5-4.5-2-8-2v14c3.5 0 6 .5 8 2 2-1.5 4.5-2 8-2V4c-3.5 0-6 .5-8 2Z"/><path d="M12 6v14"/></svg>'},
   {id:"self",num:"03",label:"Tài liệu tự học và phát triển",
    desc:"Tiếng Anh cho nghiên cứu, SQL, Excel, Data Analytics, ngoại ngữ, kỹ năng.",
@@ -3740,24 +3741,6 @@ function knowledgeItems(){
       tags:["Môn học","Chương trình đào tạo"],icon:"study"
     });
   }
-  state.tutorTopics.map(function(t,i){return {t:t,i:i};}).sort(function(a,b){
-    var sa=studentById(a.t.studentId),sb=studentById(b.t.studentId);
-    var byStudent=String(sa?sa.name:"").localeCompare(String(sb?sb.name:""),"vi");
-    return byStudent||topicStatusRank(a.t)-topicStatusRank(b.t)||a.i-b.i;
-  }).map(function(entry){return entry.t;}).forEach(function(topic){
-    var student=studentById(topic.studentId);
-    var fileCount=state.tutorFiles.filter(function(f){return f.topicId===topic.id;}).length;
-    var pct=Math.max(0,Math.min(100,num(topic.progress)||0));
-    items.push({
-      anchor:"topic:"+topic.id,kind:"topic",section:"tutor",refId:topic.id,
-      studentId:topic.studentId||"",title:topic.title||"Chuyên đề",
-      meta:[student?student.name:"",topic.subject,topic.level,topicStatusLabel(topic),
-        fmtScore(pct)+"%",fileCount?fileCount+" tài liệu":""].filter(Boolean).join(" · "),
-      note:topic.note||"",url:"",pinned:false,
-      tags:["Gia sư","Chuyên đề"].concat(student&&student.name?[student.name]:[]),
-      icon:"tutor"
-    });
-  });
   state.tutorFiles.slice().sort(function(a,b){
     var sa=studentById(a.studentId),sb=studentById(b.studentId);
     var byStudent=String(sa?sa.name:"").localeCompare(String(sb?sb.name:""),"vi");
@@ -3822,8 +3805,6 @@ function knowledgeCardHTML(item){
     actions+='<button type="button" class="mini-btn" data-act="knowledge-open-subject" data-id="'+esc(item.refId)+'">Mở lưu ý môn</button>';
   }else if(item.kind==="programme"){
     actions+='<button type="button" class="mini-btn" data-act="knowledge-open-programme">Mở chương trình</button>';
-  }else if(item.kind==="topic"){
-    actions+='<button type="button" class="mini-btn solid" data-act="knowledge-open-topic" data-id="'+esc(item.refId)+'" data-student="'+esc(item.studentId)+'">Mở chuyên đề</button>';
   }else if(item.kind==="file"){
     actions+='<button type="button" class="mini-btn'+(item.url?"":" solid")+'" data-act="knowledge-read-file" data-id="'+esc(item.refId)+'">Đọc tài liệu</button>';
   }else if(item.kind==="note"){
@@ -3928,7 +3909,7 @@ function renderKnowledge(){
     +'<label class="knowledge-search"><span class="visually-hidden">Tìm trong kho</span>'
     +'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20.5 20.5-4.6-4.6"/></svg>'
     +'<input id="knowledgeSearch" type="search" value="'+esc(knowledgeQuery)
-    +'" placeholder="Tên môn, chuyên đề, thẻ…" autocomplete="off"></label>'
+    +'" placeholder="Tên môn, tài liệu, thẻ…" autocomplete="off"></label>'
     +'<button type="button" class="btn btn-pink" data-act="knowledge-add">+ Thêm link</button>'
     +'<span class="head-cat">'+catSVG("peek")+'</span></div>'
     +readerHTML()
@@ -4687,15 +4668,6 @@ main.addEventListener("click",function(e){
   }
   else if(act==="knowledge-open-programme"){
     currentView="study"; studyView="curriculum"; render(); main.scrollTop=0; return;
-  }
-  else if(act==="knowledge-open-topic"){
-    var topicStudent=b.getAttribute("data-student");
-    if(topicStudent&&studentById(topicStudent)){
-      currentView="tutor"; tutorStudentId=topicStudent; tutorTab="bai";
-      editing.topic=null; editing.file=null; openFileId=null;
-      render(); flashAnchor("topic",id); return;
-    }
-    currentView="tutor";
   }
   else if(act==="knowledge-read-file"){
     openFileId=openFileId===id?null:id;
