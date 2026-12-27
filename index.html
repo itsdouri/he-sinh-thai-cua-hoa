@@ -426,6 +426,32 @@ table.tbl input[type="checkbox"]{width:20px;height:20px;min-height:0;accent-colo
 .knowledge-card .card-actions{margin-top:auto;padding-top:14px}
 .knowledge-card .mini-btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
 .knowledge-form{margin-top:30px}
+.knowledge-cats{display:flex;flex-direction:column;gap:12px;margin-top:18px}
+.knowledge-cat{display:flex;align-items:center;gap:16px;width:100%;min-width:0;text-align:left;background:var(--paper);border:1.5px solid var(--line);border-radius:var(--radius);padding:18px 20px;box-shadow:0 6px 18px rgba(45,72,57,.06);transition:border-color .15s,background .15s}
+.knowledge-cat:hover{border-color:var(--pink-2);background:#fff}
+.knowledge-cat-ico{flex:0 0 56px;width:56px;height:56px;border-radius:16px;display:grid;place-items:center}
+.knowledge-cat-ico svg{width:28px;height:28px}
+.tone-study{background:#DCECC8;color:var(--green-2)}
+.tone-tutor{background:var(--pink-soft);color:#A94E6C}
+.tone-self{background:#FFF0D2;color:#8A6210}
+.tone-reference{background:#FBE3EC;color:#A94E6C}
+.tone-archive{background:#F1EAD2;color:#6B5A1E}
+.knowledge-cat-main{flex:1;min-width:0}
+.knowledge-cat-main h3{margin:0;font-size:1.14rem;font-weight:900;color:var(--green-3);overflow-wrap:anywhere}
+.knowledge-cat-main h3 .cat-num{color:var(--pink)}
+.knowledge-cat-main p{margin:4px 0 0;font-size:.92rem;font-weight:600;line-height:1.55;color:var(--ink-soft);overflow-wrap:anywhere}
+.knowledge-cat-count{flex:0 0 auto;padding:6px 13px;border-radius:999px;background:var(--green-soft);color:var(--green-2);font-weight:900;font-size:.86rem;white-space:nowrap}
+.knowledge-cat-arrow{flex:0 0 auto;font-size:1.35rem;font-weight:900;color:var(--pink);line-height:1}
+.knowledge-cat-head{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:24px}
+.knowledge-cat-head .knowledge-cat-ico{flex-basis:52px;width:52px;height:52px}
+.knowledge-cat-head h3{margin:0;font-size:1.3rem;font-weight:900;color:var(--green-3);overflow-wrap:anywhere}
+.knowledge-cat-head h3 .cat-num{color:var(--pink)}
+.knowledge-cat-head p{margin:3px 0 0;font-size:.92rem;font-weight:600;color:var(--ink-soft);overflow-wrap:anywhere}
+.knowledge-section-head{align-items:center}
+.knowledge-section-ico{flex:0 0 40px;width:40px;height:40px;border-radius:12px;display:grid;place-items:center}
+.knowledge-section-ico svg{width:21px;height:21px}
+.knowledge-section-head h3 .cat-num{color:var(--pink)}
+.knowledge-card .knowledge-ico.tone-study,.knowledge-card .knowledge-ico.tone-tutor,.knowledge-card .knowledge-ico.tone-self,.knowledge-card .knowledge-ico.tone-reference,.knowledge-card .knowledge-ico.tone-archive{color:inherit}
 .update-banner{position:fixed;top:calc(14px + env(safe-area-inset-top,0px));left:calc(var(--sidebar-w) + 16px);right:16px;z-index:55;display:flex;align-items:center;gap:10px;max-width:680px;margin:0 auto;background:var(--green-3);color:#fff;border-radius:18px;padding:12px 14px;box-shadow:0 18px 44px rgba(45,72,57,.32);font-weight:800;line-height:1.4}
 .update-banner[hidden]{display:none}
 .update-banner span{flex:1;min-width:0;overflow-wrap:anywhere}
@@ -440,6 +466,14 @@ table.tbl input[type="checkbox"]{width:20px;height:20px;min-height:0;accent-colo
   .knowledge-count{justify-content:center;flex:1 1 120px}
   .knowledge-grid{grid-template-columns:minmax(0,1fr)}
   .knowledge-card{padding:15px}
+  .knowledge-cat{gap:12px;padding:15px;align-items:flex-start}
+  .knowledge-cat-ico{flex-basis:48px;width:48px;height:48px;border-radius:14px}
+  .knowledge-cat-ico svg{width:24px;height:24px}
+  .knowledge-cat-arrow{display:none}
+  .knowledge-cat-count{padding:5px 10px;font-size:.8rem}
+  .knowledge-cat-head{align-items:flex-start;gap:10px 12px}
+  .knowledge-cat-head .btn{flex:1 1 100%;justify-content:flex-start}
+  .knowledge-cat-head .knowledge-cat-count{order:5;margin-left:64px}
   .update-banner{left:calc(var(--sidebar-w) + 8px);right:8px;top:calc(8px + env(safe-area-inset-top,0px));padding:11px}
 }
 /* ---------- Gia sư ---------- */
@@ -747,6 +781,8 @@ function normalizeState(data){
     });
     link.tags=tags;
     link.note=typeof link.note==="string"?link.note:"";
+    link.category=["study","tutor","self","reference","archive"].indexOf(link.category)>=0
+      ?link.category:"reference";
     link.pinned=!!link.pinned;
     link.createdAt=typeof link.createdAt==="string"?link.createdAt:"";
     link.updatedAt=typeof link.updatedAt==="string"?link.updatedAt:"";
@@ -1122,7 +1158,9 @@ nav.addEventListener("click",function(e){
   }
   var b=e.target.closest("[data-view]"); if(!b)return;
   clearPendingFileContent();
-  currentView=b.getAttribute("data-view"); render();
+  currentView=b.getAttribute("data-view");
+  if(currentView==="knowledge"){knowledgeCategory="";knowledgeQuery="";knowledgeTag="";}
+  render();
   document.getElementById("main").scrollTop=0;
 });
 function emptyHTML(msg,kind){return '<div class="empty">'+catSVG(kind||"sleep")+'<p>'+esc(msg)+'</p></div>';}
@@ -3703,11 +3741,38 @@ function renderSchedule(){
 
 
 /* ================= Kho tri thức =================
-   Mục lục link và tài liệu đã có trong dữ liệu: Google Trang tính/Doc môn
-   học, chuyên đề/tài liệu gia sư, ghi chú nhanh và link riêng. Ghi chú môn
-   học vẫn nằm ở Google Doc; kho này chỉ gom đường dẫn để mở nhanh. */
+   Năm mục lớn 01–05. Link tự gom: Trang tính/Doc môn/chương trình vào 01,
+   chuyên đề/tài liệu gia sư vào 02, ghi chú nhanh vào 05; link riêng chọn
+   mục khi thêm/sửa, link cũ chưa có mục xếp vào 04. Ghi chú môn học vẫn
+   nằm ở Google Doc; kho này chỉ gom đường dẫn để mở nhanh. */
+var KNOWLEDGE_CATEGORIES=[
+  {id:"study",num:"01",label:"Học tập đại học",
+   desc:"Môn học, bài giảng, bài tập, đề thi, tài liệu ôn tập, ghi chép.",
+   icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4 2 9l10 5 10-5Z"/><path d="M6 11.5V16c0 1.7 2.7 3 6 3s6-1.3 6-3v-4.5"/><path d="M22 9v5"/></svg>'},
+  {id:"tutor",num:"02",label:"Dạy gia sư",
+   desc:"Tài liệu giảng dạy, chuyên đề, đề kiểm tra, bài tập, hồ sơ học sinh.",
+   icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6c-2-1.5-4.5-2-8-2v14c3.5 0 6 .5 8 2 2-1.5 4.5-2 8-2V4c-3.5 0-6 .5-8 2Z"/><path d="M12 6v14"/></svg>'},
+  {id:"self",num:"03",label:"Tự học & phát triển",
+   desc:"Tiếng Anh cho nghiên cứu, SQL, Excel, Data Analytics, ngoại ngữ, kỹ năng.",
+   icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17l6-6 4 4 6-7"/><path d="M14 8h6v6"/></svg>'},
+  {id:"reference",num:"04",label:"Tài nguyên tham khảo",
+   desc:"Website hữu ích, sách, bài viết, công cụ, biểu mẫu.",
+   icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h3v16H5z"/><path d="M10.5 4h3v16h-3z"/><path d="m16.4 5.2 2.7-.7 3.6 14.6-2.7.7z"/></svg>'},
+  {id:"archive",num:"05",label:"Kho lưu trữ cá nhân",
+   desc:"Ghi chú nhanh, tài liệu và link lưu trữ của riêng Hoa.",
+   icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="4" rx="1"/><path d="M5 9v10h14V9"/><path d="M10 13h4"/></svg>'}
+];
+function knowledgeCategoryOf(id){
+  return KNOWLEDGE_CATEGORIES.find(function(c){return c.id===id;})
+    ||KNOWLEDGE_CATEGORIES[3];
+}
+function knowledgeLinkCategory(link){
+  return KNOWLEDGE_CATEGORIES.some(function(c){return c.id===(link&&link.category);})
+    ?link.category:"reference";
+}
 var knowledgeQuery="";
 var knowledgeTag="";
+var knowledgeCategory="";
 function parseKnowledgeTags(value){
   var seen={},tags=[];
   String(value||"").split(/[,;]/).forEach(function(tag){
@@ -3730,7 +3795,7 @@ function knowledgeItems(){
     return String(a.title||"").localeCompare(String(b.title||""),"vi");
   }).forEach(function(link){
     items.push({
-      anchor:"custom:"+link.id,kind:"custom",section:link.pinned?"pinned":"custom",
+      anchor:"custom:"+link.id,kind:"custom",section:knowledgeLinkCategory(link),
       refId:link.id,title:link.title||"Link chưa đặt tên",
       meta:link.updatedAt?"Cập nhật "+fmtDateTime(link.updatedAt)
         :(link.createdAt?"Thêm "+fmtDateTime(link.createdAt):""),
@@ -3812,7 +3877,7 @@ function knowledgeItems(){
     var text=String(note.text||"").trim();
     var firstLine=text.split(/\n/)[0]||"Ghi chú nhanh";
     items.push({
-      anchor:"note:"+note.id,kind:"note",section:"notes",refId:note.id,
+      anchor:"note:"+note.id,kind:"note",section:"archive",refId:note.id,
       title:firstLine.length>96?firstLine.slice(0,96)+"…":firstLine,
       meta:note.createdAt?fmtDateTime(note.createdAt):"",
       note:text===firstLine?"":text,url:"",pinned:!!note.pinned,
@@ -3820,8 +3885,10 @@ function knowledgeItems(){
     });
   });
   items.forEach(function(item){
+    var cat=knowledgeCategoryOf(item.section);
     item.searchText=plainText([item.title,item.meta,item.note,item.url,
-      knowledgeDomain(item.url),item.tags.join(" ")].filter(Boolean).join(" "));
+      knowledgeDomain(item.url),item.tags.join(" "),cat.num,cat.label,cat.desc]
+      .filter(Boolean).join(" "));
   });
   return items;
 }
@@ -3881,7 +3948,8 @@ function knowledgeCardHTML(item){
   }
   return '<article class="knowledge-card'+(item.pinned&&item.kind==="custom"?" pinned":"")
     +'" data-anchor="knowledge-'+esc(item.anchor)+'">'
-    +'<div class="knowledge-card-top"><span class="knowledge-ico">'+ICONS[item.icon]+'</span>'
+    +'<div class="knowledge-card-top"><span class="knowledge-ico tone-'+item.section+'">'
+    +knowledgeCategoryOf(item.section).icon+'</span>'
     +'<span class="knowledge-card-tags">'
     +(item.pinned?'<span class="chip chip-pink">Đã ghim</span>':"")
     +item.tags.slice(0,4).map(function(tag){
@@ -3894,26 +3962,57 @@ function knowledgeCardHTML(item){
     +(item.url?'<div class="knowledge-domain">'+esc(knowledgeDomain(item.url))+'</div>':"")
     +'<div class="card-actions">'+actions+'</div></article>';
 }
+function knowledgeSectionHTML(cat,list){
+  var sorted=list.slice().sort(function(a,b){
+    return (!!b.pinned)-(!!a.pinned);
+  });
+  return '<section class="knowledge-section"><div class="knowledge-section-head">'
+    +'<span class="knowledge-section-ico tone-'+cat.id+'">'+cat.icon+'</span>'
+    +'<h3><span class="cat-num">'+cat.num+'.</span> '+esc(cat.label)+'</h3>'
+    +'<span>'+list.length+' mục</span></div>'
+    +'<div class="knowledge-grid">'+sorted.map(knowledgeCardHTML).join("")+'</div></section>';
+}
 function knowledgeResultsHTML(items){
-  var filtered=knowledgeFilteredItems(items||knowledgeItems());
-  if(!filtered.length){
-    return emptyHTML(knowledgeQuery||knowledgeTag
-      ?"Không tìm thấy mục nào trong kho":"Kho tri thức đang trống","peek");
+  items=items||knowledgeItems();
+  if(knowledgeQuery||knowledgeTag){
+    var filtered=knowledgeFilteredItems(items);
+    if(!filtered.length){
+      return emptyHTML("Không tìm thấy mục nào trong kho","peek");
+    }
+    return KNOWLEDGE_CATEGORIES.map(function(cat){
+      var list=filtered.filter(function(item){return item.section===cat.id;});
+      return list.length?knowledgeSectionHTML(cat,list):"";
+    }).join("");
   }
-  var sections=[
-    ["pinned",'Đã <span class="accent">ghim</span>'],
-    ["custom",'Link <span class="accent">riêng</span>'],
-    ["study",'Môn học & <span class="accent">Google Doc</span>'],
-    ["tutor",'Gia <span class="accent">sư</span>'],
-    ["notes",'Ghi chú <span class="accent">nhanh</span>']
-  ];
-  return sections.map(function(section){
-    var list=filtered.filter(function(item){return item.section===section[0];});
-    if(!list.length)return "";
-    return '<section class="knowledge-section"><div class="knowledge-section-head"><h3>'
-      +section[1]+'</h3><span>'+list.length+' mục</span></div>'
-      +'<div class="knowledge-grid">'+list.map(knowledgeCardHTML).join("")+'</div></section>';
-  }).join("");
+  if(knowledgeCategory){
+    var cat=knowledgeCategoryOf(knowledgeCategory);
+    var list=items.filter(function(item){return item.section===cat.id;});
+    var head='<div class="knowledge-cat-head">'
+      +'<button type="button" class="btn btn-soft" data-act="knowledge-back">‹ Tất cả mục</button>'
+      +'<span class="knowledge-cat-ico tone-'+cat.id+'">'+cat.icon+'</span>'
+      +'<div class="knowledge-cat-main"><h3><span class="cat-num">'+cat.num+'.</span> '
+      +esc(cat.label)+'</h3><p>'+esc(cat.desc)+'</p></div>'
+      +'<span class="knowledge-cat-count">'+list.length+' mục</span></div>';
+    if(!list.length){
+      return head+emptyHTML("Chưa có mục nào trong "+cat.label,"peek");
+    }
+    var sorted=list.slice().sort(function(a,b){return (!!b.pinned)-(!!a.pinned);});
+    return head+'<section class="knowledge-section"><div class="knowledge-grid">'
+      +sorted.map(knowledgeCardHTML).join("")+'</div></section>';
+  }
+  return '<div class="knowledge-cats">'+KNOWLEDGE_CATEGORIES.map(function(cat){
+    var count=items.filter(function(item){return item.section===cat.id;}).length;
+    var pinned=items.filter(function(item){
+      return item.section===cat.id&&item.pinned;
+    }).length;
+    return '<button type="button" class="knowledge-cat" data-act="knowledge-cat" data-id="'+cat.id+'">'
+      +'<span class="knowledge-cat-ico tone-'+cat.id+'">'+cat.icon+'</span>'
+      +'<span class="knowledge-cat-main"><h3><span class="cat-num">'+cat.num+'.</span> '
+      +esc(cat.label)+'</h3><p>'+esc(cat.desc)+'</p></span>'
+      +'<span class="knowledge-cat-count">'+count+' mục'
+      +(pinned?' · '+pinned+' ghim':"")+'</span>'
+      +'<span class="knowledge-cat-arrow" aria-hidden="true">›</span></button>';
+  }).join("")+'</div>';
 }
 function renderKnowledge(){
   var items=knowledgeItems();
@@ -3931,6 +4030,9 @@ function renderKnowledge(){
     (link.tags||[]).forEach(function(tag){
       if(customTags.indexOf(tag)<0)customTags.push(tag);
     });
+  });
+  KNOWLEDGE_CATEGORIES.forEach(function(cat){
+    if(customTags.indexOf(cat.label)<0)customTags.push(cat.label);
   });
   customTags.sort(function(a,b){return a.localeCompare(b,"vi");});
   return headHTML('Kho <span class="accent">tri thức</span>')
@@ -3955,6 +4057,13 @@ function renderKnowledge(){
     +'<form id="form-knowledge"><div class="form-grid">'
     +'<label class="wide">Tên link<input name="title" required value="'+esc(ed?ed.title:"")+'"></label>'
     +'<label class="wide">URL https<input name="url" type="url" required placeholder="https://…" value="'+esc(ed?ed.url:"")+'"></label>'
+    +'<label>Mục<select name="category">'
+    +KNOWLEDGE_CATEGORIES.map(function(cat){
+      var selected=(ed?knowledgeLinkCategory(ed):(knowledgeCategory||"reference"))===cat.id;
+      return '<option value="'+cat.id+'"'+(selected?" selected":"")+'>'
+        +cat.num+'. '+esc(cat.label)+'</option>';
+    }).join("")
+    +'</select></label>'
     +'<label>Thẻ<input name="tags" list="knowledge-tags" placeholder="Môn học, Gia sư" value="'
     +esc(ed?(ed.tags||[]).join(", "):"")+'"><datalist id="knowledge-tags">'
     +customTags.map(function(tag){return '<option value="'+esc(tag)+'"></option>';}).join("")
@@ -3994,9 +4103,10 @@ function buildSearchIndex(){
   knowledgeItems().filter(function(item){
     return ["custom","sheet","subject","programme"].indexOf(item.kind)>=0;
   }).forEach(function(item){
+    var kCat=knowledgeCategoryOf(item.section);
     out.push(searchEntry("Kho tri thức",item.title,
-      [item.meta,item.tags.join(" · ")].filter(Boolean).join(" · "),
-      [item.note,item.url,knowledgeDomain(item.url)],"knowledge",item.anchor));
+      [kCat.num+". "+kCat.label,item.meta,item.tags.join(" · ")].filter(Boolean).join(" · "),
+      [item.note,item.url,knowledgeDomain(item.url),kCat.desc],"knowledge",item.anchor));
   });
   state.students.forEach(function(st){
     var next=studentSessions(st.id).find(function(x){return x.date>=todayISO;});
@@ -4097,7 +4207,7 @@ function quickLinks(){
     searchEntry("Đi tới","Điểm & GPA","Bảng điểm từng học kỳ",[],"nav","study:grades"),
     searchEntry("Đi tới","Lưu ý môn học","Giảng viên · lịch học · ghi chú môn",[],"nav","study:notes"),
     searchEntry("Đi tới","Kế hoạch đăng ký","Môn các kỳ sau · tự chọn chuyên sâu",[],"nav","study:plan"),
-    searchEntry("Đi tới","Kho tri thức","Google Doc · tài liệu gia sư · link riêng",[],"nav","knowledge"),
+    searchEntry("Đi tới","Kho tri thức","Học tập đại học · Dạy gia sư · Tự học · Tham khảo · Lưu trữ",[],"nav","knowledge"),
     searchEntry("Đi tới","Dạy gia sư","Học sinh · lịch dạy · hóa đơn",[],"nav","tutor"),
     searchEntry("Đi tới","Thu chi","Thu nhập · chi tiêu · còn lại theo tháng",[],"nav","finance"),
     searchEntry("Đi tới","Deadline","Bài tập · đồ án · hạn nộp",[],"nav","schedule"),
@@ -4196,9 +4306,12 @@ function goSearchResult(e){
     var parts=e.id.split(":");
     currentView=parts[0];
     if(parts[1])studyView=parts[1];
+    if(currentView==="knowledge"){knowledgeCategory="";knowledgeQuery="";knowledgeTag="";}
     anchorKind="";
   }else if(e.kind==="knowledge"){
     currentView="knowledge"; knowledgeQuery=""; knowledgeTag="";
+    var kItem=knowledgeItems().find(function(item){return item.anchor===e.id;});
+    knowledgeCategory=kItem?kItem.section:"";
   }else if(e.kind==="subject"){
     var subj=state.subjects.find(function(x){return x.id===e.id;});
     currentView="study";
@@ -4500,6 +4613,7 @@ main.addEventListener("submit",function(e){
       :null;
     var nowISO=new Date().toISOString();
     d.url=knowledgeUrl;
+    d.category=knowledgeLinkCategory(d);
     d.tags=parseKnowledgeTags(d.tags);
     d.pinned=existingKnowledge?!!existingKnowledge.pinned:false;
     d.createdAt=existingKnowledge&&existingKnowledge.createdAt
@@ -4507,7 +4621,8 @@ main.addEventListener("submit",function(e){
     d.updatedAt=nowISO;
     upsert(state.knowledgeLinks,editing.knowledge,d);
     editing.knowledge=null;
-    toast("Đã lưu link vào Kho tri thức");
+    knowledgeQuery=""; knowledgeTag=""; knowledgeCategory=d.category;
+    toast("Đã lưu link vào "+knowledgeCategoryOf(d.category).label);
   }
   else return;
   clearFormDraft(submittedDraftKey);
@@ -4673,6 +4788,14 @@ main.addEventListener("click",function(e){
   else if(act==="plan-cancel") editing.plan=null;
   else if(act==="sim-edit") editing.sim=id;
   else if(act==="sim-cancel") editing.sim=null;
+  else if(act==="knowledge-cat"){
+    knowledgeCategory=b.getAttribute("data-id")||"";
+    render(); document.getElementById("main").scrollTop=0; return;
+  }
+  else if(act==="knowledge-back"){
+    knowledgeCategory="";
+    render(); document.getElementById("main").scrollTop=0; return;
+  }
   else if(act==="knowledge-tag"){ knowledgeTag=b.getAttribute("data-tag")||""; }
   else if(act==="knowledge-add"){
     editing.knowledge=null;
@@ -4931,7 +5054,7 @@ function resetTransient(){
   editing={subject:null,session:null,event:null,habit:null,topic:null,file:null,plan:null,sim:null,student:null,transaction:null,deadline:null,knowledge:null};
   financeMonth=new Date(new Date().getFullYear(),new Date().getMonth(),1);
   financeFollowingToday=true;
-  knowledgeQuery=""; knowledgeTag="";
+  knowledgeQuery=""; knowledgeTag=""; knowledgeCategory="";
   tutorStudentId=null;tutorTab="lich";tutorSelecting=false;tutorSelected={};
   tutorConfirmDelete=false;openFileId=null;rescheduleId=null;openSubject=null;
   quickNotesOpen=false;
