@@ -2843,14 +2843,8 @@ function monthCalendarHTML(cursor,selected,actPrefix,eventsFor){
       return '<div class="month-dow'+(i===6?" sun":"")+'">'+s+'</div>';
     }).join("")+cells+'</div>';
 }
-var STUDENT_COLORS=[
- {bg:"#C4DEAC",fg:"#2D4839"},{bg:"#FBD3DE",fg:"#8C3E58"},
- {bg:"#FFF3C4",fg:"#7A6210"},{bg:"#D8EAD3",fg:"#2F6B3A"},
- {bg:"#EED4DB",fg:"#A94E6C"},{bg:"#EAF4DC",fg:"#426E55"}
-];
-function studentColor(id){
-  var idx=state.students.findIndex(function(s){return s.id===id;});
-  return STUDENT_COLORS[Math.max(0,idx)%STUDENT_COLORS.length];
+function sessionPayColor(s){
+  return s.paid?{bg:"#C4DEAC",fg:"#2D4839"}:{bg:"#FBD3DE",fg:"#8C3E58"};
 }
 function renderCombinedCalendar(){
   var daySessions=state.sessions.filter(function(s){return s.date===combinedDay;})
@@ -2859,14 +2853,14 @@ function renderCombinedCalendar(){
     +'<div class="month-wrap"><div>'
     +monthCalendarHTML(combinedMonth,combinedDay,"combined",function(dISO){
       return state.sessions.filter(function(s){return s.date===dISO;}).map(function(s){
-        var c=studentColor(s.studentId);
+        var c=sessionPayColor(s);
         return {label:(s.time?s.time+" ":"")+sessionStudentName(s),bg:c.bg,fg:c.fg};
       });
     })
     +'</div><div class="day-detail"><h4>'+weekdayLabel(combinedDay)+", "+fmtDate(combinedDay)
     +(combinedDay===todayISO?' <span class="today-badge">HÔM NAY</span>':"")+'</h4>'
     +(daySessions.length?daySessions.map(function(s){
-      var c=studentColor(s.studentId);
+      var c=sessionPayColor(s);
       return '<div class="detail-item"><span class="tag" style="background:'+c.bg+";color:"+c.fg+'">'+esc(sessionStudentName(s))+'</span>'
         +'<span>'+(s.time?"<b>"+esc(s.time+(s.endTime?" – "+s.endTime:""))+"</b>":"")
         +(sessionContent(s)?"<br>"+esc(sessionContent(s)):"")+'</span>'
@@ -2921,7 +2915,8 @@ function renderScheduleTab(student){
   html+='<section class="panel"><div class="month-wrap"><div>'
     +monthCalendarHTML(tutorCalMonth,tutorCalDay,"tutorcal",function(dISO){
       return sessions.filter(function(s){return s.date===dISO;}).map(function(s){
-        return {label:(s.time||"Buổi học"),bg:s.paid?"#C4DEAC":"#FBD3DE",fg:s.paid?"#2D4839":"#8C3E58"};
+        var c=sessionPayColor(s);
+        return {label:(s.time||"Buổi học"),bg:c.bg,fg:c.fg};
       });
     })
     +'</div><div class="day-detail"><h4>'+weekdayLabel(tutorCalDay)+", "+fmtDate(tutorCalDay)+'</h4>'
