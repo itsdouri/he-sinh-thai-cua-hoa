@@ -522,16 +522,12 @@ var ICONS={
  study:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5Z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg>',
  tutor:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4 2 9l10 5 10-5Z"/><path d="M6 11.5V16c0 1.7 2.7 3 6 3s6-1.3 6-3v-4.5"/><path d="M22 9v5"/></svg>',
  schedule:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
- goals:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/></svg>',
- hobbies:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.5C6 16.5 3 13.3 3 9.6 3 6.9 5 5 7.6 5c1.7 0 3.4 1 4.4 2.4C13 6 14.7 5 16.4 5 19 5 21 6.9 21 9.6c0 3.7-3 6.9-9 10.9Z"/></svg>'
 };
 var VIEWS=[
  {id:"home",label:"Trang chủ"},
  {id:"study",label:"Học tập"},
  {id:"tutor",label:"Dạy gia sư"},
- {id:"schedule",label:"Lịch trình"},
- {id:"goals",label:"Mục tiêu"},
- {id:"hobbies",label:"Sở thích"}
+ {id:"schedule",label:"Lịch trình"}
 ];
 var currentView="home";
 var nav=document.getElementById("nav");
@@ -663,7 +659,7 @@ function renderMonth(){
 }
 
 /* ================= Học tập & GPA ================= */
-var editing={subject:null,session:null,event:null,goal:null,habit:null,hobby:null,topic:null,file:null,plan:null,sim:null,student:null};
+var editing={subject:null,session:null,event:null,habit:null,topic:null,file:null,plan:null,sim:null,student:null};
 function roundComponent(x){
   var whole=Math.floor(x+1e-9), frac=x-whole;
   if(frac>=0.75-1e-9) return Math.min(10,whole+1);
@@ -844,34 +840,94 @@ function totalsOf(list){
   return {credits:credits,points:points,count:count,enteredCredits:entered,
     gpa:credits?points/credits:null,average10:c10?p10/c10:null,grade10Credits:c10};
 }
-function semesterSortKey(label){
-  var y=String(label||"").match(/\d{4}/);
-  var hk=String(label||"").match(/(?:HK|học kỳ|kỳ)\s*([12])/i);
-  return [(y?+y[0]:9999),(hk?+hk[1]:9),String(label||"")];
+/* Nhịp học kỳ theo mốc chính thức: Thu (HK1) 03/08–20/12, Xuân (HK2)
+   21/12–23/05 năm sau, Hè (kỳ phụ tự nguyện) 24/05–04/07; sau Hè nghỉ
+   tới khi Thu bắt đầu đầu tháng 8. Hết một kỳ là tự nhảy sang kỳ tiếp
+   theo theo ngày thực tế, không cần sửa tay. Kỳ 4 là HK2 2026–2027
+   (Xuân 2027), nên kỳ N suy ra từ năm học bắt đầu 2025. end là mốc
+   loại trừ (ngày đầu của kỳ sau). */
+function periodFor(hk,startYear){
+  if(hk===1)return {hk:1,phase:"main",startYear:startYear,
+    start:new Date(startYear,7,3),end:new Date(startYear,11,21),
+    name:"Thu "+startYear,label:"HK1 "+startYear+"–"+(startYear+1),
+    term:(startYear-2025)*2+1};
+  if(hk===2)return {hk:2,phase:"main",startYear:startYear,
+    start:new Date(startYear,11,21),end:new Date(startYear+1,4,24),
+    name:"Xuân "+(startYear+1),label:"HK2 "+startYear+"–"+(startYear+1),
+    term:(startYear-2025)*2+2};
+  return {hk:3,phase:"summer",startYear:startYear,
+    start:new Date(startYear+1,4,24),end:new Date(startYear+1,6,5),
+    name:"Hè "+(startYear+1),label:"Hè "+(startYear+1),term:null};
 }
-/* Khoảng thời gian của một học kỳ đọc từ nhãn kỳ, ví dụ "HK2 2026–2027"
-   hay "Học kỳ 1 năm học 2026-2027": HK1 bắt đầu khoảng tháng 8, HK2 bắt
-   đầu khoảng giữa tháng 12 của năm đầu trong nhãn. Nhãn chỉ ghi một năm
-   thì HK1 lấy năm đó, HK2 lấy năm trước (HK2 của năm học bắt đầu năm
-   trước). Nhãn không đọc được kỳ/năm thì trả null. */
+function termPeriod(term){
+  return periodFor(term%2?1:2,2025+Math.floor((term-1)/2));
+}
+function semesterDisplay(period){
+  if(!period)return "";
+  if(period.hk===3)return period.name+" · kỳ phụ";
+  return "Kỳ "+period.term+" · "+period.name+" · "+period.label;
+}
+/* Kỳ theo ngày hôm nay: đang ở Thu/Xuân/Hè, hoặc đang nghỉ sau Hè chờ
+   Thu. Tết nằm trong Xuân nên không nhảy sớm giữa kỳ. */
+function currentSemester(now){
+  now=now||new Date();
+  var y=now.getFullYear(),md=now.getMonth()*100+now.getDate();
+  if(md>=1121)return periodFor(2,y);
+  if(md>=703)return periodFor(1,y);
+  if(md>=605){
+    var next=periodFor(1,y);
+    return {hk:0,phase:"break",startYear:y,start:new Date(y,6,5),
+      end:new Date(y,7,3),name:"Nghỉ hè "+y,label:next.label,term:null,next:next};
+  }
+  if(md>=424)return periodFor(3,y-1);
+  return periodFor(2,y-1);
+}
+function nextMainTerm(cur){
+  cur=cur||currentSemester();
+  if(cur.phase==="main")return cur.term+1;
+  if(cur.phase==="break")return cur.next.term;
+  return (cur.startYear-2025)*2+3;
+}
+/* Khoảng thời gian của một học kỳ đọc từ nhãn kỳ, ví dụ "HK2 2026–2027",
+   "Học kỳ 1 năm học 2026-2027", "Xuân 2027", "Hè 2027" hay "Kỳ 4".
+   Nhãn chỉ ghi một năm thì HK1 lấy năm đó, HK2 lấy năm trước (HK2 của
+   năm học bắt đầu năm trước). Nhãn không đọc được kỳ/năm thì trả null. */
 function semesterPeriod(label){
   var text=String(label||"");
+  var summer=text.match(/hè\s*(\d{4})/i);
+  if(summer)return periodFor(3,+summer[1]-1);
+  var spring=text.match(/xuân\s*(\d{4})/i);
+  if(spring)return periodFor(2,+spring[1]-1);
+  var autumn=text.match(/(?:^|[^a-zà-ỹ])thu\s*(\d{4})/i);
+  if(autumn)return periodFor(1,+autumn[1]);
   var range=text.match(/(\d{4})\s*[–—-]\s*(\d{4})/);
   var hkMatch=text.match(/(?:HK|học\s*kỳ)\s*(II|I|1|2)(?!\d)/i);
   if(!hkMatch&&range)hkMatch=text.match(/kỳ\s*(II|I|1|2)(?!\d)/i);
-  if(!hkMatch)return null;
-  var hk=(hkMatch[1]==="2"||/^II$/i.test(hkMatch[1]))?2:1;
-  var year=null;
-  if(range)year=+range[1];
-  else{
-    var single=text.match(/\b(\d{4})\b/);
-    if(!single)return null;
-    year=hk===2?+single[1]-1:+single[1];
+  if(hkMatch){
+    var hk=(hkMatch[1]==="2"||/^II$/i.test(hkMatch[1]))?2:1;
+    var year=null;
+    if(range)year=+range[1];
+    else{
+      var single=text.match(/\b(\d{4})\b/);
+      if(!single)return null;
+      year=hk===2?+single[1]-1:+single[1];
+    }
+    if(year<2000||year>2100)return null;
+    return periodFor(hk,year);
   }
-  if(year<2000||year>2100)return null;
-  return hk===1
-    ?{start:new Date(year,7,1),end:new Date(year,11,15)}
-    :{start:new Date(year,11,15),end:new Date(year+1,7,1)};
+  if(!/\d{4}/.test(text)){
+    var termMatch=text.match(/kỳ\s*(VIII|VII|VI|IV|V|III|II|I|[1-8])(?!\d)/i);
+    if(termMatch){
+      var roman={I:1,II:2,III:3,IV:4,V:5,VI:6,VII:7,VIII:8};
+      var term=roman[termMatch[1].toUpperCase()]||+termMatch[1];
+      if(term>=1&&term<=8)return termPeriod(term);
+    }
+  }
+  return null;
+}
+function semesterSortKey(label){
+  var period=semesterPeriod(label);
+  return [period?period.start.getTime():9007199254740991,String(label||"")];
 }
 function semesterGroups(){
   var map={},order=[];
@@ -883,8 +939,7 @@ function semesterGroups(){
   order.sort(function(a,b){
     var ka=semesterSortKey(a),kb=semesterSortKey(b);
     if(ka[0]!==kb[0])return ka[0]-kb[0];
-    if(ka[1]!==kb[1])return ka[1]-kb[1];
-    return ka[2].localeCompare(kb[2],"vi");
+    return ka[1].localeCompare(kb[1],"vi");
   });
   var accumulated=[];
   var today=new Date();
@@ -894,14 +949,15 @@ function semesterGroups(){
     accumulated=accumulated.concat(list);
     var graded=list.filter(function(s){return subjectGrade4(s)!=null;}).length;
     var period=semesterPeriod(k);
-    /* Đã có điểm hết là kỳ đã học. Kỳ chưa xong mà đã bắt đầu — kể cả
-       chưa môn nào có điểm — là kỳ đang học; chỉ kỳ bắt đầu trong tương
-       lai mới là sắp học. Nhãn không đọc được ngày thì kỳ chưa xong sớm
+    /* Đã có điểm hết là kỳ đã học. Kỳ đã qua mốc kết thúc là đã học dù
+       chưa nhập đủ điểm — hết kỳ là nhảy sang kỳ tiếp theo. Kỳ đang
+       diễn ra, kể cả chưa môn nào có điểm, là kỳ đang học; kỳ chưa bắt
+       đầu là sắp học. Nhãn không đọc được ngày thì kỳ chưa xong sớm
        nhất là kỳ đang học, các kỳ chưa xong sau đó là sắp học. */
     var status;
     if(!list.length)status="empty";
     else if(graded===list.length)status="completed";
-    else if(period)status=period.start>today?"upcoming":"current";
+    else if(period)status=today>=period.end?"completed":today<period.start?"upcoming":"current";
     else status=earlierIncomplete?"upcoming":"current";
     if(list.length&&graded<list.length)earlierIncomplete=true;
     return {label:k,list:list,totals:totalsOf(list),cumulative:totalsOf(accumulated),status:status,period:period};
@@ -914,9 +970,41 @@ function statusChip(st){
 }
 function courseStatus(s,semStatus){
   if(subjectGrade4(s)!=null)return "completed";
-  return semStatus==="current"?"current":"upcoming";
+  if(semStatus==="current")return "current";
+  if(semStatus==="completed")return "completed";
+  return "upcoming";
 }
 var COURSE_STATUS={completed:"Hoàn thành",current:"Đang học",upcoming:"Chưa học"};
+/* Nhãn kỳ mặc định khi thêm môn: kỳ đang diễn ra theo ngày thực tế,
+   dùng lại đúng nhãn đã nạp của kỳ đó nếu có để không tách nhóm. */
+function currentSemesterLabel(){
+  var cur=currentSemester();
+  if(cur.phase==="summer")return cur.label;
+  var target=cur.phase==="break"?cur.next:cur;
+  var found=null;
+  state.subjects.forEach(function(s){
+    if(found||!s.semester)return;
+    var p=semesterPeriod(s.semester);
+    if(p&&p.hk===target.hk&&p.startYear===target.startYear)found=s.semester;
+  });
+  return found||target.label;
+}
+function planTermChip(term){
+  if(!term)return "";
+  var cur=currentSemester(),nt=nextMainTerm(cur);
+  if(cur.phase==="main"&&term===cur.term)
+    return ' <span class="chip chip-current">Đang học</span>';
+  if(term===nt)return ' <span class="chip chip-upcoming">Sắp tới</span>';
+  if(term<nt-1||(cur.phase!=="main"&&term<nt))
+    return ' <span class="chip chip-pink">Đã qua</span>';
+  return "";
+}
+function currentTermNote(){
+  var cur=currentSemester();
+  if(cur.phase==="main")return "Kỳ "+cur.term+" · "+cur.name;
+  if(cur.phase==="summer")return cur.name+" · kỳ phụ";
+  return "Sắp tới Kỳ "+cur.next.term+" · "+cur.next.name;
+}
 
 /* Chương trình đào tạo: khối kiến thức và học phần theo khung chương trình.
    Trạng thái từng môn đối chiếu từ bảng điểm đã nạp trên máy. */
@@ -999,6 +1087,38 @@ function totalProgrammeCredits(){
   return CURRICULUM_BLOCKS.reduce(function(a,b){return a+b.credits;},0);
 }
 
+/* Môn tự chọn chuyên sâu còn thiếu xếp vào kỳ 5–8 theo khung chương
+   trình; dùng chung cho Kế hoạch đăng ký và Tổng quan khi kỳ đã nhảy
+   tới mà môn của kỳ đó chưa được nhập vào bảng điểm. */
+function planElectiveInfo(){
+  var rows=curriculumRows();
+  var electives=rows.filter(function(r){return r.course.blockId==="chuyen-sau";});
+  var matchedElectives=electives.filter(function(r){return r.match;});
+  var remainingElectives=electives.filter(function(r){return !r.match;});
+  var needed=Math.max(0,10-matchedElectives.length);
+  var slots=[1,4,3,0],sum=slots.reduce(function(a,b){return a+b;},0);
+  for(var i=slots.length-1;sum>needed&&i>=0;i--){var cut=Math.min(slots[i],sum-needed);slots[i]-=cut;sum-=cut;}
+  if(sum<needed)slots[2]+=needed-sum;
+  return {rows:rows,electives:electives,matchedElectives:matchedElectives,
+    remainingElectives:remainingElectives,needed:needed,slots:slots};
+}
+function plannedTermCourses(term){
+  var entries=state.registrationPlan.filter(function(r){return planTermOf(r)===term;});
+  if(entries.length)return entries.map(function(r){
+    return {name:r.subject,credits:num(r.credits),code:r.code||"",count:1};
+  });
+  if(term<5||term>8)return [];
+  var info=planElectiveInfo();
+  var courses=info.rows.filter(function(r){
+    return r.course.term===term&&r.course.blockId!=="chuyen-sau"&&!r.match;
+  }).map(function(r){
+    return {name:r.course.name,credits:r.course.credits,code:r.course.code,count:1};
+  });
+  var slot=info.slots[term-5]||0;
+  if(slot)courses.push({name:slot+" môn tự chọn chuyên sâu",credits:slot*3,code:"",count:slot});
+  return courses;
+}
+
 var STUDY_NAV=[
  {id:"overview",label:"Tổng quan"},{id:"notes",label:"Lưu ý môn học"},
  {id:"grades",label:"Điểm & GPA"},{id:"curriculum",label:"Chương trình đào tạo"},
@@ -1032,28 +1152,63 @@ function renderOverview(){
   var groups=semesterGroups();
   var cumulative=totalsOf(state.subjects);
   var total=totalProgrammeCredits();
-  var now=new Date();
-  var current=groups.find(function(g){
-      return g.status==="current"&&g.period&&g.period.start<=now&&now<g.period.end;
-    })||groups.find(function(g){return g.status==="current";});
-  var upcoming=groups.find(function(g){return g.status==="upcoming";});
+  var cur=currentSemester();
+  var nt=nextMainTerm(cur);
+  var currentGroups=groups.filter(function(g){return g.status==="current";});
+  var upcomingGroups=groups.filter(function(g){return g.status==="upcoming";});
+  if(upcomingGroups.length){
+    var firstStart=upcomingGroups[0].period?upcomingGroups[0].period.start.getTime():null;
+    upcomingGroups=upcomingGroups.filter(function(g){
+      return (g.period?g.period.start.getTime():null)===firstStart;
+    });
+  }
   var counts={completed:0,current:0,upcoming:0};
   groups.forEach(function(g){g.list.forEach(function(s){counts[courseStatus(s,g.status)]++;});});
-  function courseList(g,empty){
-    if(!g)return '<p class="meta" style="font-weight:700;color:var(--ink-soft)">'+empty+'</p>';
-    return '<p style="font-weight:800;color:var(--green-2);margin:0 0 4px">'+esc(g.label)+'</p>'
-      +g.list.map(function(s){
+  /* Kỳ đã nhảy tới mà môn chưa nhập vào bảng điểm thì lấy môn theo kế
+     hoạch đăng ký kỳ 5–8; kỳ Hè không đăng ký môn thì không tính là kỳ
+     chính đang học. */
+  var currentPlan=[],upcomingPlan=[];
+  if(!currentGroups.length&&cur.phase==="main"){
+    currentPlan=plannedTermCourses(cur.term);
+    counts.current+=currentPlan.reduce(function(a,c){return a+(c.count||1);},0);
+  }
+  var nextPeriod=nt<=8?termPeriod(nt):null;
+  if(nextPeriod&&(!upcomingGroups.length
+      ||(upcomingGroups[0].period&&upcomingGroups[0].period.start>nextPeriod.start))){
+    upcomingPlan=plannedTermCourses(nt);
+    if(upcomingPlan.length)upcomingGroups=[];
+  }
+  function groupLabel(g){return g.period?semesterDisplay(g.period):g.label;}
+  function courseList(list,plan,planLabel,planStatus,empty){
+    var label=list.length?list.map(groupLabel).join(" · "):planLabel;
+    var rows=list.reduce(function(acc,g){
+      return acc+g.list.map(function(s){
         var st=courseStatus(s,g.status), g4=subjectGrade4(s);
         return '<div class="list-row"><span class="chip '+(st==="completed"?"chip-done":st==="current"?"chip-current":"chip-upcoming")+'">'+COURSE_STATUS[st]+'</span>'
           +'<span class="grow">'+esc(s.name)+'</span><span class="tc">'+fmtScore(num(s.credits))+' TC</span>'
           +'<span class="g4">'+(g4==null?"":fmt2(g4))+'</span></div>';
       }).join("");
+    },"");
+    rows+=plan.map(function(c){
+      return '<div class="list-row"><span class="chip '+(planStatus==="current"?"chip-current":"chip-upcoming")+'">'
+        +(planStatus==="current"?"Đang học":"Dự kiến")+'</span>'
+        +'<span class="grow">'+esc(c.name)+(c.code?'<br><span style="font-size:.8rem;font-weight:700;color:var(--ink-soft)">'+esc(c.code)+'</span>':"")
+        +'</span><span class="tc">'+fmtScore(c.credits)+' TC</span><span class="g4"></span></div>';
+    }).join("");
+    return (label?'<p style="font-weight:800;color:var(--green-2);margin:0 0 4px">'+esc(label)+'</p>':"")
+      +(rows||'<p class="meta" style="font-weight:700;color:var(--ink-soft)">'+empty+'</p>');
   }
+  var currentEmpty=cur.phase==="summer"?"Chưa đăng ký môn kỳ Hè."
+    :cur.phase==="break"?"Kỳ "+cur.next.name+" chưa bắt đầu."
+    :"Chưa có học kỳ nào đang học.";
   var cards=[
-    ["grades","Điểm & GPA","Bảng điểm từng học kỳ"],
+    ["grades","Điểm & GPA","Bảng điểm từng học kỳ · "+currentTermNote()],
     ["notes","Lưu ý môn học",state.subjects.filter(function(s){return s.teacher||s.schedule||s.note||s.link;}).length+" môn có lưu ý"],
     ["curriculum","Chương trình đào tạo","Bảy khối kiến thức toàn khóa"],
-    ["plan","Kế hoạch đăng ký","Kỳ 5 tới kỳ 8 · môn tự chọn tự tick"],
+    ["plan","Kế hoạch đăng ký",(cur.phase==="main"&&cur.term>=5?"Đang học ":"Sắp tới ")
+      +"Kỳ "+Math.min(8,cur.phase==="main"&&cur.term>=5?cur.term:nt)
+      +" · "+termPeriod(Math.min(8,cur.phase==="main"&&cur.term>=5?cur.term:nt)).name
+      +" · môn tự chọn tự tick"],
     ["goal","Mục tiêu GPA",num(state.gpaTarget)!=null?"Đang hướng tới GPA "+fmt2(num(state.gpaTarget)):"Đặt GPA tốt nghiệp mong muốn"]
   ].map(function(c){
     return '<button type="button" class="nav-card" data-act="study-view" data-view="'+c[0]+'">'
@@ -1069,7 +1224,7 @@ function renderOverview(){
     +'</div></div></section>'
     +'<div class="stat-grid" style="margin-top:18px">'
     +statCard("Môn đã học",String(counts.completed),"Hoàn thành")
-    +statCard("Môn đang học",String(counts.current),"Đang học","pink")
+    +statCard("Môn đang học",String(counts.current),currentTermNote(),"pink")
     +statCard("Môn chưa học",String(counts.upcoming),"Chưa học","cream")
     +'</div>'
     +(groups.length?'<section class="panel"><h3>Tín chỉ theo <span class="accent">năm và học kỳ</span></h3>'
@@ -1078,8 +1233,14 @@ function renderOverview(){
     +(line?'<section class="panel"><h3>GPA tích lũy qua <span class="accent">các học kỳ</span></h3>'
       +'<div class="chart-box">'+line+'</div></section>':"")
     +'<div class="two-col" style="margin-top:22px">'
-    +'<section class="panel"><h3>Đang <span class="accent">học</span></h3>'+courseList(current,"Chưa có học kỳ nào đang học.")+'</section>'
-    +'<section class="panel"><h3>Sắp <span class="accent">học</span></h3>'+courseList(upcoming,"Chưa xếp môn cho học kỳ sắp tới.")+'</section>'
+    +'<section class="panel"><h3>Đang <span class="accent">học</span></h3>'
+    +courseList(currentGroups,currentPlan,
+      cur.phase==="break"?semesterDisplay(cur.next):semesterDisplay(cur),
+      "current",currentEmpty)+'</section>'
+    +'<section class="panel"><h3>Sắp <span class="accent">học</span></h3>'
+    +courseList(upcomingGroups,upcomingPlan,
+      nextPeriod?semesterDisplay(nextPeriod):"","upcoming",
+      "Chưa xếp môn cho học kỳ sắp tới.")+'</section>'
     +'</div>'
     +'<div class="nav-cards">'+cards+'</div>';
 }
@@ -1135,11 +1296,14 @@ function subjectDetailHTML(s){
 function subjectFormHTML(ed){
   var semesters=[];
   state.subjects.forEach(function(s){if(s.semester&&semesters.indexOf(s.semester)<0)semesters.push(s.semester);});
+  var curLabel=currentSemesterLabel();
+  var nextLabel=termPeriod(Math.min(8,nextMainTerm())).label;
+  [curLabel,nextLabel].forEach(function(x){if(semesters.indexOf(x)<0)semesters.push(x);});
   return '<section class="panel"><h3>'+(ed?"Sửa môn học":"Thêm môn học")+'</h3>'
     +'<form id="form-subject"><div class="form-grid">'
     +'<label class="wide">Tên môn<input name="name" required value="'+esc(ed?ed.name:"")+'"></label>'
     +'<label>Mã học phần<input name="code" value="'+esc(ed?ed.code:"")+'"></label>'
-    +'<label>Học kỳ<input name="semester" list="semester-list" value="'+esc(ed?ed.semester:"")+'"><datalist id="semester-list">'
+    +'<label>Học kỳ<input name="semester" list="semester-list" value="'+esc(ed?ed.semester:curLabel)+'"><datalist id="semester-list">'
     +semesters.map(function(x){return '<option value="'+esc(x)+'">';}).join("")+'</datalist></label>'
     +'<label>Tín chỉ<input name="credits" type="number" min="0" step="0.5" value="'+esc(ed?ed.credits:"")+'"></label>'
     +'<label>Chuyên cần (10%)<input name="attendance" type="number" min="0" max="10" step="any" value="'+esc(ed?ed.attendance:"")+'"></label>'
@@ -1184,7 +1348,12 @@ function renderGrades(){
       if(openSubject===s.id)row+='<tr><td colspan="7" style="border-bottom:0;padding-top:0">'+subjectDetailHTML(s)+'</td></tr>';
       return row;
     }).join("");
-    html+='<section class="panel"><h3 style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">'+esc(g.label)+" "+statusChip(g.status)+'</h3>'
+    var semNote=g.period?semesterDisplay(g.period).split(" · ").filter(function(part){
+      return g.label.indexOf(part)<0;
+    }).join(" · "):"";
+    html+='<section class="panel"><h3 style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">'+esc(g.label)
+      +(semNote?' <span class="chip chip-pink">'+esc(semNote)+'</span>':"")
+      +" "+statusChip(g.status)+'</h3>'
       +'<div class="tbl-wrap"><table class="tbl"><thead><tr><th class="num">Tính</th><th>Môn học</th><th class="num">Tín chỉ</th><th class="num">Hệ 10</th><th class="num">Hệ 4</th><th class="num">Chữ</th><th></th></tr></thead>'
       +'<tbody>'+rows+'</tbody><tfoot>'
       +'<tr><th colspan="2">Học kỳ</th><td class="num">'+fmtScore(g.totals.credits)+' TC</td><td class="num">'+fmt2(g.totals.average10)+'</td><td class="num">'+fmt2(g.totals.gpa)+'</td><td class="num">'+(g.totals.gpa==null?"":bandOf(g.totals.gpa).label)+'</td><td></td></tr>'
@@ -1284,15 +1453,17 @@ function renderCurriculum(){
   return html;
 }
 function planTermOf(r){
-  var m=String(r.semester||"").match(/([5-8])/);
+  var period=semesterPeriod(r.semester);
+  if(period&&period.term)return period.term>=5&&period.term<=8?period.term:null;
+  var m=String(r.semester||"").match(/^\s*([5-8])\s*$/);
   return m?+m[1]:null;
 }
 function renderPlan(){
-  var rows=curriculumRows();
-  var electives=rows.filter(function(r){return r.course.blockId==="chuyen-sau";});
-  var matchedElectives=electives.filter(function(r){return r.match;});
-  var remainingElectives=electives.filter(function(r){return !r.match;});
-  var needed=Math.max(0,10-matchedElectives.length);
+  var info=planElectiveInfo();
+  var rows=info.rows;
+  var matchedElectives=info.matchedElectives;
+  var remainingElectives=info.remainingElectives;
+  var needed=info.needed;
   var chosen=(state.electiveChoices||[]).filter(function(code){
     return remainingElectives.some(function(r){return r.course.code===code;});
   });
@@ -1319,6 +1490,7 @@ function renderPlan(){
       var credits=items.reduce(function(a,r){return a+(num(r.credits)||0);},0);
       planCredits+=credits;
       termsHtml+='<section class="panel"><h3 style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">'+esc(k)
+        +planTermChip(planTermOf({semester:k}))
         +' <span class="chip chip-done">'+fmtScore(credits)+' TC</span></h3>'
         +items.map(function(r){
           return '<div class="list-row"><span class="grow"><b>'+esc(r.subject)+'</b>'
@@ -1330,9 +1502,7 @@ function renderPlan(){
         }).join("")+'</section>';
     });
   }else{
-    var slotsBase=[1,4,3,0],slots=slotsBase.slice(),sum=slots.reduce(function(a,b){return a+b;},0);
-    for(var i=slots.length-1;sum>needed&&i>=0;i--){var cut=Math.min(slots[i],sum-needed);slots[i]-=cut;sum-=cut;}
-    if(sum<needed)slots[2]+=needed-sum;
+    var slots=info.slots;
     [5,6,7,8].forEach(function(term,idx){
       var courses=rows.filter(function(r){
         return r.course.term===term&&r.course.blockId!=="chuyen-sau"&&!r.match;
@@ -1340,6 +1510,7 @@ function renderPlan(){
       var credits=courses.reduce(function(a,r){return a+r.course.credits;},0)+slots[idx]*3;
       planCredits+=credits;
       termsHtml+='<section class="panel"><h3 style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">Kỳ '+term
+        +' · '+termPeriod(term).name+planTermChip(term)
         +' <span class="chip chip-done">'+credits+' TC</span></h3>'
         +(courses.length||slots[idx]?courses.map(function(r){
           return '<div class="list-row"><span class="grow"><b>'+esc(r.course.name)+'</b><br>'
@@ -1358,7 +1529,7 @@ function renderPlan(){
   });
   var electivesHtml=Object.keys(electiveGroups).sort(function(a,b){return (+a||99)-(+b||99);}).map(function(k){
     return '<h4 style="margin:18px 0 4px;color:var(--green-2);font-weight:900">'
-      +(+k?"Khung học kỳ "+ROMAN[+k-1]:"Chưa bố trí học kỳ")+'</h4>'
+      +(+k?"Khung học kỳ "+ROMAN[+k-1]:"Chưa bố trí học kỳ")+(+k?planTermChip(+k):"")+'</h4>'
       +electiveGroups[k].map(function(r){
         var isChosen=chosen.indexOf(r.course.code)>=0;
         var disabled=!isChosen&&full;
@@ -1370,9 +1541,15 @@ function renderPlan(){
           +(isChosen?'<span class="chip chip-done">Đã tick</span>':"")+'</label>';
       }).join("");
   }).join("");
-  return '<section class="panel" style="margin-top:0"><h3>Kế hoạch đăng ký <span class="accent">các kỳ sau</span></h3>'
+  var nt=nextMainTerm();
+  var planDefaultTerm=Math.min(8,nt);
+  var planDefaultLabel=(state.registrationPlan.find(function(r){
+    return planTermOf(r)===planDefaultTerm;
+  })||{}).semester||("Kỳ "+planDefaultTerm);
+  return '<section class="panel" style="margin-top:0"><h3 style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">Kế hoạch đăng ký <span class="accent">các kỳ sau</span>'
+    +' <span class="chip chip-current">'+esc(currentTermNote())+'</span></h3>'
     +'<div class="stat-grid">'
-    +statCard("Còn phải đăng ký",fmtScore(planCredits)+" TC","Kỳ 5 tới kỳ 8")
+    +statCard("Còn phải đăng ký",fmtScore(planCredits)+" TC","Kỳ 5 tới kỳ 8 · "+currentTermNote())
     +statCard("Tự chọn còn thiếu",needed+" môn","Khối chuyên sâu chọn 10 trong 15","pink")
     +statCard("Đã tick tự chọn",chosen.length+"/"+needed+" môn",full&&needed?"Đủ rồi":"Chưa chọn sẵn môn nào","cream")
     +statCard("Phần còn lại cần trung bình",needAvg==null?"—":fmt2(needAvg),target==null?"Chưa đặt mục tiêu GPA":"Để tới GPA "+fmt2(target))
@@ -1385,7 +1562,7 @@ function renderPlan(){
     +electivesHtml+'</section>'
     +'<section class="panel"><h3>'+(ed?"Sửa môn trong kế hoạch":"Thêm môn vào kế hoạch")+'</h3>'
     +'<form id="form-plan"><div class="form-grid">'
-    +'<label>Học kỳ<input name="semester" value="'+esc(ed?ed.semester:"")+'"></label>'
+    +'<label>Học kỳ<input name="semester" value="'+esc(ed?ed.semester:planDefaultLabel)+'"></label>'
     +'<label class="wide">Môn học<input name="subject" required value="'+esc(ed?ed.subject:"")+'"></label>'
     +'<label>Mã học phần<input name="code" value="'+esc(ed?ed.code:"")+'"></label>'
     +'<label>Tín chỉ<input name="credits" type="number" min="0" step="0.5" value="'+esc(ed?ed.credits:"")+'"></label>'
@@ -1479,9 +1656,9 @@ function barChartSVG(groups){
   return parts.join("");
 }
 function shortSemLabel(label){
-  var y=String(label).match(/(\d{4})\D+(\d{4})/);
-  var hk=String(label).match(/(?:HK|học kỳ|kỳ)\s*([12])/i);
-  if(y&&hk)return y[1].slice(2)+"–"+y[2].slice(2)+" HK"+hk[1];
+  var period=semesterPeriod(label);
+  if(period&&period.hk===3)return period.name;
+  if(period)return String(period.startYear).slice(2)+"–"+String(period.startYear+1).slice(2)+" HK"+period.hk;
   return String(label).slice(0,14);
 }
 function lineChartSVG(groups){
@@ -2430,59 +2607,10 @@ function renderSchedule(){
     +(past.length?'<section class="panel"><h3>Đã <span class="accent">qua</span></h3><div class="cards" style="margin-top:0">'+past.map(card).join("")+'</div></section>':"");
 }
 
-/* ================= Mục tiêu ================= */
-function renderGoals(){
-  var goalCards=state.goals.map(function(g){
-    var pct=Math.max(0,Math.min(100,num(g.progress)||0));
-    return '<article class="card"><h4>'+esc(g.title)+'</h4>'
-      +'<div class="meta">'+(g.deadline?"<b>Hạn:</b> "+fmtDate(g.deadline)+"<br>":"")+(g.note?esc(g.note):"")+'</div>'
-      +'<div class="progress-bar"><div class="progress-fill" style="width:'+pct+'%"></div></div>'
-      +'<div class="meta" style="margin-top:6px"><b>'+fmtNum(pct)+'%</b></div>'
-      +'<div class="card-actions"><button class="mini-btn" type="button" data-act="goal-edit" data-id="'+esc(g.id)+'">Sửa</button>'
-      +'<button class="mini-btn danger" type="button" data-act="goal-del" data-id="'+esc(g.id)+'">Xoá</button></div></article>';
-  }).join("");
-  var ed=editing.goal?state.goals.find(function(g){return g.id===editing.goal;}):null;
-  var cum=totalsOf(state.subjects);
-  var gpaGoal=num(state.gpaTarget);
-  return headHTML('Mục <span class="accent">tiêu</span>')
-    +'<div class="stat-grid" style="margin-bottom:22px">'
-    +statCard("Mục tiêu GPA",gpaGoal==null?"—":fmt2(gpaGoal),gpaGoal==null?"Chưa đặt mục tiêu":bandOf(gpaGoal).label)
-    +statCard("GPA tích lũy hiện tại",fmt2(cum.gpa),cum.gpa==null?"Chưa có điểm":bandOf(cum.gpa).label+" · "+fmtScore(cum.credits)+" tín chỉ","pink")
-    +'</div>'
-    +'<section class="panel" style="margin-top:0"><h3>'+(ed?"Sửa mục tiêu":"Thêm mục tiêu")+'</h3>'
-    +'<form id="form-goal"><div class="form-grid">'
-    +'<label class="wide">Mục tiêu<input name="title" required value="'+esc(ed?ed.title:"")+'"></label>'
-    +'<label>Hạn<input name="deadline" type="date" value="'+esc(ed?ed.deadline:"")+'"></label>'
-    +'<label>Tiến độ (%)<input name="progress" type="number" min="0" max="100" step="1" value="'+esc(ed?ed.progress:0)+'"></label>'
-    +'<label class="wide">Ghi chú<input name="note" value="'+esc(ed?ed.note:"")+'"></label>'
-    +'</div><div class="form-actions" style="margin-top:14px"><button class="btn btn-green" type="submit">'+(ed?"Lưu thay đổi":"Thêm mục tiêu")+'</button>'
-    +(ed?'<button class="btn btn-soft" type="button" data-act="goal-cancel">Huỷ sửa</button>':"")+'</div></form>'
-    +(state.goals.length?'<div class="cards">'+goalCards+'</div>':emptyHTML("Chưa có mục tiêu nào","stretch"))
-    +'</section>';
-}
-
-/* ================= Sở thích ================= */
-function renderHobbies(){
-  var cards=state.hobbies.map(function(h){
-    return '<article class="card"><h4>'+esc(h.name)+'</h4>'
-      +(h.note?'<div class="meta">'+esc(h.note)+'</div>':"")
-      +'<div class="card-actions"><button class="mini-btn" type="button" data-act="hobby-edit" data-id="'+esc(h.id)+'">Sửa</button>'
-      +'<button class="mini-btn danger" type="button" data-act="hobby-del" data-id="'+esc(h.id)+'">Xoá</button></div></article>';
-  }).join("");
-  var ed=editing.hobby?state.hobbies.find(function(h){return h.id===editing.hobby;}):null;
-  return headHTML('Sở <span class="accent">thích</span>')
-    +'<section class="panel" style="margin-top:0"><h3>'+(ed?"Sửa sở thích":"Thêm sở thích")+'</h3>'
-    +'<form id="form-hobby"><div class="form-grid">'
-    +'<label>Tên sở thích<input name="name" required value="'+esc(ed?ed.name:"")+'"></label>'
-    +'<label class="wide">Ghi chú<input name="note" value="'+esc(ed?ed.note:"")+'"></label>'
-    +'</div><div class="form-actions" style="margin-top:14px"><button class="btn btn-pink" type="submit">'+(ed?"Lưu thay đổi":"Thêm sở thích")+'</button>'
-    +(ed?'<button class="btn btn-soft" type="button" data-act="hobby-cancel">Huỷ sửa</button>':"")+'</div></form></section>'
-    +(state.hobbies.length?'<div class="cards">'+cards+'</div>':emptyHTML("Chưa có sở thích nào","sit"));
-}
-
 /* ================= Render & thao tác ================= */
-var RENDER={home:renderHome,study:renderStudy,tutor:renderTutor,schedule:renderSchedule,goals:renderGoals,hobbies:renderHobbies};
+var RENDER={home:renderHome,study:renderStudy,tutor:renderTutor,schedule:renderSchedule};
 function render(){
+  if(!RENDER[currentView])currentView="home";
   renderNav();
   document.getElementById("main").innerHTML='<section class="view active">'+RENDER[currentView]()+'</section>';
   paintInvoicePreview();
@@ -2592,12 +2720,10 @@ main.addEventListener("submit",function(e){
     upsert(state.sessions,editing.session,d); editing.session=null; toast("Đã lưu buổi dạy");
   }
   else if(form.id==="form-event"){ upsert(state.events,editing.event,d); editing.event=null; toast("Đã lưu lịch"); }
-  else if(form.id==="form-goal"){ upsert(state.goals,editing.goal,d); editing.goal=null; toast("Đã lưu mục tiêu"); }
   else if(form.id==="form-habit"){
     if(editing.habit){ var hh=state.habits.find(function(x){return x.id===editing.habit;}); if(hh){hh.name=d.name;hh.startTime=d.startTime;hh.endTime=d.endTime;} editing.habit=null; toast("Đã lưu thói quen"); }
     else { state.habits.push({id:uid(),name:d.name,startTime:d.startTime,endTime:d.endTime,doneDates:[]}); toast("Đã thêm thói quen"); }
   }
-  else if(form.id==="form-hobby"){ upsert(state.hobbies,editing.hobby,d); editing.hobby=null; toast("Đã lưu sở thích"); }
   else if(form.id==="form-programme"){
     state.programme={name:d.name,totalCredits:d.totalCredits,link:d.link,note:d.note};
     if(d.gpaTarget)state.gpaTarget=d.gpaTarget;
@@ -2650,9 +2776,6 @@ main.addEventListener("click",function(e){
   else if(act==="event-edit") editing.event=id;
   else if(act==="event-cancel") editing.event=null;
   else if(act==="event-del"){ remove(state.events); if(editing.event===id)editing.event=null; save(); toast("Đã xoá lịch"); }
-  else if(act==="goal-edit") editing.goal=id;
-  else if(act==="goal-cancel") editing.goal=null;
-  else if(act==="goal-del"){ remove(state.goals); if(editing.goal===id)editing.goal=null; save(); toast("Đã xoá mục tiêu"); }
   else if(act==="habit-toggle"){
     var h=state.habits.find(function(x){return x.id===id;});
     if(h){ h.doneDates=h.doneDates||[]; var hd=b.getAttribute("data-date")||todayISO; var i=h.doneDates.indexOf(hd); if(i>=0)h.doneDates.splice(i,1); else h.doneDates.push(hd); }
@@ -2661,9 +2784,6 @@ main.addEventListener("click",function(e){
   else if(act==="habit-edit") editing.habit=id;
   else if(act==="habit-cancel") editing.habit=null;
   else if(act==="habit-del"){ remove(state.habits); if(editing.habit===id)editing.habit=null; save(); toast("Đã xoá thói quen"); }
-  else if(act==="hobby-edit") editing.hobby=id;
-  else if(act==="hobby-cancel") editing.hobby=null;
-  else if(act==="hobby-del"){ remove(state.hobbies); if(editing.hobby===id)editing.hobby=null; save(); toast("Đã xoá sở thích"); }
   else if(act==="topic-edit") editing.topic=id;
   else if(act==="topic-cancel") editing.topic=null;
   else if(act==="topic-del"){ remove(state.tutorTopics); if(editing.topic===id)editing.topic=null; save(); toast("Đã xoá chuyên đề"); }
@@ -2828,7 +2948,7 @@ importModal.addEventListener("click",function(e){ if(e.target===importModal) clo
 document.getElementById("importConfirm").addEventListener("click",function(){
   if(!pendingImport){ closeImportModal(); return; }
   state=pendingImport;
-  editing={subject:null,session:null,event:null,goal:null,habit:null,hobby:null,topic:null,file:null,plan:null,sim:null,student:null};
+  editing={subject:null,session:null,event:null,habit:null,topic:null,file:null,plan:null,sim:null,student:null};
   tutorStudentId=null;tutorTab="lich";tutorSelecting=false;tutorSelected={};tutorConfirmDelete=false;openFileId=null;rescheduleId=null;openSubject=null;
   closeImportModal(); save(); render(); toast("Đã nạp dữ liệu vào máy này");
 });
