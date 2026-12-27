@@ -546,9 +546,13 @@ table.tbl input[type="checkbox"]{width:20px;height:20px;min-height:0;accent-colo
 .band-delete-text span b{font-size:.88rem;color:#FBD3DE}
 .band-delete .btn-band{margin-left:0}
 .band-delete .btn-pink:disabled{opacity:.55;cursor:not-allowed}
+.band-confirm input{flex:0 1 112px;width:112px;min-width:0;min-height:42px;text-align:center;font-weight:900;letter-spacing:.08em;color:var(--green-3);border-color:rgba(255,255,255,.55)}
+.band-confirm input::placeholder{color:#9DB8A4}
 @media (max-width:680px){
   .band-delete{flex:1 1 100%;margin-left:0;justify-content:flex-start}
   .band-delete-text{flex:1 1 100%;text-align:left}
+  .band-confirm input{flex:1 1 84px;width:auto}
+  .band-confirm .btn{flex:1 1 auto;padding:9px 12px}
 }
 .student-row{display:flex;align-items:stretch;gap:10px;margin-top:14px}
 .student-card{flex:1;min-width:0;display:flex;align-items:center;gap:14px;text-align:left;background:var(--paper);border:1.5px solid var(--line);border-radius:var(--radius);padding:var(--card-pad);height:auto;box-shadow:0 6px 18px rgba(45,72,57,.06)}
@@ -563,8 +567,6 @@ table.tbl input[type="checkbox"]{width:20px;height:20px;min-height:0;accent-colo
 .student-check input{width:28px;height:28px;min-height:0;accent-color:var(--pink);padding:0}
 .add-student{width:100%;margin-top:14px;min-height:64px;border:2px dashed var(--green-pastel);border-radius:var(--radius);background:rgba(255,255,255,.6);font-size:1.05rem;font-weight:900;color:var(--green-2)}
 .add-student:hover{background:#fff}
-.delete-panel{border:1.5px solid var(--pink-2);background:#FFF5F7;border-radius:var(--radius);padding:18px;margin-top:16px}
-.delete-panel h3{margin:0 0 8px;color:#A94E6C}
 .tutor-tabs{display:grid;gap:2px;margin:16px 0 4px;border-bottom:2px solid var(--line)}
 .tutor-tabs button{min-height:58px;border:0;background:transparent;border-bottom:3px solid transparent;font-weight:800;font-size:.86rem;color:var(--ink-soft);padding:6px 2px;line-height:1.25;overflow-wrap:anywhere}
 .tutor-tabs button.active{border-bottom-color:var(--green-2);color:var(--green-2)}
@@ -2985,25 +2987,17 @@ function renderTutorHome(){
         +'<button type="button" class="btn btn-band" data-act="tutor-delete-cancel">Hủy</button>'
         +'<button type="button" class="btn btn-pink" data-act="tutor-delete-confirm"'+(selectedIds.length?"":" disabled")+'>Xóa học sinh đã chọn'
         +(selectedIds.length?" ("+selectedIds.length+")":"")+'</button></div>':"")
+    +(tutorSelecting&&tutorConfirmDelete
+      ?'<div class="band-delete band-confirm"><span class="band-delete-text"><b>Xóa vĩnh viễn '+selectedIds.length+' học sinh?</b>'
+        +'<span>Gõ <b>XOA</b> để xác nhận</span></span>'
+        +'<input id="tutorDeleteConfirmInput" type="text" value="'+esc(tutorDeleteConfirmText)
+        +'" autocomplete="off" placeholder="XOA" aria-label="Gõ XOA để xác nhận xóa">'
+        +'<button type="button" class="btn btn-band" data-act="tutor-delete-back">Quay lại</button>'
+        +'<button type="button" class="btn btn-pink" id="tutorDeleteDoBtn" data-act="tutor-delete-do"'
+        +(plainText(tutorDeleteConfirmText)==="xoa"?"":" disabled")+'>Xóa vĩnh viễn</button></div>':"")
     +'</div>'
     +(tutorSelecting?"":tutorOverviewHTML())
     +'<h3 style="margin:18px 0 0;font-size:1.15rem;font-weight:900;color:var(--green-3)">Học sinh của bạn</h3>';
-  if(tutorSelecting&&tutorConfirmDelete){
-    html+='<div class="delete-panel"><h3>Xóa toàn bộ dữ liệu của '+selectedIds.length+' học sinh đã chọn?</h3>'
-      +selectedIds.map(function(id){
-        var st=studentById(id);
-        return '<div class="detail-item"><span><b>'+esc(st.name)+'</b>'
-          +(subjectLine(st)?" ("+esc(subjectLine(st))+")":"")+": "
-          +studentSessions(id).length+" buổi học, "+studentTopics(id).length+" chuyên đề, "
-          +studentFiles(id).length+' tài liệu và đề ôn</span></div>';
-      }).join("")
-      +'<p style="font-weight:800;margin:12px 0">Một điểm khôi phục sẽ được tạo trước khi xóa. Gõ <b>XOA</b> để xác nhận:</p>'
-      +'<label style="max-width:320px;margin-bottom:14px">Xác nhận xóa<input id="tutorDeleteConfirmInput" type="text" value="'
-      +esc(tutorDeleteConfirmText)+'" autocomplete="off" placeholder="XOA"></label>'
-      +'<div class="form-actions"><button type="button" class="btn btn-soft" data-act="tutor-delete-back">Quay lại chọn</button>'
-      +'<button type="button" class="btn btn-pink" id="tutorDeleteDoBtn" data-act="tutor-delete-do"'
-      +(plainText(tutorDeleteConfirmText)==="xoa"?"":" disabled")+'>Xóa vĩnh viễn '+selectedIds.length+' học sinh</button></div></div>';
-  }
   if(!state.students.length&&!tutorAddingStudent){
     html+=emptyHTML("Chưa có học sinh nào","sit");
   }
