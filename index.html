@@ -14,7 +14,7 @@
   --pink:#CB748E; --pink-2:#D698AB; --pink-3:#EED4DB; --pink-pastel:#FBD3DE; --pink-soft:#FDEBF0;
   --green:#73986F; --green-2:#426E55; --green-3:#2D4839; --green-pastel:#C4DEAC; --green-soft:#EAF4DC;
   --cream:#FFFBEA; --paper:#FFFDF6; --ink:#2D4839; --ink-soft:#5C7263; --line:#E7DFC8;
-  --shadow:0 10px 28px rgba(45,72,57,.10); --radius:20px;
+  --shadow:0 10px 28px rgba(45,72,57,.10); --radius:20px; --sidebar-w:248px;
 }
 *{box-sizing:border-box}
 html,body{height:100%;max-width:100%;overflow-x:hidden}
@@ -27,7 +27,7 @@ label{font-size:.82rem;font-weight:700;color:var(--green-2);display:flex;flex-di
 svg{display:block;max-width:100%}
 .app{display:flex;height:100dvh;width:100%;max-width:100%;overflow:hidden}
 /* ---------- Sidebar ---------- */
-.sidebar{width:248px;flex:0 0 248px;min-width:0;height:100dvh;max-height:100dvh;background:linear-gradient(180deg,#FDEBF0 0%,#FFFBEA 55%,#EAF4DC 100%);border-right:1.5px solid var(--line);display:flex;flex-direction:column;padding:20px 14px calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));overflow:hidden}
+.sidebar{width:var(--sidebar-w);flex:0 0 var(--sidebar-w);min-width:0;height:100dvh;max-height:100dvh;background:linear-gradient(180deg,#FDEBF0 0%,#FFFBEA 55%,#EAF4DC 100%);border-right:1.5px solid var(--line);display:flex;flex-direction:column;padding:20px 14px calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));overflow:hidden}
 .brand{display:flex;align-items:center;gap:10px;padding:2px 8px 18px;flex:0 0 auto;min-width:0}
 .brand .brand-cat{width:46px;height:46px;flex:0 0 46px}.brand .brand-cat svg{width:100%;height:100%}
 .brand h1{font-size:1.06rem;line-height:1.3;margin:0;font-weight:900;color:var(--green-3);min-width:0;overflow-wrap:anywhere}
@@ -64,7 +64,7 @@ svg{display:block;max-width:100%}
 .side-cat{display:flex;justify-content:center;padding-top:10px;flex:0 1 auto;min-height:0;overflow:hidden}
 .side-cat svg{width:104px;max-width:100%;height:auto}
 /* ---------- Main ---------- */
-.main{flex:1 1 auto;min-width:0;max-width:100%;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:26px clamp(16px,3vw,40px) calc(40px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.main{flex:1 1 auto;min-width:0;max-width:100%;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:26px clamp(16px,3vw,40px) calc(112px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
 .view{display:none;max-width:1720px;margin:0 auto}
 .view.active{display:block}
 .view-head{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:20px}
@@ -204,8 +204,11 @@ svg{display:block;max-width:100%}
 .point-actions{display:flex;gap:7px;flex-wrap:wrap}
 .point-actions .btn{min-height:38px;padding:7px 14px;font-size:.86rem}
 .restore-foot{font-weight:700;color:var(--ink-soft);font-size:.9rem;margin:0 0 16px;line-height:1.5}
-.toast{position:fixed;left:50%;bottom:calc(22px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));transform:translate(-50%,80px);background:var(--green-3);color:#fff;font-weight:800;padding:13px 24px;border-radius:999px;box-shadow:0 14px 34px rgba(45,72,57,.35);opacity:0;transition:transform .25s,opacity .25s;z-index:50;max-width:min(92vw,560px);text-align:center;overflow-wrap:anywhere}
+.toast{position:fixed;left:50%;bottom:calc(96px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));transform:translate(-50%,80px);background:var(--green-3);color:#fff;font-weight:800;padding:13px 24px;border-radius:999px;box-shadow:0 14px 34px rgba(45,72,57,.35);opacity:0;transition:transform .25s,opacity .25s;z-index:50;max-width:min(92vw,560px);text-align:center;overflow-wrap:anywhere}
+.toast{pointer-events:none}
 .toast.show{transform:translate(-50%,0);opacity:1}
+body:has(.quick-bar.open) .toast{bottom:auto;top:18px;transform:translate(-50%,-80px)}
+body:has(.quick-bar.open) .toast.show{transform:translate(-50%,0)}
 
 /* ---------- Tìm kiếm toàn hệ thống ---------- */
 .search-open{display:flex;align-items:center;gap:9px;width:100%;min-height:46px;padding:9px 13px;margin:0 0 12px;border:1.5px solid var(--line);border-radius:14px;background:#fff;font-weight:700;font-size:.94rem;color:var(--ink-soft);text-align:left;flex:0 0 auto}
@@ -265,7 +268,7 @@ button.dash-row:hover{background:rgba(255,255,255,.75)}
 .dash-stat .ds-label{font-size:.74rem;font-weight:900;color:var(--ink-soft)}
 .dash-stat .ds-val{font-size:1.28rem;font-weight:900;color:var(--green-2);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .dash-stat.pink .ds-val{color:#A94E6C}
-/* ---------- Thu chi, deadline, ghi chú nhanh ---------- */
+/* ---------- Thu chi, deadline ---------- */
 .money{font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap}
 .money.in{color:var(--green-2)} .money.out{color:#A94E6C}
 .finance-row,.deadline-row{display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap;padding:13px 0;border-bottom:1px dashed var(--line);min-width:0}
@@ -277,11 +280,53 @@ button.dash-row:hover{background:rgba(255,255,255,.75)}
 .category-row:last-child{border-bottom:0}
 .category-head{display:flex;gap:10px;align-items:baseline;justify-content:space-between;flex-wrap:wrap;font-weight:800}
 .category-head .cat-name{min-width:0;overflow-wrap:anywhere}
-.quick-note-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr));gap:12px;margin-top:14px}
-.quick-note{background:#FFF6D9;border:1.5px solid #EFE0AC;border-radius:16px;padding:14px 15px;min-width:0;box-shadow:0 5px 16px rgba(45,72,57,.05)}
+/* ---------- Ghi chú nhanh: thanh cố định đáy màn hình ---------- */
+/* Thanh nằm trong vùng nội dung (bên phải thanh trái) nên không che
+   thanh sao lưu; .main chừa đệm đáy để nội dung cuộn qua khỏi thanh. */
+.quick-bar-wrap{position:fixed;left:var(--sidebar-w);right:0;bottom:0;z-index:40;display:flex;justify-content:center;padding:0 clamp(12px,3vw,40px) calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));pointer-events:none}
+.quick-bar{pointer-events:auto;width:min(680px,100%);min-width:0;display:flex;flex-direction:column}
+.quick-panel{background:var(--paper);border:1.5px solid var(--pink-3);border-radius:var(--radius);box-shadow:0 18px 44px rgba(45,72,57,.22);padding:14px 14px 12px;margin-bottom:10px;max-height:min(54dvh,470px);display:flex;flex-direction:column;animation:quickPanelIn .18s ease}
+.quick-panel[hidden]{display:none}
+@keyframes quickPanelIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.quick-panel-head{display:flex;align-items:center;gap:9px;padding:0 2px 10px;flex:0 0 auto}
+.quick-panel-head h3{margin:0;font-size:1.02rem;font-weight:900;color:var(--green-3)}
+.quick-panel-head h3 .accent{color:var(--pink)}
+.quick-panel-count{font-size:.82rem;font-weight:800;color:var(--ink-soft)}
+.quick-close{margin-left:auto;flex:0 0 34px;width:34px;height:34px;border:0;border-radius:50%;background:var(--pink-soft);color:#A94E6C;font-size:1.05rem;font-weight:900;line-height:1;padding:0}
+.quick-close:hover{background:var(--pink-3)}
+.quick-note-list{overflow-y:auto;overscroll-behavior:contain;padding-right:2px;min-height:0}
+.quick-note-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr));gap:11px}
+.quick-note{background:#FFF6D9;border:1.5px solid #EFE0AC;border-radius:16px;padding:12px 13px;min-width:0;box-shadow:0 5px 16px rgba(45,72,57,.05)}
 .quick-note.pinned{background:var(--pink-soft);border-color:var(--pink-3)}
 .quick-note .note-text{font-weight:700;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
-.quick-note .note-date{margin-top:8px;font-size:.8rem;font-weight:800;color:var(--ink-soft)}
+.quick-note .note-date{margin-top:7px;font-size:.8rem;font-weight:800;color:var(--ink-soft)}
+.quick-note .card-actions{margin-top:10px}
+.quick-note .mini-btn{min-height:34px;padding:5px 13px;font-size:.82rem}
+.quick-empty{display:flex;align-items:center;justify-content:center;gap:12px;padding:8px 4px 12px;font-weight:800;color:var(--green-2);text-align:center}
+.quick-empty svg{width:62px;flex:0 0 62px;height:auto}
+.quick-bar-row{display:flex;align-items:center;gap:8px;background:rgba(255,253,246,.97);border:1.5px solid var(--pink-3);border-radius:999px;padding:6px;box-shadow:0 14px 36px rgba(45,72,57,.20)}
+.quick-bar-row:focus-within{border-color:var(--green);box-shadow:0 14px 36px rgba(45,72,57,.20),0 0 0 3px var(--green-pastel)}
+.quick-toggle{flex:0 0 auto;display:flex;align-items:center;gap:7px;min-height:46px;padding:8px 13px;border:0;border-radius:999px;background:var(--pink-soft);color:#A94E6C;font-weight:900;font-size:.92rem;line-height:1.2}
+.quick-toggle:hover{background:var(--pink-3)}
+.quick-toggle svg{width:20px;height:20px;flex:0 0 20px}
+.quick-count{background:#fff;border:1.5px solid var(--pink-3);border-radius:999px;min-width:25px;padding:1px 7px;font-size:.8rem;font-weight:900;color:var(--green-2);text-align:center;font-variant-numeric:tabular-nums}
+.quick-chevron{display:flex;transition:transform .18s ease}
+.quick-chevron svg{width:16px;height:16px;flex-basis:16px}
+.quick-bar.open .quick-chevron{transform:rotate(180deg)}
+.quick-bar-row input{flex:1 1 auto;min-width:0;border:0;background:transparent;min-height:46px;padding:10px 2px;font-weight:600}
+.quick-bar-row input:focus{outline:0;border:0}
+.quick-add{flex:0 0 auto;min-height:46px;padding:10px 20px;border:0;border-radius:999px;background:var(--pink);color:#fff;font-weight:900}
+.quick-add:hover{background:#b95f7c}
+@media (max-width:680px){
+  .quick-bar-wrap{padding:0 8px calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .quick-bar-row{gap:5px;padding:5px}
+  .quick-toggle{padding:8px 10px;gap:5px}
+  .quick-toggle-label{display:none}
+  .quick-add{padding:10px 15px}
+  .quick-panel{padding:12px 12px 10px;max-height:min(58dvh,470px)}
+}
+@media (prefers-reduced-motion:reduce){.quick-panel{animation:none}}
+@media print{.quick-bar-wrap{display:none}}
 @media (max-width:860px){
   .search-open{justify-content:center;padding:10px 4px}
   .search-open .search-open-label,.search-open kbd{display:none}
@@ -405,7 +450,8 @@ table.tbl input[type="checkbox"]{width:20px;height:20px;min-height:0;accent-colo
 .invoice-preview{display:block;width:100%;height:auto;border-radius:18px;border:1.5px solid var(--line);box-shadow:var(--shadow);background:#fff;margin-top:12px;cursor:pointer}.qr-thumb{width:54px;height:54px;object-fit:contain;background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:4px}.qr-thumb-btn{border:0;background:transparent;padding:0;border-radius:12px;line-height:0}.invoice-toolbar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;background:var(--pink-soft);border:1.5px solid var(--pink-3);border-radius:16px;padding:14px 16px;margin-top:18px;font-weight:900;color:var(--green-3)}.invoice-qr-btn{min-height:50px;padding:12px 24px;font-size:1rem;box-shadow:0 6px 16px rgba(203,116,142,.35)}
 @media (max-width:1380px){.week{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media (max-width:1100px){
-  .sidebar{width:212px;flex-basis:212px;padding:18px 11px calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  :root{--sidebar-w:212px}
+  .sidebar{padding:18px 11px calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
   .brand{gap:8px;padding:2px 4px 15px}
   .brand .brand-cat{width:40px;height:40px;flex-basis:40px}
   .brand h1{font-size:.96rem}
@@ -422,7 +468,8 @@ table.tbl input[type="checkbox"]{width:20px;height:20px;min-height:0;accent-colo
   .week{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media (max-width:860px){
-  .sidebar{width:68px;flex-basis:68px;padding:16px 8px calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  :root{--sidebar-w:68px}
+  .sidebar{padding:16px 8px calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
   .brand{justify-content:center;padding:2px 0 14px}.brand h1{display:none}.brand .brand-cat{width:42px;height:42px;flex-basis:42px}
   .nav button{justify-content:center;padding:10px 4px;min-height:52px}
   .nav button .nav-label{display:none}
@@ -439,7 +486,7 @@ table.tbl input[type="checkbox"]{width:20px;height:20px;min-height:0;accent-colo
   .side-cat svg{width:48px}
 }
 @media (max-width:680px){
-  .main{padding:18px 13px calc(36px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .main{padding:18px 13px calc(104px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
   .week{grid-template-columns:minmax(0,1fr)}
   .day-col{min-height:0}
   .panel{padding:16px 14px}
@@ -475,6 +522,28 @@ table.tbl input[type="checkbox"]{width:20px;height:20px;min-height:0;accent-colo
     <div class="side-cat" data-cat="sit"></div>
   </aside>
   <main class="main" id="main"></main>
+</div>
+<div class="quick-bar-wrap">
+  <div class="quick-bar" id="quickBar">
+    <section class="quick-panel" id="quickPanel" aria-label="Danh sách ghi chú nhanh" hidden>
+      <div class="quick-panel-head">
+        <h3>Ghi chú <span class="accent">nhanh</span></h3>
+        <span class="quick-panel-count" id="quickPanelCount"></span>
+        <button class="quick-close" type="button" id="quickClose" aria-label="Đóng panel ghi chú nhanh">×</button>
+      </div>
+      <div class="quick-note-list" id="quickNoteList"></div>
+    </section>
+    <form class="quick-bar-row" id="form-quick-note">
+      <button class="quick-toggle" type="button" id="quickToggle" aria-expanded="false" aria-controls="quickPanel" aria-label="Mở danh sách ghi chú nhanh" title="Ghi chú nhanh">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h11l5 5v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/><path d="M16 3v5h5"/><path d="M7.5 13h9M7.5 17h6"/></svg>
+        <span class="quick-toggle-label">Ghi chú</span>
+        <span class="quick-count" id="quickCount">0</span>
+        <span class="quick-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 15 7-7 7 7"/></svg></span>
+      </button>
+      <input id="quickNoteInput" name="text" type="text" placeholder="Ghi chú nhanh…" autocomplete="off" aria-label="Nội dung ghi chú nhanh">
+      <button class="quick-add" type="submit">Thêm</button>
+    </form>
+  </div>
 </div>
 <div class="modal-backdrop search-backdrop" id="searchModal" role="dialog" aria-modal="true" aria-label="Tìm kiếm toàn hệ thống">
   <div class="modal search-modal">
@@ -1102,7 +1171,6 @@ function renderHome(){
       +'</div>'+addRowHTML(dISO)+'</section>';
   });
   return dashboardHTML()
-    +quickNotesHTML()
     +'<div class="view-head"><h2>Lịch <span class="accent">tuần</span></h2>'
     +'<div class="toolbar" style="margin-left:auto">'
     +'<button class="btn-icon" type="button" data-act="week-prev" aria-label="Tuần trước">‹</button>'
@@ -1139,22 +1207,95 @@ function sortedQuickNotes(){
     return String(b.createdAt||"")<String(a.createdAt||"")?-1:1;
   });
 }
-function quickNotesHTML(){
+/* Ghi chú nhanh ở thanh cố định đáy màn hình (ngoài #main nên chữ đang
+   nhập dở không mất khi trang vẽ lại hay chuyển mục). Danh sách đã lưu
+   mở thành panel nổi ngay phía trên thanh. */
+var quickNotesOpen=false;
+function renderQuickNoteBar(){
+  var bar=document.getElementById("quickBar");
+  if(!bar)return;
   var notes=sortedQuickNotes();
-  return '<section class="panel" style="margin-top:0;margin-bottom:24px"><h3>Ghi chú <span class="accent">nhanh</span></h3>'
-    +'<form id="form-quick-note"><div class="form-grid">'
-    +'<label class="wide">Nội dung<textarea name="text" rows="2" required></textarea></label>'
-    +'</div><div class="form-actions" style="margin-top:12px"><button class="btn btn-pink" type="submit">Thêm ghi chú</button></div></form>'
-    +(notes.length?'<div class="quick-note-grid">'+notes.map(function(n){
+  document.getElementById("quickCount").textContent=notes.length;
+  document.getElementById("quickPanelCount").textContent=
+    notes.length?notes.length+" ghi chú":"";
+  var toggle=document.getElementById("quickToggle");
+  toggle.setAttribute("aria-expanded",String(quickNotesOpen));
+  toggle.setAttribute("aria-label",quickNotesOpen
+    ?"Đóng danh sách ghi chú nhanh":"Mở danh sách ghi chú nhanh");
+  bar.classList.toggle("open",quickNotesOpen);
+  document.getElementById("quickPanel").hidden=!quickNotesOpen;
+  var list=document.getElementById("quickNoteList");
+  var keepScroll=list.scrollTop;
+  var activeBtn=document.activeElement&&list.contains(document.activeElement)
+    ?document.activeElement:null;
+  var activeKey=activeBtn
+    ?activeBtn.getAttribute("data-act")+":"+activeBtn.getAttribute("data-id"):"";
+  list.innerHTML=notes.length
+    ?'<div class="quick-note-grid">'+notes.map(function(n){
       return '<article class="quick-note'+(n.pinned?" pinned":"")+'" data-anchor="note-'+esc(n.id)+'">'
         +(n.pinned?'<span class="chip chip-pink">Đã ghim</span>':"")
         +'<div class="note-text"'+(n.pinned?' style="margin-top:8px"':"")+'>'+esc(n.text)+'</div>'
         +(n.createdAt?'<div class="note-date">'+esc(fmtDateTime(n.createdAt))+'</div>':"")
         +'<div class="card-actions"><button type="button" class="mini-btn" data-act="note-pin" data-id="'+esc(n.id)+'">'+(n.pinned?"Bỏ ghim":"Ghim")+'</button>'
         +'<button type="button" class="mini-btn danger" data-act="note-del" data-id="'+esc(n.id)+'">Xoá</button></div></article>';
-    }).join("")+'</div>':emptyHTML("Chưa có ghi chú nhanh nào","peek"))
-    +'</section>';
+    }).join("")+'</div>'
+    :'<div class="quick-empty">'+catSVG("peek")+'<span>Chưa có ghi chú nhanh nào</span></div>';
+  list.scrollTop=keepScroll;
+  if(activeKey){
+    var parts=activeKey.split(":");
+    var again=list.querySelector('[data-act="'+parts[0]+'"][data-id="'+parts.slice(1).join(":")+'"]');
+    if(again)again.focus({preventScroll:true});
+  }
 }
+function setQuickNotesOpen(open){
+  quickNotesOpen=!!open;
+  renderQuickNoteBar();
+}
+document.getElementById("quickToggle").addEventListener("click",function(){
+  setQuickNotesOpen(!quickNotesOpen);
+});
+document.getElementById("quickClose").addEventListener("click",function(){
+  setQuickNotesOpen(false);
+  document.getElementById("quickToggle").focus();
+});
+document.getElementById("form-quick-note").addEventListener("submit",function(e){
+  e.preventDefault();
+  var input=document.getElementById("quickNoteInput");
+  var text=input.value.trim();
+  if(!text){ input.focus(); return; }
+  state.quickNotes.push({id:uid(),text:text,pinned:false,createdAt:new Date().toISOString()});
+  input.value="";
+  save(); render();
+  toast("Đã thêm ghi chú nhanh");
+  input.focus();
+});
+document.getElementById("quickNoteList").addEventListener("click",function(e){
+  var b=e.target.closest("[data-act]"); if(!b)return;
+  var act=b.getAttribute("data-act"), id=b.getAttribute("data-id");
+  if(act==="note-pin"){
+    var qn=state.quickNotes.find(function(x){return x.id===id;});
+    if(qn){ qn.pinned=!qn.pinned; save(); toast(qn.pinned?"Đã ghim ghi chú":"Đã bỏ ghim ghi chú"); }
+    render();
+  }else if(act==="note-del"){
+    var info=deleteInfo("note-del",id);
+    askConfirm("Xoá "+info.label+"?",
+      info.name?"“"+info.name+"” sẽ bị xoá khỏi máy này.":"Mục này sẽ bị xoá khỏi máy này.",
+      "Xoá",function(){ performDelete("note-del",id); render(); });
+  }
+});
+/* Bấm ra ngoài thanh thì đóng panel (trừ hộp thoại xác nhận, để xoá xong
+   panel vẫn mở nguyên chỗ cũ). */
+document.addEventListener("click",function(e){
+  if(!quickNotesOpen)return;
+  var path=e.composedPath?e.composedPath():[];
+  var inside=path.some(function(el){
+    return el&&el.id==="quickBar"
+      ||(el&&el.classList&&el.classList.contains("modal-backdrop"));
+  });
+  if(inside)return;
+  if(!path.length&&e.target.closest&&e.target.closest("#quickBar,.modal-backdrop"))return;
+  setQuickNotesOpen(false);
+});
 function renderMonth(){
   var y=monthCursor.getFullYear(), m=monthCursor.getMonth();
   var first=new Date(y,m,1), start=mondayOf(first);
@@ -3517,7 +3658,7 @@ function quickLinks(){
     searchEntry("Đi tới","Dạy gia sư","Học sinh · lịch dạy · hóa đơn",[],"nav","tutor"),
     searchEntry("Đi tới","Thu chi","Thu nhập · chi tiêu · còn lại theo tháng",[],"nav","finance"),
     searchEntry("Đi tới","Deadline","Bài tập · đồ án · hạn nộp",[],"nav","schedule"),
-    searchEntry("Đi tới","Ghi chú nhanh","Ý tưởng và việc chợt nhớ ở Trang chủ",[],"nav","home"),
+    searchEntry("Đi tới","Ghi chú nhanh","Thanh cố định ở đáy màn hình",[],"note-open",""),
     searchEntry("Đi tới","Lịch trình","Sự kiện · thói quen theo tuần",[],"nav","schedule")
   ];
 }
@@ -3590,7 +3731,7 @@ function flashAnchor(kind,id){
   setTimeout(function(){
     var el=document.querySelector('[data-anchor="'+kind+"-"+id+'"]');
     if(!el)return;
-    el.scrollIntoView({block:"center",behavior:"smooth"});
+    el.scrollIntoView({block:el.closest("#quickPanel")?"nearest":"center",behavior:"smooth"});
     el.classList.remove("flash");
     void el.offsetWidth;
     el.classList.add("flash");
@@ -3601,6 +3742,12 @@ function goSearchResult(e){
   if(!e)return;
   clearPendingFileContent();
   closeSearch();
+  if(e.kind==="note"||e.kind==="note-open"){
+    quickNotesOpen=true;
+    render();
+    if(e.kind==="note")flashAnchor("note",e.id);
+    return;
+  }
   var anchorKind=e.kind,anchorId=e.id;
   if(e.kind==="nav"){
     var parts=e.id.split(":");
@@ -3646,8 +3793,6 @@ function goSearchResult(e){
       var td=parseISO(e.date);
       financeMonth=new Date(td.getFullYear(),td.getMonth(),1);
     }
-  }else if(e.kind==="note"){
-    currentView="home";
   }else if(e.kind==="event"||e.kind==="habit"){
     currentView="schedule";
   }else if(e.kind==="task"){
@@ -3721,6 +3866,7 @@ function render(){
   var keepScroll=mainEl.scrollTop;
   var activeField=captureActiveFormField();
   mainEl.innerHTML=reminder+'<section class="view active">'+RENDER[currentView]()+'</section>';
+  renderQuickNoteBar();
   restoreFormDrafts(mainEl);
   mainEl.scrollTop=keepScroll;
   restoreActiveFormField(mainEl,activeField);
@@ -3884,11 +4030,6 @@ main.addEventListener("submit",function(e){
     upsert(state.deadlines,editing.deadline,d);
     editing.deadline=null; toast("Đã lưu deadline");
   }
-  else if(form.id==="form-quick-note"){
-    if(!d.text)return;
-    state.quickNotes.push({id:uid(),text:d.text,pinned:false,createdAt:new Date().toISOString()});
-    toast("Đã thêm ghi chú nhanh");
-  }
   else return;
   clearFormDraft(submittedDraftKey);
   save(); render();
@@ -3987,10 +4128,6 @@ main.addEventListener("click",function(e){
     if(mt&&!mt.done){ mt.col=todayISO; save(); toast("Đã chuyển việc sang hôm nay"); }
   }
   else if(act==="task-del"){ remove(state.weekTasks); save(); }
-  else if(act==="note-pin"){
-    var qn=state.quickNotes.find(function(x){return x.id===id;});
-    if(qn){ qn.pinned=!qn.pinned; save(); toast(qn.pinned?"Đã ghim ghi chú":"Đã bỏ ghim ghi chú"); }
-  }
   else if(act==="finance-prev") financeMonth=new Date(financeMonth.getFullYear(),financeMonth.getMonth()-1,1);
   else if(act==="finance-next") financeMonth=new Date(financeMonth.getFullYear(),financeMonth.getMonth()+1,1);
   else if(act==="finance-today") financeMonth=new Date(new Date().getFullYear(),new Date().getMonth(),1);
@@ -4202,6 +4339,9 @@ function resetTransient(){
   financeMonth=new Date(new Date().getFullYear(),new Date().getMonth(),1);
   tutorStudentId=null;tutorTab="lich";tutorSelecting=false;tutorSelected={};
   tutorConfirmDelete=false;openFileId=null;rescheduleId=null;openSubject=null;
+  quickNotesOpen=false;
+  var quickInput=document.getElementById("quickNoteInput");
+  if(quickInput)quickInput.value="";
   closeSearch();
 }
 function doExport(){
@@ -4457,6 +4597,7 @@ document.addEventListener("keydown",function(e){
   if(confirmModal.classList.contains("show"))closeConfirm();
   else if(importModal.classList.contains("show"))closeImportModal();
   else if(restoreModal.classList.contains("show"))restoreModal.classList.remove("show");
+  else if(quickNotesOpen)setQuickNotesOpen(false);
 });
 renderSaveStatus();
 if(loadWarning)setTimeout(function(){ toast(loadWarning,7000); },400);
