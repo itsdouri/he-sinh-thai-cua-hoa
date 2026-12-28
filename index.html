@@ -2088,26 +2088,30 @@ function dashboardHTML(){
       :dashCompact('Hôm <span class="accent">nay</span>',"tint-green","Chưa có lịch");
   }
   if(prefs.upcoming){
+    /* Chỉ 3 ngày tới: từ ngày mai đến hết ngày thứ 3 tính từ hôm nay.
+       Hôm nay đã có khối riêng nên không lặp lại ở đây. */
+    var upEnd=iso(addDays(parseISO(todayISO),3));
+    var inNext3=function(d){return d>todayISO&&d<=upEnd;};
     var up=[];
     state.events.forEach(function(e){
-      if(e.date>=todayISO&&!(prefs.today&&e.date===todayISO))
+      if(inNext3(e.date))
         up.push({date:e.date,time:e.time||"",title:e.title,type:e.type||"khac",kind:"event",id:e.id});
     });
     state.sessions.forEach(function(x){
-      if(x.date>=todayISO&&!(prefs.today&&x.date===todayISO))up.push({date:x.date,time:x.time||"",
+      if(inNext3(x.date))up.push({date:x.date,time:x.time||"",
         title:"Dạy gia sư"+(sessionStudentName(x)?" · "+sessionStudentName(x):""),
         type:"day",kind:"session",id:x.id});
     });
     (state.selfPlans||[]).forEach(function(plan){
       if(plan.status==="Hoàn thành")return;
       (plan.tasks||[]).concat(plan.milestones||[]).forEach(function(t){
-        if(t.date&&t.date>=todayISO&&!t.done&&!(prefs.today&&t.date===todayISO))
+        if(t.date&&inNext3(t.date)&&!t.done)
           up.push({date:t.date,time:t.time||"",title:"Tự học · "+plan.name+": "+t.title,
             type:"self",kind:"self",id:plan.id});
       });
     });
     up.sort(function(a,b){return (a.date+a.time)<(b.date+b.time)?-1:1;});
-    var upRows=up.slice(0,5).map(function(e){
+    var upRows=up.map(function(e){
       return '<div class="dash-row">'
         +'<span class="tag '+(e.type==="thi"?"tag-pink":e.type==="hoc"?"tag-green":"tag-cream")+'">'+TYPE_LABEL[e.type]+'</span>'
         +'<button type="button" class="grow dash-title-btn" data-act="dash-title-toggle" aria-expanded="false" title="'+esc(e.title)+'">'
@@ -2116,7 +2120,7 @@ function dashboardHTML(){
         +'<button type="button" class="dash-go" data-act="dash-open" data-kind="'+e.kind+'" data-id="'+esc(e.id)+'" aria-label="Mở '+esc(e.title)+'">›</button></div>';
     }).join("");
     cards+=upRows?'<section class="dash-card tint-pink"><h3>Sắp <span class="accent">tới</span></h3>'+upRows+'</section>'
-      :dashCompact('Sắp <span class="accent">tới</span>',"tint-pink",prefs.today?"Chưa có lịch sau hôm nay":"Chưa có lịch sắp tới");
+      :dashCompact('Sắp <span class="accent">tới</span>',"tint-pink","Chưa có lịch trong 3 ngày tới");
   }
   if(prefs.deadlines){
     var deadlines=sortedDeadlines();
