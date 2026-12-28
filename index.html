@@ -278,6 +278,13 @@ button.dash-row:hover{background:rgba(255,255,255,.75)}
 .dash-row .grow{flex:1;min-width:0;overflow-wrap:anywhere;line-height:1.4}
 .dash-row .when{font-weight:900;color:var(--green-2);white-space:nowrap;font-variant-numeric:tabular-nums}
 .dash-row .tick{flex:0 0 24px;width:24px;height:24px;border-radius:7px;border:2px solid var(--pink-2);background:#fff;color:#fff;font-size:.85rem;font-weight:900;padding:0}
+.dash-row .tag{flex:0 0 auto;white-space:nowrap}
+.dash-title-btn{border:0;background:transparent;padding:0;text-align:left;min-width:0}
+.dash-title-btn:hover .dash-title{color:var(--green-2)}
+.dash-title{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dash-row.title-expanded .dash-title{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
+.dash-go{flex:0 0 auto;border:0;background:transparent;padding:2px 4px;color:var(--pink);font-weight:900;font-size:1.05rem;line-height:1.4;border-radius:8px}
+.dash-go:hover{background:rgba(255,255,255,.75)}
 .dash-card.compact{display:flex;flex-direction:row;align-items:center;align-content:center;gap:10px;flex-wrap:wrap;padding:12px 16px}
 .dash-compact-cat{margin-left:auto;display:flex}
 .dash-compact-cat svg{width:46px;height:auto}
@@ -2073,7 +2080,8 @@ function dashboardHTML(){
     var items=dayItems(todayISO);
     var rows=items.map(function(e){
       return '<div class="dash-row"><span class="tag '+(e.type==="thi"?"tag-pink":e.type==="hoc"?"tag-green":"tag-cream")+'">'
-        +TYPE_LABEL[e.type]+'</span><span class="grow">'+esc(e.title)+'</span>'
+        +TYPE_LABEL[e.type]+'</span><button type="button" class="grow dash-title-btn" data-act="dash-title-toggle" aria-expanded="false" title="'+esc(e.title)+'">'
+        +'<span class="dash-title">'+esc(e.title)+'</span></button>'
         +(e.time?'<span class="when">'+esc(e.time)+'</span>':"")+'</div>';
     }).join("");
     cards+=rows?'<section class="dash-card tint-green"><h3>Hôm <span class="accent">nay</span></h3>'+rows+'</section>'
@@ -2100,11 +2108,12 @@ function dashboardHTML(){
     });
     up.sort(function(a,b){return (a.date+a.time)<(b.date+b.time)?-1:1;});
     var upRows=up.slice(0,5).map(function(e){
-      return '<button type="button" class="dash-row" data-act="dash-open" data-kind="'+e.kind+'" data-id="'+esc(e.id)+'">'
+      return '<div class="dash-row">'
         +'<span class="tag '+(e.type==="thi"?"tag-pink":e.type==="hoc"?"tag-green":"tag-cream")+'">'+TYPE_LABEL[e.type]+'</span>'
-        +'<span class="grow">'+esc(e.title)+'<br><span class="dash-sub">'+relativeDay(e.date)
-        +" · "+weekdayLabel(e.date)+" "+fmtDate(e.date)+(e.time?" · "+esc(e.time):"")+'</span></span>'
-        +'<span class="si-go" style="color:var(--pink);font-weight:900">›</span></button>';
+        +'<button type="button" class="grow dash-title-btn" data-act="dash-title-toggle" aria-expanded="false" title="'+esc(e.title)+'">'
+        +'<span class="dash-title">'+esc(e.title)+'</span><span class="dash-sub">'+relativeDay(e.date)
+        +" · "+weekdayLabel(e.date)+" "+fmtDate(e.date)+(e.time?" · "+esc(e.time):"")+'</span></button>'
+        +'<button type="button" class="dash-go" data-act="dash-open" data-kind="'+e.kind+'" data-id="'+esc(e.id)+'" aria-label="Mở '+esc(e.title)+'">›</button></div>';
     }).join("");
     cards+=upRows?'<section class="dash-card tint-pink"><h3>Sắp <span class="accent">tới</span></h3>'+upRows+'</section>'
       :dashCompact('Sắp <span class="accent">tới</span>',"tint-pink",prefs.today?"Chưa có lịch sau hôm nay":"Chưa có lịch sắp tới");
@@ -8280,6 +8289,14 @@ main.addEventListener("click",function(e){
       var tp=state.tutorTopics.find(function(x){return x.id===id;});
       currentView="tutor"; if(tp)tutorStudentId=tp.studentId; tutorTab="bai";
       render(); flashAnchor("topic",id);
+    }
+    return;
+  }
+  if(act==="dash-title-toggle"){
+    var trow=b.closest?b.closest(".dash-row"):null;
+    if(trow){
+      var expanded=trow.classList.toggle("title-expanded");
+      b.setAttribute("aria-expanded",expanded?"true":"false");
     }
     return;
   }
