@@ -1106,7 +1106,7 @@ document.querySelectorAll("[data-cat]").forEach(function(el){ el.innerHTML=catSV
 
 /* ================= Dữ liệu (chỉ lưu trên máy này) ================= */
 var STORE_KEY="he-sinh-thai-cua-hoa-v1";
-function emptyState(){return {weekTasks:[],subjects:[],sessions:[],events:[],goals:[],habits:[],hobbies:[],sheetLink:"",invoiceQr:"",students:[],tutorTopics:[],tutorFiles:[],programme:{name:"",totalCredits:"",link:"",note:""},registrationPlan:[],gpaTarget:"",targetKind:"custom",electiveChoices:[],simulation:[],transactions:[],financeCategories:[],financeBudgets:[],financeGoals:[],financeRecurring:[],financeAccounts:[{id:"acc-cash",name:"Tiền mặt",initial:"0"},{id:"acc-bank-deposit",name:"Tiền gửi ngân hàng",initial:"0"},{id:"acc-bank",name:"Ngân hàng",initial:"0"},{id:"acc-wallet",name:"Ví điện tử",initial:"0"}],financeBankDepositSeeded:true,financeLastAccount:"Tiền mặt",financeTutorAccount:"",deadlines:[],quickNotes:[],knowledgeLinks:[],selfPlans:[],knowledgeMeta:{},knowledgePrefs:{view:"grid",sort:"pinned"},studyKnowledgeDetached:false,examSeeded:false,dashboard:{today:true,upcoming:true,deadlines:true,tasks:true,progress:true,tuition:true,finance:true,habits:true,self:true,knowledge:true}};}
+function emptyState(){return {weekTasks:[],subjects:[],sessions:[],events:[],goals:[],habits:[],hobbies:[],sheetLink:"",invoiceQr:"",students:[],tutorTopics:[],tutorFiles:[],programme:{name:"",totalCredits:"",link:"",note:""},registrationPlan:[],gpaTarget:"",targetKind:"custom",electiveChoices:[],simulation:[],transactions:[],financeCategories:[],financeBudgets:[],financeGoals:[],financeRecurring:[],financeAccounts:[{id:"acc-cash",name:"Tiền mặt",initial:"0"},{id:"acc-bank-deposit",name:"Tiền gửi ngân hàng",initial:"0"},{id:"acc-bank",name:"Ngân hàng",initial:"0"},{id:"acc-wallet",name:"Ví điện tử",initial:"0"}],financeBankDepositSeeded:true,financeLastAccount:"Tiền mặt",financeTutorAccount:"",deadlines:[],quickNotes:[],knowledgeLinks:[],selfPlans:[],knowledgeMeta:{},knowledgePrefs:{view:"grid",sort:"pinned"},studyKnowledgeDetached:false,examSeeded:false,ktNguonNhanLucSeeded:false,dashboard:{today:true,upcoming:true,deadlines:true,tasks:true,progress:true,tuition:true,finance:true,habits:true,self:true,knowledge:true}};}
 var ARRAY_KEYS=["weekTasks","subjects","sessions","events","goals","habits","hobbies","students","tutorTopics","tutorFiles","registrationPlan","simulation","transactions","financeCategories","financeBudgets","financeGoals","financeRecurring","financeAccounts","deadlines","quickNotes","knowledgeLinks","selfPlans"];
 function isBlankField(v){return v==null||(typeof v==="string"&&v.trim()==="");}
 var LETTER_POINTS={"A+":4,"A":4,"B+":3.5,"B":3,"C+":2.5,"C":2,"D+":1.5,"D":1,"F":0};
@@ -1188,6 +1188,86 @@ function seedExamEvents(next){
     if(!exists)next.events.push({id:uid(),title:exam.title,type:"thi",
       date:exam.date,time:exam.time,place:exam.place,note:exam.note});
   });
+}
+/* Kinh tế nguồn nhân lực (Xuân 2027): tổng hợp từ file môn đưa vào Lưu ý
+   môn học ở Kho > Tài liệu học tập đại học, kèm mốc kiểm tra cuối seminar
+   hiện đỏ như lịch thi. Seed đúng một lần theo cờ ktNguonNhanLucSeeded
+   (vào sao lưu/khôi phục như examSeeded): tải lại/nạp lại không nhân đôi,
+   xoá thẻ hay mốc thi đi thì không tự dựng lại. Thẻ môn đã có trong Kho
+   thì giữ nguyên chữ người dùng tự sửa, chỉ nối phần tổng hợp ở dưới nếu
+   chưa có; Kho vẫn tách khỏi Điểm & GPA. Môn đã có ở Điểm & GPA chỉ điền
+   trường còn trống (giảng viên/lịch/phòng và ghi chú thành phần 10/40/50),
+   không đụng điểm đã nhập và không tự tạo môn mới. Không tạo deadline
+   thuyết trình vì chưa rõ nhóm và ngày của mình. */
+function seedKtNguonNhanLuc(next){
+  if(next.ktNguonNhanLucSeeded)return;
+  next.ktNguonNhanLucSeeded=true;
+  var summary=[
+    "Lưu ý môn học — Kinh tế nguồn nhân lực",
+    "Giảng viên: Phạm Hương Quỳnh",
+    "Lịch học: Lecture Thứ 4 tiết 5–6 · A2-411; Seminar Thứ 2 tiết 7–8 · D-505 (cách tuần)",
+    "",
+    "1. Chuyên cần 10%",
+    "• Có mặt: 8 điểm",
+    "• Phát biểu: +0,5/lần",
+    "• Nghỉ có phép: −0,5 · Nghỉ không phép: −1",
+    "• Phần vượt 10 cộng vào phần 40% (cách cộng cần xác nhận)",
+    "",
+    "2. Giữa kỳ 40%",
+    "• Trung bình 2 bài thuyết trình nhóm + bài kiểm tra (trọng số cần xác nhận)",
+    "• Bài kiểm tra: cuối seminar Thứ 2 26/04/2027 · 15:50 · D-505 · 40 câu trên giấy",
+    "",
+    "3. Cuối kỳ 50%",
+    "• Hình thức chưa rõ",
+    "",
+    "4. Thuyết trình nhóm — 2 lần, 11/01–12/04/2027 (năm cần xác nhận)",
+    "• Nội dung: thực trạng cơ cấu lao động Việt Nam, xu hướng, nhân tố ảnh hưởng",
+    "• Số liệu: tối thiểu 3 năm trong 2022–2025, trích nguồn",
+    "• Không yêu cầu giải pháp",
+    "• Nhóm và 2 ngày thuyết trình: chưa rõ"
+  ].join("\n");
+  var card=next.knowledgeLinks.find(function(link){
+    return link.category==="study"
+      &&(plainText(link.title)===plainText("Kinh tế nguồn nhân lực")
+        ||plainText(link.subject)===plainText("Kinh tế nguồn nhân lực"));
+  });
+  if(card){
+    if(plainText(card.note).indexOf("chuyen can 10%")<0){
+      card.note=card.note&&String(card.note).trim()
+        ?String(card.note).replace(/\s+$/,"")+"\n\n"+summary:summary;
+    }
+    if(!card.subject)card.subject="Kinh tế nguồn nhân lực";
+    if(!Array.isArray(card.tags))card.tags=[];
+    if(card.tags.length<12&&!card.tags.some(function(tag){
+      return plainText(tag)===plainText("Lưu ý môn học");}))
+      card.tags.push("Lưu ý môn học");
+  }else{
+    next.knowledgeLinks.push({id:uid(),title:"Kinh tế nguồn nhân lực",url:"",
+      category:"study",subject:"Kinh tế nguồn nhân lực",note:summary,
+      tags:["Môn học","Lưu ý môn học"],pinned:false,favorite:false,
+      createdAt:"",updatedAt:"",lastOpenedAt:"",
+      linkedType:"",linkedId:"",linkedLabel:""});
+  }
+  var examTitle="Kiểm tra cuối seminar Kinh tế nguồn nhân lực";
+  var examExists=next.events.some(function(e){
+    return e.date==="2027-04-26"&&plainText(e.title)===plainText(examTitle);
+  });
+  if(!examExists)next.events.push({id:uid(),title:examTitle,type:"thi",
+    date:"2027-04-26",time:"15:50",place:"D-505",
+    note:"40 câu trên giấy · buổi seminar cuối"});
+  var subject=next.subjects.find(function(s){
+    return subjectCode(s)==="NLKT1117"
+      ||plainText(String(s.name||"").replace(/\([^)]*\)/g,""))
+        ===plainText("Kinh tế nguồn nhân lực");
+  });
+  if(subject){
+    if(isBlankField(subject.teacher))subject.teacher="Phạm Hương Quỳnh";
+    if(isBlankField(subject.schedule))
+      subject.schedule="Lecture Thứ 4 tiết 5–6 · Seminar Thứ 2 tiết 7–8 (cách tuần)";
+    if(isBlankField(subject.room))subject.room="A2-411 / D-505";
+    if(isBlankField(subject.componentNote))
+      subject.componentNote="Chuyên cần 10% · Giữa kỳ 40% · Cuối kỳ 50% (hình thức chưa rõ)";
+  }
 }
 /* Ngắt kết nối Kho tri thức mục 01 với Điểm & GPA: thẻ môn học và link
    chương trình trước đây suy ra từ dữ liệu môn/chương trình (sửa ở Kho
@@ -1561,6 +1641,8 @@ function normalizeState(data){
   moveImportantWeekTasks(next);
   next.examSeeded=data.examSeeded===true;
   seedExamEvents(next);
+  next.ktNguonNhanLucSeeded=data.ktNguonNhanLucSeeded===true;
+  seedKtNguonNhanLuc(next);
   return next;
 }
 function hasKnownKey(data){
@@ -1742,6 +1824,7 @@ try{
   }else{
     /* Máy chưa có dữ liệu: vẫn đưa sẵn lịch thi đã biết. */
     seedExamEvents(state);
+    seedKtNguonNhanLuc(state);
   }
 }catch(e){
   /* Dữ liệu hỏng: giữ nguyên bản gốc ở khóa riêng, không ghi đè mất dấu vết. */
