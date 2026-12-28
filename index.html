@@ -94,16 +94,15 @@ body:has(.tx-fab) .main{padding-bottom:calc(184px + max(env(safe-area-inset-bott
 .btn-icon:hover{border-color:var(--pink-2);color:var(--pink)}
 /* ---------- Week board ---------- */
 .week-scroll{overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:var(--pink-3) transparent;padding-bottom:8px;scroll-snap-type:x proximity}
-.week{display:grid;grid-template-columns:repeat(8,minmax(128px,1fr));gap:12px;align-items:stretch;min-width:1108px}
+.week{display:grid;grid-template-columns:repeat(7,minmax(128px,1fr));gap:12px;align-items:stretch;min-width:968px}
 .week .day-col{scroll-snap-align:start}
 .day-col{border-radius:var(--radius);padding:14px 12px 12px;min-height:204px;min-width:0;max-width:100%;display:flex;flex-direction:column;box-shadow:0 6px 18px rgba(45,72,57,.07)}
 .day-col.tint-pink{background:var(--pink-soft)} .day-col.tint-green{background:var(--green-soft)}
-.day-col.tint-cream{background:#FFF6D9} .day-col.tint-important{background:var(--pink-3)}
+.day-col.tint-cream{background:#FFF6D9}
 .day-col.today{outline:3px solid var(--pink);outline-offset:-3px}
 .day-script{font-family:"Caveat",cursive;font-size:1.32rem;font-weight:700;line-height:1.15;color:var(--green-2);overflow-wrap:anywhere}
-.tint-important .day-script,.tint-pink .day-script{color:var(--pink)}
+.tint-pink .day-script{color:var(--pink)}
 .day-name{font-size:1rem;font-weight:900;letter-spacing:0;line-height:1.25;color:var(--green-3);overflow-wrap:anywhere}
-.tint-important .day-name{color:#A94E6C}
 .day-date{font-size:.82rem;font-weight:700;color:var(--ink-soft);margin:2px 0 10px;overflow-wrap:anywhere}
 .today-badge{display:inline-block;max-width:100%;overflow-wrap:anywhere;background:var(--pink);color:#fff;font-size:.68rem;font-weight:900;padding:2px 9px;border-radius:999px;vertical-align:middle;margin-left:6px;letter-spacing:.04em}
 .task-list{display:flex;flex-direction:column;gap:7px;flex:1}
@@ -130,7 +129,7 @@ body:has(.tx-fab) .main{padding-bottom:calc(184px + max(env(safe-area-inset-bott
 .add-row input{min-height:40px;font-size:.85rem;padding:8px;border-color:transparent;background:rgba(255,255,255,.75);min-width:0}
 .add-row input:focus{background:#fff}
 .add-row button{flex:0 0 40px;width:40px;height:40px;border-radius:12px;border:0;background:var(--green-2);color:#fff;font-size:1.2rem;font-weight:900}
-.tint-important .add-row button,.tint-pink .add-row button{background:var(--pink)}
+.tint-pink .add-row button{background:var(--pink)}
 /* ---------- Panels & cards ---------- */
 .panel{background:var(--paper);border:1.5px solid var(--line);border-radius:var(--radius);padding:var(--panel-pad);box-shadow:var(--shadow);margin-top:18px;min-width:0;max-width:100%}
 .panel h3{margin:0 0 12px;font-size:1.15rem;font-weight:900;color:var(--green-3);overflow-wrap:anywhere}
@@ -831,7 +830,7 @@ table.tbl input[type="checkbox"]{width:20px;height:20px;min-height:0;accent-colo
 @media (max-width:680px){
   .main{padding:18px 13px calc(100px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));scroll-padding-bottom:108px}
   body:has(.tx-fab) .main{padding-bottom:calc(148px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));scroll-padding-bottom:156px}
-  .week{grid-template-columns:repeat(8,minmax(154px,1fr));min-width:1316px}
+  .week{grid-template-columns:repeat(7,minmax(154px,1fr));min-width:1150px}
   .day-col{min-height:184px}
   .panel{padding:16px 14px}
   .month-cell{min-height:56px;padding:5px 6px}
@@ -1242,6 +1241,18 @@ function detachStudyKnowledge(next){
     if(key==="programme"||key.indexOf("subject:")===0)delete next.knowledgeMeta[key];
   });
 }
+/* Lịch tuần bỏ cột QUAN TRỌNG, chỉ còn Thứ Hai–Chủ Nhật dàn đều 7 cột.
+   Việc cũ nằm trong cột đó (col "important:<thứ Hai của tuần>") chuyển
+   sang cột Thứ Hai của đúng tuần ấy ngay khi nạp dữ liệu/sao lưu cũ:
+   giữ nguyên nội dung, trạng thái xong và id, vẫn tick/xoá/chuyển sang
+   hôm nay được như việc thường, không mất việc nào. Chạy lại không đổi
+   thêm vì không còn col nào mang tiền tố important: nữa. */
+function moveImportantWeekTasks(next){
+  next.weekTasks.forEach(function(t){
+    if(typeof t.col==="string"&&/^important:\d{4}-\d{2}-\d{2}$/.test(t.col))
+      t.col=t.col.slice(10);
+  });
+}
 function normalizeState(data){
   var next=emptyState();
   if(!data||typeof data!=="object"||Array.isArray(data)) return next;
@@ -1547,6 +1558,7 @@ function normalizeState(data){
     });
   });
   applyNewYear2027Fix(next);
+  moveImportantWeekTasks(next);
   next.examSeeded=data.examSeeded===true;
   seedExamEvents(next);
   return next;
@@ -2188,13 +2200,12 @@ function dashboardHTML(){
   }
   if(prefs.tasks){
     var monday=mondayOf(new Date());
-    var cols=["important:"+iso(monday)];
+    var cols=[];
     for(var i=0;i<7;i++)cols.push(iso(addDays(monday,i)));
     var weekTasks=state.weekTasks.filter(function(t){return cols.indexOf(t.col)>=0;});
     var open=weekTasks.filter(function(t){return !t.done;});
     var taskRows=open.slice(0,6).map(function(t){
-      var colLabel=t.col.indexOf("important:")===0?"Quan trọng"
-        :DAY_SHORT[(parseISO(t.col).getDay()+6)%7]+" "+fmtDate(t.col).slice(0,5);
+      var colLabel=DAY_SHORT[(parseISO(t.col).getDay()+6)%7]+" "+fmtDate(t.col).slice(0,5);
       return '<div class="dash-row"><button class="tick" type="button" data-act="task-toggle" data-id="'+esc(t.id)+'" aria-label="Đánh dấu xong"></button>'
         +'<span class="grow">'+esc(t.text)+'<br><span class="dash-sub">'+esc(colLabel)+'</span></span></div>';
     }).join("");
@@ -2407,11 +2418,6 @@ function weekCalendarHTML(){
   var weekEnd=days[6];
   var label=fmtDate(iso(weekStart))+" – "+fmtDate(iso(weekEnd));
   var cols="";
-  /* Cột QUAN TRỌNG */
-  var impKey="important:"+iso(weekStart);
-  var impTasks=state.weekTasks.filter(function(t){return t.col===impKey;});
-  cols+='<section class="day-col tint-important"><div class="day-script">important</div><div class="day-name">QUAN TRỌNG</div><div class="day-date">Tuần '+label+'</div>'
-    +taskListHTML(impTasks,impKey)+'</section>';
   var tints=["tint-green","tint-pink","tint-cream","tint-green","tint-pink","tint-cream","tint-pink"];
   days.forEach(function(d,i){
     var dISO=iso(d), isToday=dISO===todayISO;
@@ -2441,8 +2447,7 @@ function weekCalendarHTML(){
     +'<div class="week-scroll" id="weekScroll"><div class="week">'+cols+'</div></div>';
 }
 function tasksHTML(tasks,col){
-  var colDate=col&&col.indexOf("important:")===0?col.slice(10):col;
-  var canMove=colDate&&colDate<todayISO;
+  var canMove=col&&col<todayISO;
   return tasks.map(function(t){
     return '<div class="task'+(t.done?" done":"")+'" data-anchor="task-'+esc(t.id)+'">'
       +'<button class="tick" type="button" data-act="task-toggle" data-id="'+esc(t.id)+'" aria-label="Đánh dấu xong">'+(t.done?"✓":"")+'</button>'
@@ -2454,11 +2459,6 @@ function tasksHTML(tasks,col){
 }
 function addRowHTML(col){
   return '<form class="add-row" data-add-task="'+esc(col)+'"><input type="text" placeholder="Thêm việc…" aria-label="Thêm việc" autocomplete="off"><button type="submit" aria-label="Thêm">+</button></form>';
-}
-function taskListHTML(tasks,col){
-  return '<div class="task-list">'+tasksHTML(tasks,col)
-    +(!tasks.length?'<div class="col-cat">'+catSVG("stretch")+'</div>':"")
-    +'</div>'+addRowHTML(col);
 }
 function sortedQuickNotes(){
   return (state.quickNotes||[]).slice().sort(function(a,b){
@@ -7215,9 +7215,7 @@ function buildSearchIndex(){
       [e.note,fmtDate(e.date)],"event",e.id,{date:e.date}));
   });
   state.weekTasks.forEach(function(t){
-    var colLabel=t.col.indexOf("important:")===0
-      ?"Quan trọng · tuần "+fmtDate(t.col.slice(10))
-      :weekdayLabel(t.col)+" "+fmtDate(t.col);
+    var colLabel=weekdayLabel(t.col)+" "+fmtDate(t.col);
     out.push(searchEntry("Việc trong tuần",t.text,
       colLabel+" · "+(t.done?"Đã xong":"Chưa xong"),[],"task",t.id,{col:t.col}));
   });
@@ -7404,9 +7402,7 @@ function goSearchResult(e){
     currentView="schedule";
   }else if(e.kind==="task"){
     currentView="schedule";
-    if(e.col&&e.col.indexOf("important:")===0){
-      weekStart=parseISO(e.col.slice(10)); weekFollowingToday=false;
-    }else if(e.col){
+    if(e.col){
       weekStart=mondayOf(parseISO(e.col)); weekFollowingToday=false;
       selectedDay=e.col; selectedDayFollowingToday=false;
       monthCursor=new Date(parseISO(e.col).getFullYear(),parseISO(e.col).getMonth(),1);
