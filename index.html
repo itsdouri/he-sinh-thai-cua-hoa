@@ -855,6 +855,37 @@ h1,h2,h3,h4,label,.btn,.mini-btn,.chip,.tag,.dash-sub,.card .meta,.session-row .
 .goal-contribute .field-error{flex:1 1 100%}
 .dot-deadline{background:#A94E6C}
 @media (max-width:680px){.toast{right:12px;max-width:calc(100vw - 24px)}}
+
+/* Tự học + ít cuộn desktop: tiêu đề dính, form modal tại chỗ, danh sách cuộn khung riêng */
+.view-head,.dash-head{position:sticky;top:-26px;z-index:20;background:linear-gradient(180deg,var(--cream) 82%,rgba(255,251,234,0));padding:14px 0 10px;margin-top:-14px}
+.tbl-wrap{max-height:min(62dvh,640px);overflow:auto}
+.tbl thead th{position:sticky;top:0;z-index:2;background:var(--paper)}
+.tbl td.num,.tbl th.num{text-align:right;font-variant-numeric:tabular-nums}
+.scroll-list{max-height:min(58dvh,560px);overflow-y:auto;overscroll-behavior:contain;padding-right:4px}
+.money,.tc{white-space:nowrap}
+.chip,.tag{white-space:nowrap}
+.subnav button .nav-label{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.elective-row{min-height:48px}
+.progress-label{font-weight:900;color:var(--green-2);font-variant-numeric:tabular-nums;white-space:nowrap}
+.modal-form-backdrop{position:fixed;inset:0;z-index:55;background:rgba(45,72,57,.45);display:grid;place-items:center;padding:18px}
+.modal-form-backdrop>.panel,.modal-form-card{width:min(920px,100%);max-height:min(92dvh,900px);overflow-y:auto;margin:0!important;box-shadow:0 22px 50px rgba(45,72,57,.35)}
+.modal-form-close{float:right}
+.self-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(430px,100%),1fr));gap:16px;align-items:start}
+.self-card{background:var(--paper);border:1.5px solid var(--line);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow);min-width:0}
+.self-card h3{margin:0;font-size:1.08rem;color:var(--green-3);overflow-wrap:anywhere}
+.self-meta{font-weight:700;color:var(--ink-soft);line-height:1.55;overflow-wrap:anywhere}
+.self-row{display:flex;gap:9px;align-items:flex-start;padding:7px 2px;border-bottom:1px dashed var(--line);font-weight:700}
+.self-row:last-child{border-bottom:0}.self-row .grow{flex:1;min-width:0;overflow-wrap:anywhere}
+.self-row .tick{flex:0 0 24px;width:24px;height:24px;border-radius:7px;border:2px solid var(--pink-2);background:#fff;color:#fff;font-size:.85rem;font-weight:900;padding:0}
+.self-row .tick.done{background:var(--green);border-color:var(--green)}
+.self-doc-chip{display:inline-flex;gap:6px;align-items:center;margin:3px 4px 3px 0}
+details.self-extra{border:1.5px dashed var(--line);border-radius:14px;padding:10px 12px;margin-top:12px}
+details.self-extra summary{font-weight:900;color:var(--green-2);cursor:pointer}
+.knowledge-counts{font-weight:800;color:var(--ink-soft);margin:2px 0 10px}
+.event-chip.self-chip{cursor:pointer;text-align:left;width:100%;border:0;font:inherit}
+.dot-self{background:#CB748E}
+.add-row input::placeholder{color:var(--ink-soft);opacity:.75}
+@media(max-width:680px){.view-head,.dash-head{top:-16px}}
 </style>
 </head>
 <body>
@@ -1045,8 +1076,8 @@ document.querySelectorAll("[data-cat]").forEach(function(el){ el.innerHTML=catSV
 
 /* ================= Dữ liệu (chỉ lưu trên máy này) ================= */
 var STORE_KEY="he-sinh-thai-cua-hoa-v1";
-function emptyState(){return {weekTasks:[],subjects:[],sessions:[],events:[],goals:[],habits:[],hobbies:[],sheetLink:"",invoiceQr:"",students:[],tutorTopics:[],tutorFiles:[],programme:{name:"",totalCredits:"",link:"",note:""},registrationPlan:[],gpaTarget:"",targetKind:"custom",electiveChoices:[],simulation:[],transactions:[],financeCategories:[],financeBudgets:[],financeGoals:[],financeRecurring:[],financeAccounts:[{id:"acc-cash",name:"Tiền mặt",initial:"0"},{id:"acc-bank-deposit",name:"Tiền gửi ngân hàng",initial:"0"},{id:"acc-bank",name:"Ngân hàng",initial:"0"},{id:"acc-wallet",name:"Ví điện tử",initial:"0"}],financeBankDepositSeeded:true,financeLastAccount:"Tiền mặt",financeTutorAccount:"",deadlines:[],quickNotes:[],knowledgeLinks:[],knowledgeMeta:{},knowledgePrefs:{view:"grid",sort:"pinned"},studyKnowledgeDetached:false,dashboard:{today:true,upcoming:true,deadlines:true,tasks:true,progress:true,tuition:true,finance:true,habits:true}};}
-var ARRAY_KEYS=["weekTasks","subjects","sessions","events","goals","habits","hobbies","students","tutorTopics","tutorFiles","registrationPlan","simulation","transactions","financeCategories","financeBudgets","financeGoals","financeRecurring","financeAccounts","deadlines","quickNotes","knowledgeLinks"];
+function emptyState(){return {weekTasks:[],subjects:[],sessions:[],events:[],goals:[],habits:[],hobbies:[],sheetLink:"",invoiceQr:"",students:[],tutorTopics:[],tutorFiles:[],programme:{name:"",totalCredits:"",link:"",note:""},registrationPlan:[],gpaTarget:"",targetKind:"custom",electiveChoices:[],simulation:[],transactions:[],financeCategories:[],financeBudgets:[],financeGoals:[],financeRecurring:[],financeAccounts:[{id:"acc-cash",name:"Tiền mặt",initial:"0"},{id:"acc-bank-deposit",name:"Tiền gửi ngân hàng",initial:"0"},{id:"acc-bank",name:"Ngân hàng",initial:"0"},{id:"acc-wallet",name:"Ví điện tử",initial:"0"}],financeBankDepositSeeded:true,financeLastAccount:"Tiền mặt",financeTutorAccount:"",deadlines:[],quickNotes:[],knowledgeLinks:[],selfPlans:[],knowledgeMeta:{},knowledgePrefs:{view:"grid",sort:"pinned"},studyKnowledgeDetached:false,dashboard:{today:true,upcoming:true,deadlines:true,tasks:true,progress:true,tuition:true,finance:true,habits:true,self:true,knowledge:true}};}
+var ARRAY_KEYS=["weekTasks","subjects","sessions","events","goals","habits","hobbies","students","tutorTopics","tutorFiles","registrationPlan","simulation","transactions","financeCategories","financeBudgets","financeGoals","financeRecurring","financeAccounts","deadlines","quickNotes","knowledgeLinks","selfPlans"];
 function isBlankField(v){return v==null||(typeof v==="string"&&v.trim()==="");}
 var LETTER_POINTS={"A+":4,"A":4,"B+":3.5,"B":3,"C+":2.5,"C":2,"D+":1.5,"D":1,"F":0};
 /* File dữ liệu mới có thể dùng attendanceGrade/midtermGrade/finalGrade và
@@ -1344,6 +1375,44 @@ function normalizeState(data){
     link.lastOpenedAt=typeof link.lastOpenedAt==="string"?link.lastOpenedAt:"";
     delete link.name; delete link.link; delete link.tag;
   });
+  next.knowledgeLinks.forEach(function(link){
+    link.linkedType=["subject","topic","self"].indexOf(link.linkedType)>=0?link.linkedType:"";
+    link.linkedId=typeof link.linkedId==="string"&&/^[A-Za-z0-9_-]{1,64}$/.test(link.linkedId)?link.linkedId:"";
+    if(!link.linkedId)link.linkedType="";
+    link.linkedLabel=typeof link.linkedLabel==="string"?link.linkedLabel.trim().slice(0,160):"";
+  });
+  /* Tự học: sao lưu cũ chưa có selfPlans thì để trống, không tự điền mẫu.
+     Chuẩn hoá mốc/việc lồng trong kế hoạch, giữ nguyên trường lạ còn lại. */
+  next.selfPlans.forEach(function(plan){
+    ["name","kind","goal","startDate","endDate","weeklyUnit","status","notes",
+     "ieltsCurrent","ieltsTarget","ieltsExamDate","skillListening","skillReading",
+     "skillWriting","skillSpeaking","musicPiece","musicTechnique","musicMinutes"]
+      .forEach(function(k){ plan[k]=typeof plan[k]==="string"||typeof plan[k]==="number"?String(plan[k]):""; });
+    if(!plan.kind)plan.kind="Kỹ năng";
+    if(["Đang chạy","Tạm dừng","Hoàn thành"].indexOf(plan.status)<0)plan.status="Đang chạy";
+    if(plan.weeklyUnit!=="phút")plan.weeklyUnit="buổi";
+    plan.weeklyTarget=typeof plan.weeklyTarget==="string"||typeof plan.weeklyTarget==="number"?String(plan.weeklyTarget):"";
+    plan.progress=typeof plan.progress==="string"||typeof plan.progress==="number"?String(plan.progress):"";
+    function normRows(rows,withKind){
+      if(!Array.isArray(rows))return [];
+      var seen={};
+      return rows.filter(function(x){return x&&typeof x==="object"&&!Array.isArray(x);}).map(function(x){
+        var row=Object.assign({},x);
+        if(!/^[A-Za-z0-9_-]{1,64}$/.test(String(row.id||""))||seen[row.id])row.id=uid();
+        seen[row.id]=true;
+        row.title=typeof row.title==="string"?row.title:(typeof row.text==="string"?row.text:"");
+        row.date=typeof row.date==="string"?row.date:"";
+        row.time=typeof row.time==="string"?row.time:"";
+        row.done=!!row.done;
+        if(withKind&&["Buổi học","Việc cần làm","Deadline","Thói quen"].indexOf(row.kind)<0)row.kind="Buổi học";
+        return row;
+      }).filter(function(row){return row.title.trim();});
+    }
+    plan.milestones=normRows(plan.milestones,false);
+    plan.tasks=normRows(plan.tasks,true);
+    plan.createdAt=typeof plan.createdAt==="string"?plan.createdAt:"";
+    plan.updatedAt=typeof plan.updatedAt==="string"?plan.updatedAt:"";
+  });
   /* Ghim/yêu thích/thẻ/mở gần nhất cho mọi mục trong Kho (kể cả mục suy ra
      từ môn học, file gia sư, ghi chú nhanh) nằm ở knowledgeMeta theo khóa
      mục; file sao lưu cũ chưa có trường này vẫn nạp bình thường. */
@@ -1386,7 +1455,7 @@ function normalizeState(data){
   if(typeof data.gpaTarget==="string"||typeof data.gpaTarget==="number") next.gpaTarget=String(data.gpaTarget);
   if(typeof data.targetKind==="string") next.targetKind=data.targetKind;
   if(data.dashboard&&typeof data.dashboard==="object"&&!Array.isArray(data.dashboard)){
-    ["today","upcoming","deadlines","tasks","progress","tuition","finance","habits"].forEach(function(k){
+    ["today","upcoming","deadlines","tasks","progress","tuition","finance","habits","self","knowledge"].forEach(function(k){
       if(typeof data.dashboard[k]==="boolean")next.dashboard[k]=data.dashboard[k];
     });
   }
@@ -1479,7 +1548,7 @@ function dataCounts(s){
     financeRecurring:(s.financeRecurring||[]).length,
     financeAccounts:(s.financeAccounts||[]).length,
     deadlines:(s.deadlines||[]).length,
-    quickNotes:(s.quickNotes||[]).length,knowledgeLinks:(s.knowledgeLinks||[]).length,
+    quickNotes:(s.quickNotes||[]).length,knowledgeLinks:(s.knowledgeLinks||[]).length,selfPlans:(s.selfPlans||[]).length,
     knowledgeMeta:Object.keys(s.knowledgeMeta||{}).length,hasQr:!!s.invoiceQr};
 }
 function storageUsage(){
@@ -1736,8 +1805,14 @@ function askDuplicate(detail,onYes){
 }
 function normCode(v){return String(v||"").trim().toUpperCase().replace(/\s+/g,"");}
 function normUrl(v){
-  var u=String(v||"").trim().toLowerCase();
-  return u.replace(/\/+$/,"");
+  var u=String(v||"").trim();
+  try{
+    var parsed=new URL(u);
+    ["utm_source","utm_medium","utm_campaign","utm_term","utm_content","fbclid","gclid","mc_cid","mc_eid"]
+      .forEach(function(k){parsed.searchParams.delete(k);});
+    u=parsed.toString();
+  }catch(e){}
+  return u.toLowerCase().replace(/\/+$/,"");
 }
 function validTime(v){return /^([01]\d|2[0-3]):[0-5]\d$/.test(String(v||""));}
 /* Buổi gia sư bắt buộc giờ bắt đầu hợp lệ; giờ kết thúc nếu có phải sau
@@ -1753,12 +1828,11 @@ function validateSessionTimes(form,d){
 }
 /* Tổng tín chỉ chương trình: từ 1 tới 300 (999 là gõ nhầm). */
 function validateTotalCredits(form,value,required){
-  if(value==null||String(value).trim()===""){
-    return required?setFieldError(form,"totalCredits","Nhập tổng tín chỉ nhé."):true;
-  }
+  /* Trống hoặc 0 = chưa đặt tổng tín chỉ, hiển thị "Chưa đặt" ở mọi nơi. */
+  if(value==null||String(value).trim()===""||num(value)===0)return true;
   var n=num(value);
   if(n==null||n<1)
-    return setFieldError(form,"totalCredits","Tổng tín chỉ phải từ 1 trở lên.");
+    return setFieldError(form,"totalCredits","Tổng tín chỉ phải từ 1 trở lên, hoặc để trống nếu chưa đặt.");
   if(n>300)
     return setFieldError(form,"totalCredits","Tổng tín chỉ tối đa 300, kiểm tra lại nhé.");
   return true;
@@ -1816,11 +1890,13 @@ var ICONS={
  tutor:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4 2 9l10 5 10-5Z"/><path d="M6 11.5V16c0 1.7 2.7 3 6 3s6-1.3 6-3v-4.5"/><path d="M22 9v5"/></svg>',
  schedule:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
  knowledge:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 3 7.5l9 4.5 9-4.5Z"/><path d="m3 12 9 4.5 9-4.5"/><path d="m3 16.5 9 4.5 9-4.5"/></svg>',
+ self:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21v-8"/><path d="M12 13C12 9 9 6 4.5 6c0 4.5 3 7 7.5 7Z"/><path d="M12 11c0-4 3-6.5 7.5-6.5 0 4.5-3 6.5-7.5 6.5Z"/></svg>',
  finance:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H20v3"/><path d="M4 7.5V18a2 2 0 0 0 2 2h14v-9.5H6.5A2.5 2.5 0 0 1 4 8Z"/><circle cx="16.5" cy="15.2" r="1.15" fill="currentColor" stroke="none"/></svg>',
 };
 var VIEWS=[
  {id:"home",label:"Trang chủ"},
- {id:"study",label:"Học tập"},
+ {id:"study",label:"Đại học"},
+ {id:"self",label:"Tự học"},
  {id:"knowledge",label:"Kho tri thức"},
  {id:"tutor",label:"Dạy gia sư"},
  {id:"finance",label:"Thu chi"},
@@ -1835,14 +1911,23 @@ function renderNav(){
       +'<span class="nav-label">'+v.label+'</span></button>';
     if(v.id==="study"&&currentView==="study"){
       html+='<div class="subnav">'+STUDY_NAV.map(function(sv){
-        return '<button type="button" data-study-view="'+sv.id+'" class="'+(studyView===sv.id?"active":"")+'">'
-          +ICONS.study+'<span class="nav-label">'+sv.label+'</span></button>';
+        return '<button type="button" data-study-view="'+sv.id+'" class="'+(studyView===sv.id?"active":"")+'" title="'+esc(sv.label)+'">'
+          +ICONS.study+'<span class="nav-label">'+esc(sv.short||sv.label)+'</span></button>';
+      }).join("")+'</div>';
+    }
+    if(v.id==="self"&&currentView==="self"){
+      html+='<div class="subnav">'+SELF_NAV.map(function(sv){
+        return '<button type="button" data-self-view="'+sv.id+'" class="'+(selfView===sv.id?"active":"")+'">'
+          +ICONS.self+'<span class="nav-label">'+sv.label+'</span></button>';
       }).join("")+'</div>';
     }
     if(v.id==="knowledge"&&currentView==="knowledge"){
-      html+='<div class="subnav">'+KNOWLEDGE_CATEGORIES.map(function(cat){
-        return '<button type="button" data-knowledge-cat="'+cat.id+'" class="'+(knowledgeCategory===cat.id?"active":"")+'">'
-          +cat.icon+'<span class="nav-label">'+esc(cat.label)+'</span></button>';
+      html+='<div class="subnav">'
+        +'<button type="button" data-knowledge-cat="" class="'+(!knowledgeCategory?"active":"")+'">'
+        +ICONS.knowledge+'<span class="nav-label">Tổng quan</span></button>'
+        +KNOWLEDGE_CATEGORIES.map(function(cat){
+        return '<button type="button" data-knowledge-cat="'+cat.id+'" class="'+(knowledgeCategory===cat.id?"active":"")+'" title="'+esc(cat.label)+'">'
+          +cat.icon+'<span class="nav-label">'+esc(cat.short||cat.label)+'</span></button>';
       }).join("")+'</div>';
     }
     return html;
@@ -1856,6 +1941,13 @@ nav.addEventListener("click",function(e){
     knowledgeCategory=ksub.getAttribute("data-knowledge-cat")||"";
     resetKnowledgeFilters(); openFileId=null;
     render();
+    document.getElementById("main").scrollTop=0;
+    return;
+  }
+  var selfSub=e.target.closest("[data-self-view]");
+  if(selfSub){
+    clearPendingFileContent();
+    currentView="self"; selfView=selfSub.getAttribute("data-self-view"); render();
     document.getElementById("main").scrollTop=0;
     return;
   }
@@ -1887,10 +1979,21 @@ function dayItems(dateISO){
   state.sessions.filter(function(s){return s.date===dateISO;}).forEach(function(s){
     items.push({time:s.time||"",title:"Dạy gia sư"+(s.student?" · "+s.student:""),type:"day"});
   });
+  (state.selfPlans||[]).forEach(function(plan){
+    if(plan.status==="Hoàn thành")return;
+    (plan.tasks||[]).forEach(function(t){
+      if(t.date===dateISO)items.push({time:t.time||"",title:"Tự học · "+plan.name+": "+t.title
+        +(t.done?" ✓":""),type:"self",planId:plan.id,kind:t.kind||"Buổi học"});
+    });
+    (plan.milestones||[]).forEach(function(m){
+      if(m.date===dateISO)items.push({time:m.time||"",title:"Mốc Tự học · "+plan.name+": "+m.title
+        +(m.done?" ✓":""),type:"self",planId:plan.id,kind:"Mốc"});
+    });
+  });
   items.sort(function(a,b){return a.time<b.time?-1:a.time>b.time?1:0;});
   return items;
 }
-var TYPE_LABEL={hoc:"Học",thi:"Thi",day:"Dạy gia sư",khac:"Khác"};
+var TYPE_LABEL={hoc:"Học",thi:"Thi",day:"Dạy gia sư",khac:"Khác",self:"Tự học"};
 
 
 /* ================= Dashboard trang chủ =================
@@ -1901,7 +2004,7 @@ var TYPE_LABEL={hoc:"Học",thi:"Thi",day:"Dạy gia sư",khac:"Khác"};
 var DASH_BLOCKS=[
  {id:"today",label:"Hôm nay"},{id:"upcoming",label:"Sắp tới"},
  {id:"deadlines",label:"Deadline sắp tới"},
- {id:"tasks",label:"Việc tuần này"},{id:"progress",label:"Tiến độ học tập"},
+ {id:"tasks",label:"Việc tuần này"},{id:"progress",label:"Tiến độ đại học"},{id:"self",label:"Tự học"},{id:"knowledge",label:"Kho tri thức"},
  {id:"tuition",label:"Học phí chưa thu"},{id:"finance",label:"Thu chi"},
  {id:"habits",label:"Thói quen hôm nay"}
 ];
@@ -1962,6 +2065,14 @@ function dashboardHTML(){
       if(x.date>=todayISO&&!(prefs.today&&x.date===todayISO))up.push({date:x.date,time:x.time||"",
         title:"Dạy gia sư"+(sessionStudentName(x)?" · "+sessionStudentName(x):""),
         type:"day",kind:"session",id:x.id});
+    });
+    (state.selfPlans||[]).forEach(function(plan){
+      if(plan.status==="Hoàn thành")return;
+      (plan.tasks||[]).concat(plan.milestones||[]).forEach(function(t){
+        if(t.date&&t.date>=todayISO&&!t.done&&!(prefs.today&&t.date===todayISO))
+          up.push({date:t.date,time:t.time||"",title:"Tự học · "+plan.name+": "+t.title,
+            type:"self",kind:"self",id:plan.id});
+      });
     });
     up.sort(function(a,b){return (a.date+a.time)<(b.date+b.time)?-1:1;});
     var upRows=up.slice(0,5).map(function(e){
@@ -2050,14 +2161,15 @@ function dashboardHTML(){
       currentCount=plannedTermCourses(cur.term).reduce(function(a,c){return a+(c.count||1);},0);
     }
     var pct=total?Math.max(0,Math.min(100,cumulative.credits/total*100)):0;
-    cards+='<section class="dash-card tint-green"><h3>Tiến độ <span class="accent">học tập</span>'
+    cards+='<section class="dash-card tint-green"><h3>Tiến độ <span class="accent">đại học</span>'
       +'<span class="chip chip-current">'+esc(currentTermNote())+'</span></h3>'
       +'<div class="dash-stats" style="margin-top:0">'
       +'<div class="dash-stat"><div class="ds-label">Đang học</div><div class="ds-val">'+currentCount+' môn</div></div>'
       +'<div class="dash-stat pink"><div class="ds-label">GPA tích lũy</div><div class="ds-val">'+fmt2(cumulative.gpa)+'</div></div>'
-      +'<div class="dash-stat"><div class="ds-label">Tín chỉ</div><div class="ds-val">'+fmtScore(cumulative.credits)+"/"+fmtScore(total)+'</div></div>'
+      +'<div class="dash-stat"><div class="ds-label">Tín chỉ</div><div class="ds-val">'+fmtScore(cumulative.credits)+"/"+totalCreditsLabel()+'</div></div>'
       +'</div>'
       +'<div class="progress-bar"><div class="progress-fill" style="width:'+pct+'%"></div></div>'
+      +'<div class="dash-sub" style="margin-top:6px">'+(total?fmtScore(Math.round(pct*10)/10)+"% tín chỉ":"Tổng tín chỉ: Chưa đặt")+'</div>'
       +(num(state.gpaTarget)!=null?'<div class="dash-sub" style="margin-top:7px">Mục tiêu GPA '+fmt2(num(state.gpaTarget))+'</div>':"")
       +'<div class="card-actions"><button type="button" class="mini-btn" data-act="dash-open" data-kind="study" data-id="overview">Mở Tổng quan</button></div>'
       +'</section>';
@@ -2137,6 +2249,51 @@ function dashboardHTML(){
         +'</section>';
     }
   }
+  if(prefs.self){
+    var running=(state.selfPlans||[]).filter(function(x){return x.status==="Đang chạy";});
+    if(!running.length){
+      cards+=dashCompact('Tự <span class="accent">học</span>',"tint-cream",
+        (state.selfPlans||[]).length?"Chưa có kế hoạch đang chạy":"Chưa có kế hoạch tự học");
+    }else{
+      var selfRows=running.slice(0,4).map(function(plan){
+        var pct=selfProgress(plan),next=selfNextTask(plan);
+        return '<button type="button" class="dash-row" data-act="self-open" data-id="'+esc(plan.id)+'">'
+          +'<span class="tag tag-green">'+esc(plan.kind||"Tự học")+'</span>'
+          +'<span class="grow">'+esc(plan.name)
+          +'<br><span class="dash-sub">'+pct+"%"+(next?" · Sắp tới: "+esc(next.title)+" · "+relativeDay(next.date)+" "+fmtDate(next.date):" · Chưa có việc sắp tới")+'</span>'
+          +'<span class="progress-bar" style="display:block"><span class="progress-fill" style="display:block;width:'+pct+'%"></span></span></span>'
+          +'<span class="si-go" style="color:var(--pink);font-weight:900">›</span></button>';
+      }).join("");
+      cards+='<section class="dash-card tint-green"><h3>Tự <span class="accent">học</span>'
+        +'<span class="chip chip-current">'+running.length+' đang chạy</span></h3>'+selfRows
+        +'<div class="card-actions"><button type="button" class="mini-btn" data-act="dash-open" data-kind="self" data-id="">Mở Tự học</button></div></section>';
+    }
+  }
+  if(prefs.knowledge){
+    var kItems=knowledgeItems();
+    var pinnedDocs=kItems.filter(function(i){return i.pinned;});
+    var newDocs=kItems.filter(function(i){return i.dateMs>0;})
+      .sort(function(a,b){return b.dateMs-a.dateMs;});
+    var docPick=[],seenDoc={};
+    pinnedDocs.concat(newDocs).forEach(function(i){
+      if(docPick.length<4&&!seenDoc[i.anchor]){seenDoc[i.anchor]=true;docPick.push(i);}
+    });
+    if(!docPick.length){
+      cards+=dashCompact('Kho <span class="accent">tri thức</span>',"tint-cream","Chưa có tài liệu ghim/mới");
+    }else{
+      cards+='<section class="dash-card tint-cream"><h3>Kho <span class="accent">tri thức</span>'
+        +'<span class="chip chip-current">Link: '+kItems.filter(function(i){return i.kind==="custom"||i.kind==="sheet";}).length
+        +' · Ghi chú: '+kItems.filter(function(i){return i.kind==="note";}).length+'</span></h3>'
+        +docPick.map(function(i){
+          return '<button type="button" class="dash-row" data-act="dash-open" data-kind="knowledge" data-id="'+esc(i.anchor)+'">'
+            +'<span class="tag '+(i.pinned?"tag-pink":"tag-green")+'">'+(i.pinned?"Đã ghim":"Mới thêm")+'</span>'
+            +'<span class="grow">'+esc(i.title)+'<br><span class="dash-sub">'+esc(i.typeLabel)
+            +(i.dateMs?" · "+esc(fmtDateTime(i.dateStr)):"")+'</span></span>'
+            +'<span class="si-go" style="color:var(--pink);font-weight:900">›</span></button>';
+        }).join("")
+        +'<div class="card-actions"><button type="button" class="mini-btn" data-act="dash-open" data-kind="knowledge" data-id="">Mở Kho tri thức</button></div></section>';
+    }
+  }
   var custom=dashCustomizing
     ?'<div class="dash-custom" role="group" aria-label="Ẩn hiện khối trang chủ">'
       +DASH_BLOCKS.map(function(b){
@@ -2175,7 +2332,10 @@ function weekCalendarHTML(){
     var dISO=iso(d), isToday=dISO===todayISO;
     var tasks=state.weekTasks.filter(function(t){return t.col===dISO;});
     var evs=dayItems(dISO).map(function(e){
-      return '<div class="event-chip ev-'+esc(e.type)+'">'+(e.time?'<span class="ev-time">'+esc(e.time)+'</span> · ':"")+esc(e.title)+'</div>';
+      var inner=(e.time?'<span class="ev-time">'+esc(e.time)+'</span> · ':"")+esc(e.title);
+      return e.planId
+        ?'<button type="button" class="event-chip self-chip ev-'+esc(e.type)+'" data-act="self-open" data-id="'+esc(e.planId)+'" title="Mở kế hoạch Tự học">'+inner+'</button>'
+        :'<div class="event-chip ev-'+esc(e.type)+'">'+inner+'</div>';
     }).join("");
     cols+='<section class="day-col '+tints[i]+(isToday?" today":"")+'">'
       +'<div class="day-script">'+DAY_SCRIPT[i]+'</div>'
@@ -2207,7 +2367,7 @@ function tasksHTML(tasks,col){
   }).join("");
 }
 function addRowHTML(col){
-  return '<form class="add-row" data-add-task="'+esc(col)+'"><input type="text" aria-label="Thêm việc" autocomplete="off"><button type="submit" aria-label="Thêm">+</button></form>';
+  return '<form class="add-row" data-add-task="'+esc(col)+'"><input type="text" placeholder="Thêm việc…" aria-label="Thêm việc" autocomplete="off"><button type="submit" aria-label="Thêm">+</button></form>';
 }
 function taskListHTML(tasks,col){
   return '<div class="task-list">'+tasksHTML(tasks,col)
@@ -2327,7 +2487,7 @@ document.getElementById("quickNoteList").addEventListener("click",function(e){
   }else if(act==="note-del"){
     var info=deleteInfo("note-del",id);
     askConfirm("Xoá "+info.label+"?",
-      info.name?"“"+info.name+"” sẽ bị xoá khỏi máy này.":"Mục này sẽ bị xoá khỏi máy này.",
+      "“"+info.name+"” sẽ mất ở cả nút nổi/Trang chủ và Kho tri thức.",
       "Xoá",function(){ performDelete("note-del",id); render(); });
   }
 });
@@ -2413,6 +2573,7 @@ function formDraftKey(form){
   if(id==="form-finance-recurring")return id+":"+(editingFinanceRecurring||"new");
   if(id==="form-deadline")return id+":"+(editing.deadline||"new");
   if(id==="form-knowledge")return id+":"+(editing.knowledge||"new");
+  if(id==="form-self-plan")return id+":"+(editingSelf||"new");
   if(id==="form-session")return id+":"+(tutorStudentId||"")+":"+(editing.session||"new");
   if(id==="form-topic")return id+":"+(tutorStudentId||"")+":"+(editing.topic||"new");
   if(id==="form-file")return id+":"+(tutorStudentId||"")+":"+(tutorTab||"")+":"+(editing.file||"new");
@@ -2929,8 +3090,11 @@ function curriculumRows(){
 }
 function totalProgrammeCredits(){
   var t=num(state.programme.totalCredits);
-  if(t&&t>0)return t;
-  return CURRICULUM_BLOCKS.reduce(function(a,b){return a+b.credits;},0);
+  return t&&t>0?t:0;
+}
+function totalCreditsLabel(){
+  var t=totalProgrammeCredits();
+  return t?fmtScore(t):"Chưa đặt";
 }
 
 /* Môn tự chọn chuyên sâu còn thiếu xếp vào kỳ 5–8 theo khung chương
@@ -2967,13 +3131,13 @@ function plannedTermCourses(term){
 
 var STUDY_NAV=[
  {id:"overview",label:"Tổng quan"},
- {id:"grades",label:"Điểm & GPA"},{id:"curriculum",label:"Chương trình đào tạo"},
- {id:"plan",label:"Kế hoạch đăng ký"},{id:"goal",label:"Mục tiêu GPA"}
+ {id:"grades",label:"Điểm & GPA"},{id:"curriculum",label:"Chương trình đào tạo",short:"Chương trình"},
+ {id:"plan",label:"Kế hoạch đăng ký",short:"Kế hoạch"},{id:"goal",label:"Mục tiêu GPA"}
 ];
 var studyView="overview";
 var openSubject=null;
 function studyChips(){
-  return '<nav class="study-chips" aria-label="Mục con của Học tập">'
+  return '<nav class="study-chips" aria-label="Mục con của Đại học">'
     +STUDY_NAV.map(function(v){
       return '<button type="button" data-act="study-view" data-view="'+v.id+'" class="'+(studyView===v.id?"active":"")+'">'+v.label+'</button>';
     }).join("")+'</nav>';
@@ -3074,12 +3238,12 @@ function renderOverview(){
     +'<div class="donut-wrap">'+donutSVG(cumulative.credits,total)
     +'<div class="donut-legend">'
     +'<span><span class="sw" style="background:#73986F"></span>Đã tích lũy</span>'
-    +'<span><span class="sw" style="background:#EED4DB"></span>Còn lại: '+fmtScore(Math.max(0,total-cumulative.credits))+' TC</span>'
+    +'<span><span class="sw" style="background:#EED4DB"></span>'+(total?"Còn lại: "+fmtScore(Math.max(0,total-cumulative.credits))+" TC":"Tổng tín chỉ: Chưa đặt")+'</span>'
     +'</div></div></section>'
     +'<div class="stat-grid" style="margin-top:18px">'
     +statCard("Môn đã học",String(counts.completed),"")
     +statCard("Môn đang học",String(counts.current),currentTermNote(),"pink")
-    +statCard("Môn chưa học",String(counts.upcoming),"","cream")
+    +statCard("Môn chưa có điểm",String(counts.upcoming),counts.upcoming?"Gồm môn sắp học/kế hoạch":"Chưa còn môn nào thiếu điểm","cream")
     +'</div>'
     +(groups.length?'<section class="panel"><h3>Tín chỉ theo <span class="accent">năm và học kỳ</span></h3>'
       +'<div class="chart-box">'+barChartSVG(groups)+'</div>'
@@ -3119,7 +3283,7 @@ function subjectDetailHTML(s){
       +'<td class="num">'+fmt2(c.grade4)+" · "+letterOfGrade4(c.grade4)+'</td></tr>'
       +'</tbody></table></div>'
       +(s.componentNote?'<p style="font-weight:700;color:var(--ink-soft);margin:10px 0 0">'+esc(s.componentNote)+'</p>':"")
-      +'</div>';
+      +linkedDocsHTML("subject",s.id)+'</div>';
   }
   var rows=[
     ["Chuyên cần","10%",c.attendance,c.attendance],
@@ -3136,7 +3300,7 @@ function subjectDetailHTML(s){
     +'<td class="num">'+fmt2(subjectGrade4(s))+" · "+letterOfGrade4(subjectGrade4(s))+'</td></tr></tfoot></table></div>'
     +(need!=null?'<div class="need-a">Điểm thi sau làm tròn cần để đạt A: '+fmtScore(need)+'</div>':"")
     +(s.componentNote?'<p style="font-weight:700;color:var(--ink-soft);margin:10px 0 0">'+esc(s.componentNote)+'</p>':"")
-    +'</div>';
+    +linkedDocsHTML("subject",s.id)+'</div>';
 }
 function subjectFormHTML(ed){
   var semesters=[];
@@ -3250,16 +3414,16 @@ function renderCurriculum(){
   var html='<section class="panel" style="margin-top:0"><h3>Chương trình <span class="accent">đào tạo</span></h3>'
     +'<form id="form-programme"><div class="form-grid">'
     +'<label class="wide">Chương trình đào tạo<input name="name" value="'+esc(state.programme.name)+'"></label>'
-    +'<label>Tổng tín chỉ<input name="totalCredits" type="number" min="0" step="1" value="'+esc(state.programme.totalCredits)+'"></label>'
+    +'<label>Tổng tín chỉ<input name="totalCredits" type="number" min="0" step="1" value="'+esc(num(state.programme.totalCredits)>0?state.programme.totalCredits:"")+'" placeholder="Chưa đặt"></label>'
     +'<label class="wide">Link chương trình đào tạo<input name="link" type="url" value="'+esc(state.programme.link)+'"></label>'
     +'<label class="wide">Lưu ý<textarea name="note" rows="2">'+esc(state.programme.note)+'</textarea></label>'
     +'</div><div class="form-actions" style="margin-top:14px"><button class="btn btn-green" type="submit">Lưu</button>'
     +(safeHttps(state.programme.link)?'<a class="btn btn-pink" href="'+esc(safeHttps(state.programme.link))+'" target="_blank" rel="noopener">Mở chương trình đào tạo</a>':"")
     +'</div></form>'
     +'<div style="margin-top:18px"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-weight:800">'
-    +'<span>Đã tích lũy '+fmtScore(cumulative.credits)+" / "+fmtScore(total)+' tín chỉ</span><span>'+fmtScore(Math.round(pct*10)/10)+'%</span></div>'
+    +'<span>Đã tích lũy '+fmtScore(cumulative.credits)+" / "+totalCreditsLabel()+' tín chỉ</span><span>'+(total?fmtScore(Math.round(pct*10)/10)+"%":"Chưa đặt tổng")+'</span></div>'
     +'<div class="progress-bar"><div class="progress-fill" style="width:'+pct+'%"></div></div></div>'
-    +(listed!==total?'<p style="font-weight:700;color:var(--ink-soft);margin:12px 0 0">Khối: '+listed+' TC · Tổng: '+fmtScore(total)+' TC</p>':"")
+    +(listed!==total?'<p style="font-weight:700;color:var(--ink-soft);margin:12px 0 0">Khối: '+listed+' TC · Tổng: '+totalCreditsLabel()+' TC</p>':"")
     +'</section>';
   CURRICULUM_BLOCKS.forEach(function(block){
     var blockRows=rows.filter(function(r){return r.course.blockId===block.id;});
@@ -3428,11 +3592,13 @@ function renderPlan(){
     +'<div class="stat-grid">'
     +statCard("Còn phải đăng ký",fmtScore(planCredits)+" TC","Kỳ 5 tới kỳ 8 · "+currentTermNote())
     +statCard("Tự chọn còn thiếu",Math.max(0,needed-chosen.length)+" môn",
-      chosen.length?"Đã tick "+chosen.length+"/"+needed+" môn cần chọn"
-        :"Khối chuyên sâu chọn 10 trong 15","pink")
-    +statCard("Đã tick tự chọn",chosen.length+"/"+needed+" môn",full&&needed?"Đủ rồi":"Chưa chọn sẵn môn nào","cream")
+      needed-chosen.length<=0?"Đã chọn đủ "+needed+"/"+needed+" môn"
+        :(chosen.length?"Đã tick "+chosen.length+"/"+needed+" môn cần chọn"
+        :"Chưa tick môn nào · khối chuyên sâu chọn 10 trong 15"),"pink")
+    +statCard("Đã tick tự chọn",chosen.length+"/"+needed+" môn",full&&needed?"Đủ rồi":(chosen.length?"Còn thiếu "+(needed-chosen.length)+" môn":"Chưa chọn sẵn môn nào"),"cream")
     +statCard("Phần còn lại cần trung bình",needAvg==null?"—":fmt2(needAvg),target==null?"Chưa đặt mục tiêu GPA":"Để tới GPA "+fmt2(target))
     +'</div></section>'
+    +'<div class="form-actions" style="margin:14px 0 0"><button type="button" class="btn btn-pink" data-act="plan-add">+ Thêm môn vào kế hoạch</button></div>'
     +(termsHtml?'<div class="plan-terms">'+termsHtml+'</div>':"")
     +'<section class="panel"><h3>Tự chọn chuyên sâu: <span class="accent">tick '+needed+' môn</span></h3>'
     +(matchedElectives.length?'<p style="font-weight:700;color:var(--ink-soft);margin:0 0 6px">Đã có trong bảng điểm: '
@@ -3473,15 +3639,15 @@ function renderGoalGpa(){
     +TARGET_KINDS.map(function(k){return '<option value="'+k.value+'"'+(state.targetKind===k.value?" selected":"")+'>'+k.label+'</option>';}).join("")
     +'</select></label>'
     +'<label>GPA mục tiêu (hệ 4)<input name="gpaTarget" type="number" min="0" max="4" step="0.01" value="'+esc(state.gpaTarget)+'"></label>'
-    +'<label>Tổng tín chỉ toàn khóa<input name="totalCredits" type="number" min="0" step="1" value="'+esc(state.programme.totalCredits)+'"></label>'
+    +'<label>Tổng tín chỉ toàn khóa<input name="totalCredits" type="number" min="0" step="1" value="'+esc(num(state.programme.totalCredits)>0?state.programme.totalCredits:"")+'" placeholder="Chưa đặt"></label>'
     +'</div><div class="form-actions" style="margin-top:14px"><button class="btn btn-green" type="submit">Lưu mục tiêu</button></div></form>'
     +'<div class="stat-grid" style="margin-top:18px">'
     +statCard("GPA tích lũy hiện tại",fmt2(cumulative.gpa),cumulative.gpa==null?"Chưa có điểm":bandOf(cumulative.gpa).label)
     +statCard("Đã tính điểm",fmtScore(cumulative.credits)+" TC",cumulative.count+" môn tính GPA","pink")
-    +statCard("Còn lại",fmtScore(remaining)+" TC","Trên tổng "+fmtScore(total)+" TC","cream")
+    +statCard("Còn lại",total?fmtScore(remaining)+" TC":"Chưa đặt","Trên tổng "+totalCreditsLabel()+" TC","cream")
     +statCard("Phần còn lại cần trung bình",need==null?"—":fmt2(need),need==null?"":need>4?"Vượt thang 4.00":"Quanh mức "+bandOf(Math.min(4,Math.max(0,need))).label)
     +'</div>'
-    +'<div style="margin-top:18px"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-weight:800"><span>Tiến độ tín chỉ</span><span>'+fmtScore(Math.round(creditPct*10)/10)+'%</span></div>'
+    +'<div style="margin-top:18px"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-weight:800"><span>Tiến độ tín chỉ</span><span>'+(total?fmtScore(Math.round(creditPct*10)/10)+"%":"Chưa đặt tổng")+'</span></div>'
     +'<div class="progress-bar"><div class="progress-fill" style="width:'+creditPct+'%"></div></div></div>'
     +(target?'<div style="margin-top:14px"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-weight:800"><span>Tiến độ điểm so với mục tiêu</span><span>'+fmtScore(Math.round(pointPct*10)/10)+'%</span></div>'
       +'<div class="progress-bar"><div class="progress-fill" style="width:'+pointPct+'%"></div></div></div>':"")
@@ -3506,7 +3672,7 @@ function donutSVG(done,total){
     +'<circle cx="110" cy="110" r="'+r+'" fill="none" stroke="#EED4DB" stroke-width="30"/>'
     +'<circle cx="110" cy="110" r="'+r+'" fill="none" stroke="#73986F" stroke-width="30" stroke-linecap="round"'
     +' stroke-dasharray="'+(frac*c).toFixed(1)+" "+c.toFixed(1)+'" transform="rotate(-90 110 110)"/>'
-    +'<text x="110" y="104" text-anchor="middle" font-size="30" font-weight="900" fill="#2D4839">'+fmtScore(done)+"/"+fmtScore(total)+'</text>'
+    +'<text x="110" y="104" text-anchor="middle" font-size="30" font-weight="900" fill="#2D4839">'+fmtScore(done)+"/"+(total?fmtScore(total):"Chưa đặt")+'</text>'
     +'<text x="110" y="132" text-anchor="middle" font-size="15" font-weight="700" fill="#5C7263">tín chỉ · '+fmtScore(Math.round(frac*1000)/10)+'%</text></svg>';
 }
 function barChartSVG(groups){
@@ -3728,6 +3894,7 @@ function studentFormHTML(st){
     +'<label>Môn học<input name="subject" value="'+esc(st?st.subject:"")+'"></label>'
     +'<label>Lớp<input name="classLabel" value="'+esc(st?st.classLabel:"")+'"></label>'
     +'<label>Mục tiêu<input name="goal" value="'+esc(st?st.goal:"")+'"></label>'
+    +'<label>Số điện thoại<input name="phone" type="tel" value="'+esc(st?st.phone||"":"")+'"></label>'
     +'<label>Học phí mỗi buổi (đ)<input name="fee" type="number" min="0" step="1000" value="'+esc(st?st.fee:"")+'"></label>'
     +'</div><div class="form-actions" style="margin-top:14px">'
     +'<button class="btn btn-green" type="submit">'+(st?"Lưu thông tin":"Tạo học sinh")+'</button>'
@@ -3874,7 +4041,8 @@ function renderScheduleTab(student){
     }).join(""):'<p class="tutor-cal-empty">Ngày này chưa có buổi học nào.</p>')
     +'</div></div></section>';
   var ed=editing.session?sessions.find(function(s){return s.id===editing.session;}):null;
-  html+='<section class="panel"><h3>'+(ed?"Sửa buổi học":"Thêm buổi học")+'</h3>'
+  html+='<div class="form-actions" style="margin-top:16px"><button type="button" class="btn btn-pink" data-act="session-add">+ Thêm buổi học</button></div>'
+    +'<section class="panel"><h3>'+(ed?"Sửa buổi học":"Thêm buổi học")+'</h3>'
     +'<form id="form-session"><div class="form-grid">'
     +'<label>Ngày<input name="date" type="date" required value="'+esc(ed?ed.date:todayISO)+'"></label>'
     +'<label>Giờ bắt đầu<input name="time" type="time" value="'+esc(ed?ed.time:"")+'"></label>'
@@ -4772,7 +4940,7 @@ function financeRowHTML(e){
     +(isTransfer?"":(isIn?"+":"−"))+fmtMoney(e.amount)+'</span>'
     +(e.source==="manual"
       ?'<span class="card-actions" style="margin-top:0">'
-        +'<button type="button" class="mini-btn" data-act="tx-reuse" data-id="'+esc(e.id)+'">Dùng lại</button>'
+        +'<button type="button" class="mini-btn" data-act="tx-reuse" data-id="'+esc(e.id)+'">Sao chép khoản này</button>'
         +'<button type="button" class="mini-btn" data-act="transaction-edit" data-id="'+esc(e.id)+'">Sửa</button>'
         +'<button type="button" class="mini-btn danger" data-act="transaction-del" data-id="'+esc(e.id)+'">Xoá</button></span>'
       :(e.studentId?'<span class="card-actions" style="margin-top:0"><button type="button" class="mini-btn" data-act="dash-open" data-kind="tuition" data-id="'+esc(e.studentId)+'">Mở hóa đơn</button></span>':""))
@@ -4831,7 +4999,7 @@ function financeOverviewHTML(){
     +statCard("Số dư tài khoản",fmtMoney(accountTotal),
       "Tích lũy thu − chi: "+fmtMoney(allTotals.balance))
     +'</div></section>'
-    +(recentReuse.length?'<section class="panel"><h3>Dùng lại <span class="accent">gần đây</span></h3>'
+    +(recentReuse.length?'<section class="panel"><h3>Sao chép <span class="accent">khoản này</span></h3>'
       +'<div class="recent-chips">'+recentReuse.map(function(e){
         return '<button type="button" class="recent-chip" data-act="tx-reuse" data-id="'+esc(e.id)+'">'
           +esc(e.note||e.category)+' <span class="rc-amt">'
@@ -5405,7 +5573,7 @@ function txRenderRecent(){
   var wrap=txEl("txRecentWrap");
   var recent=txState.editingId?[]:financeRecentTransactions(5);
   if(!recent.length){wrap.innerHTML="";return;}
-  wrap.innerHTML='<div class="tx-label">Dùng lại gần đây</div>'
+  wrap.innerHTML='<div class="tx-label">Sao chép khoản này</div>'
     +'<div class="recent-chips" style="margin-bottom:16px">'
     +recent.map(function(e){
       return '<button type="button" class="recent-chip" data-tx-recent="'+esc(e.id)+'">'
@@ -5859,7 +6027,8 @@ function deadlinePanelHTML(){
       +'<button type="button" class="mini-btn" data-act="deadline-edit" data-id="'+esc(d.id)+'">Sửa</button>'
       +'<button type="button" class="mini-btn danger" data-act="deadline-del" data-id="'+esc(d.id)+'">Xoá</button></span></div>';
   }).join("");
-  return '<section class="panel"><h3>Deadline <span class="accent">bài tập, đồ án</span></h3>'
+  return '<section class="panel"><h3 style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">Deadline <span class="accent">bài tập, đồ án</span>'
+    +'<span style="margin-left:auto"><button type="button" class="btn btn-pink" data-act="deadline-add">+ Thêm deadline</button></span></h3>'
     +(rows||emptyHTML("Chưa có deadline nào","peek"))
     +'<h3 style="margin-top:18px">'+(ed?"Sửa deadline":"Thêm deadline")+'</h3>'
     +'<form id="form-deadline"><div class="form-grid">'
@@ -5995,7 +6164,12 @@ function renderSchedule(){
       +'<button class="mini-btn danger" type="button" data-act="habit-del" data-id="'+esc(h.id)+'">Xoá</button></div>';
   }).join("");
   var edHabit=editing.habit?state.habits.find(function(h){return h.id===editing.habit;}):null;
-  return headHTML('Lịch <span class="accent">trình</span>')
+  return '<div class="view-head"><h2>Lịch <span class="accent">trình</span></h2>'
+    +'<span style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap">'
+    +'<button type="button" class="btn btn-green" data-act="event-add">+ Thêm lịch</button>'
+    +'<button type="button" class="btn btn-pink" data-act="habit-add">+ Thêm thói quen</button>'
+    +'<button type="button" class="btn btn-soft" data-act="deadline-add">+ Thêm deadline</button></span>'
+    +'<span class="head-cat">'+catSVG("peek")+'</span></div>'
     +weekCalendarHTML()
     +renderMonth()
     +deadlinePanelHTML()
@@ -6029,6 +6203,262 @@ function renderSchedule(){
 }
 
 
+
+/* ================= Tự học =================
+   Kế hoạch ngắn hạn (IELTS, nhạc cụ, kỹ năng) để trống mặc định, không
+   tự điền mẫu. Buổi học/việc/deadline/thói quen/mốc nằm trong kế hoạch
+   gốc và hiện ở Lịch trình + Trang chủ qua dayItems/dashboard, sửa ở
+   gốc là nơi liên kết cập nhật theo. Tài liệu Kho gắn bằng
+   linkedType="self"+linkedId trên chính thẻ link. */
+var SELF_NAV=[
+ {id:"overview",label:"Tổng quan"},{id:"running",label:"Đang chạy"},
+ {id:"done",label:"Đã hoàn thành"}
+];
+var selfView="overview";
+var editingSelf=null; /* null | "new" | id */
+var selfFocus=null;
+function selfPlanById(id){
+  return (state.selfPlans||[]).find(function(x){return x.id===id;})||null;
+}
+function selfProgress(plan){
+  var rows=(plan.milestones||[]).concat(plan.tasks||[]);
+  if(rows.length){
+    var done=rows.filter(function(x){return x.done;}).length;
+    return Math.round(done/rows.length*100);
+  }
+  var p=num(plan.progress);
+  return p==null?0:Math.max(0,Math.min(100,Math.round(p)));
+}
+function selfNextTask(plan){
+  var rows=(plan.tasks||[]).concat(plan.milestones||[])
+    .filter(function(x){return x.date&&x.date>=todayISO&&!x.done;})
+    .sort(function(a,b){return ((a.date+(a.time||""))<(b.date+(b.time||""))?-1:1);});
+  return rows[0]||null;
+}
+function linkedDocsHTML(type,id){
+  var docs=(state.knowledgeLinks||[]).filter(function(l){
+    return l.linkedType===type&&l.linkedId===id;});
+  if(!docs.length)return "";
+  return '<div style="margin-top:10px"><b>Tài liệu liên quan:</b> '
+    +docs.map(function(l){
+      var url=safeHttps(l.url);
+      return url
+        ?'<a class="chip chip-current self-doc-chip" href="'+esc(url)+'" target="_blank" rel="noopener">'+esc(l.title)+'</a>'
+        :'<span class="chip chip-current self-doc-chip">'+esc(l.title)+'</span>';
+    }).join("")+'</div>';
+}
+function selfRowsText(rows,withKind){
+  return (rows||[]).map(function(r){
+    return [r.title,r.date,r.time,withKind?(r.kind||"Buổi học"):""]
+      .filter(function(x,i){return i<2||x;}).join(" | ");
+  }).join("\n");
+}
+function selfParseRows(text,oldRows,withKind){
+  var old=oldRows||[];
+  return String(text||"").split(/\n/).map(function(line){
+    var parts=line.split("|").map(function(x){return x.trim();});
+    if(!parts[0])return null;
+    var date=/^\d{4}-\d{2}-\d{2}$/.test(parts[1]||"")?parts[1]:"";
+    var time=validTime(parts[2])?parts[2]:"";
+    var kind=["Buổi học","Việc cần làm","Deadline","Thói quen"].indexOf(parts[3])>=0
+      ?parts[3]:"Buổi học";
+    var prev=old.find(function(x){
+      return plainText(x.title)===plainText(parts[0])&&(x.date||"")===date;});
+    var row={id:prev?prev.id:uid(),title:parts[0],date:date,time:time,
+      done:prev?!!prev.done:false};
+    if(withKind)row.kind=kind;
+    return row;
+  }).filter(Boolean);
+}
+function selfPlanCardHTML(plan){
+  var pct=selfProgress(plan),next=selfNextTask(plan);
+  var statusCls=plan.status==="Hoàn thành"?"chip-done"
+    :(plan.status==="Tạm dừng"?"chip-pink":"chip-current");
+  var extra="";
+  if(plan.kind==="IELTS"||plan.ieltsTarget||plan.ieltsExamDate){
+    extra+='<div class="self-meta">IELTS: band '
+      +esc(plan.ieltsCurrent||"—")+" → "+esc(plan.ieltsTarget||"—")
+      +(plan.ieltsExamDate?" · thi "+fmtDate(plan.ieltsExamDate):"")
+      +'<br>Nghe '+esc(plan.skillListening||"—")+" · Đọc "+esc(plan.skillReading||"—")
+      +" · Viết "+esc(plan.skillWriting||"—")+" · Nói "+esc(plan.skillSpeaking||"—")+'</div>';
+  }
+  if(plan.kind==="Nhạc cụ"||plan.musicPiece||plan.musicTechnique){
+    extra+='<div class="self-meta">'
+      +esc([plan.musicPiece?"Bài: "+plan.musicPiece:"",
+        plan.musicTechnique?"Kỹ thuật: "+plan.musicTechnique:"",
+        plan.musicMinutes?plan.musicMinutes+" phút/buổi":""].filter(Boolean).join(" · "))
+      +'</div>';
+  }
+  function rowHTML(r,kind){
+    return '<div class="self-row"><button type="button" class="tick'+(r.done?" done":"")
+      +'" data-act="self-row-toggle" data-plan="'+esc(plan.id)+'" data-kind="'+kind
+      +'" data-id="'+esc(r.id)+'" aria-pressed="'+!!r.done+'" aria-label="Đánh dấu xong '
+      +esc(r.title)+'">'+(r.done?"✓":"")+'</button>'
+      +'<span class="grow"'+(r.done?' style="text-decoration:line-through"':"")+'>'
+      +esc(r.title)
+      +'<br><span class="dash-sub">'+esc([kind==="tasks"?(r.kind||"Buổi học"):"Mốc",
+        r.date?relativeDay(r.date)+" · "+fmtDate(r.date):"Chưa có ngày",r.time]
+        .filter(Boolean).join(" · "))+'</span></span></div>';
+  }
+  var milestones=(plan.milestones||[]).slice()
+    .sort(function(a,b){return (a.date||"9999")<(b.date||"9999")?-1:1;});
+  var tasks=(plan.tasks||[]).slice()
+    .sort(function(a,b){return ((a.date||"9999")+(a.time||""))<((b.date||"9999")+(b.time||""))?-1:1;});
+  var docs=(state.knowledgeLinks||[]).filter(function(l){
+    return l.linkedType==="self"&&l.linkedId===plan.id;});
+  var attachable=(state.knowledgeLinks||[]).filter(function(l){
+    return !(l.linkedType==="self"&&l.linkedId===plan.id);});
+  return '<article class="self-card" data-anchor="self-'+esc(plan.id)+'">'
+    +'<div style="display:flex;gap:8px;align-items:flex-start;flex-wrap:wrap">'
+    +'<h3 style="flex:1;min-width:160px">'+esc(plan.name)+'</h3>'
+    +'<span class="chip chip-current">'+esc(plan.kind||"Kỹ năng")+'</span>'
+    +'<span class="chip '+statusCls+'">'+esc(plan.status)+'</span></div>'
+    +(plan.goal?'<div class="self-meta" style="margin-top:6px"><b>Mục tiêu:</b> '+esc(plan.goal)+'</div>':"")
+    +'<div class="self-meta">'
+    +esc([plan.startDate?"Bắt đầu "+fmtDate(plan.startDate):"",
+      plan.endDate?"Kết thúc "+fmtDate(plan.endDate):"",
+      plan.weeklyTarget?"Mỗi tuần: "+plan.weeklyTarget+" "+(plan.weeklyUnit||"buổi"):""]
+      .filter(Boolean).join(" · ")||"Chưa đặt ngày/mục tiêu tuần")+'</div>'
+    +extra
+    +'<div style="display:flex;justify-content:space-between;gap:10px;margin-top:10px"><b>Tiến độ</b>'
+    +'<span class="progress-label">'+pct+'%</span></div>'
+    +'<div class="progress-bar" style="margin-top:4px"><div class="progress-fill" style="width:'+pct+'%"></div></div>'
+    +(next?'<div class="self-meta" style="margin-top:8px">Sắp tới: <b>'+esc(next.title)+'</b> · '
+      +relativeDay(next.date)+" "+fmtDate(next.date)+(next.time?" "+esc(next.time):"")+'</div>'
+      :'<div class="self-meta" style="margin-top:8px">Chưa có việc sắp tới</div>')
+    +(milestones.length?'<h4 style="margin:14px 0 4px;color:var(--green-2)">Mốc cần đạt</h4>'
+      +'<div class="scroll-list" style="max-height:220px">'
+      +milestones.map(function(r){return rowHTML(r,"milestones");}).join("")+'</div>':"")
+    +(tasks.length?'<h4 style="margin:14px 0 4px;color:var(--green-2)">Buổi học / việc cần làm</h4>'
+      +'<div class="scroll-list" style="max-height:260px">'
+      +tasks.map(function(r){return rowHTML(r,"tasks");}).join("")+'</div>':"")
+    +(plan.notes?'<div class="self-meta" style="margin-top:10px;white-space:pre-wrap">'+esc(plan.notes)+'</div>':"")
+    +'<div style="margin-top:12px"><b>Tài liệu Kho tri thức</b><br>'
+    +(docs.length?docs.map(function(l){
+        var url=safeHttps(l.url);
+        return '<span class="chip chip-current self-doc-chip">'
+          +(url?'<a href="'+esc(url)+'" target="_blank" rel="noopener" style="color:inherit">'+esc(l.title)+'</a>':esc(l.title))
+          +'<button type="button" data-act="self-unlink-doc" data-id="'+esc(l.id)
+          +'" aria-label="Bỏ gắn '+esc(l.title)+'" style="border:0;background:transparent;font-weight:900;padding:0">×</button></span>';
+      }).join(""):'<span class="dash-sub">Chưa gắn tài liệu nào</span>')
+    +(attachable.length?'<div style="display:flex;gap:8px;margin-top:8px"><select id="self-doc-'+esc(plan.id)
+      +'" aria-label="Chọn tài liệu gắn vào '+esc(plan.name)+'">'
+      +attachable.map(function(l){return '<option value="'+esc(l.id)+'">'+esc(l.title)+'</option>';}).join("")
+      +'</select><button type="button" class="mini-btn solid" data-act="self-attach-doc" data-id="'
+      +esc(plan.id)+'">Gắn</button></div>':"")
+    +'</div>'
+    +'<div class="card-actions"><button type="button" class="mini-btn solid" data-act="self-edit" data-id="'
+    +esc(plan.id)+'">Sửa kế hoạch</button>'
+    +'<button type="button" class="mini-btn danger" data-act="self-del" data-id="'
+    +esc(plan.id)+'">Xoá</button></div></article>';
+}
+function selfPlanFormHTML(){
+  if(!editingSelf)return "";
+  var plan=editingSelf==="new"?null:selfPlanById(editingSelf);
+  if(editingSelf!=="new"&&!plan){editingSelf=null;return "";}
+  var v=function(k){return esc(plan?plan[k]||"":"");};
+  var kind=plan?plan.kind:"Kỹ năng";
+  function opt(val,label,cur){
+    return '<option value="'+esc(val)+'"'+(cur===val?" selected":"")+'>'+esc(label)+'</option>';
+  }
+  return '<div class="modal-form-backdrop" data-self-modal><section class="panel modal-form-card" role="dialog" aria-modal="true" aria-label="'
+    +(plan?"Sửa kế hoạch Tự học":"Thêm kế hoạch Tự học")+'">'
+    +'<button type="button" class="btn-icon modal-form-close" data-act="self-cancel" aria-label="Đóng">×</button>'
+    +'<h3>'+(plan?"Sửa kế hoạch Tự học":"Thêm kế hoạch Tự học")+'</h3>'
+    +'<form id="form-self-plan"><div class="form-grid">'
+    +'<label class="wide">Tên kế hoạch<input name="name" required value="'+v("name")+'"></label>'
+    +'<label>Loại<select name="kind" data-change="self-kind">'
+    +["IELTS","Nhạc cụ","Kỹ năng","Khác"].map(function(k){return opt(k,k,kind);}).join("")
+    +'</select></label>'
+    +'<label>Trạng thái<select name="status">'
+    +["Đang chạy","Tạm dừng","Hoàn thành"].map(function(k){
+      return opt(k,k,plan?plan.status:"Đang chạy");}).join("")+'</select></label>'
+    +'<label class="wide">Mục tiêu<input name="goal" value="'+v("goal")+'"></label>'
+    +'<label>Ngày bắt đầu<input name="startDate" type="date" value="'+v("startDate")+'"></label>'
+    +'<label>Ngày kết thúc<input name="endDate" type="date" value="'+v("endDate")+'"></label>'
+    +'<label>Mục tiêu mỗi tuần<input name="weeklyTarget" type="number" min="0" step="1" value="'+v("weeklyTarget")+'"></label>'
+    +'<label>Đơn vị<select name="weeklyUnit">'
+    +opt("buổi","buổi/tuần",plan?plan.weeklyUnit:"buổi")
+    +opt("phút","phút/tuần",plan?plan.weeklyUnit:"buổi")+'</select></label>'
+    +'<label>Tiến độ % (nếu chưa có mốc/việc)<input name="progress" type="number" min="0" max="100" step="1" value="'+v("progress")+'"></label>'
+    +'</div>'
+    +'<details class="self-extra" data-self-extra="IELTS"'+(kind==="IELTS"?" open":"")+'>'
+    +'<summary>IELTS: band, ngày thi, bốn kỹ năng</summary><div class="form-grid" style="margin-top:10px">'
+    +'<label>Band hiện tại<input name="ieltsCurrent" type="number" min="0" max="9" step="0.5" value="'+v("ieltsCurrent")+'"></label>'
+    +'<label>Band mục tiêu<input name="ieltsTarget" type="number" min="0" max="9" step="0.5" value="'+v("ieltsTarget")+'"></label>'
+    +'<label>Ngày thi<input name="ieltsExamDate" type="date" value="'+v("ieltsExamDate")+'"></label>'
+    +'<label>Nghe (Listening)<input name="skillListening" value="'+v("skillListening")+'"></label>'
+    +'<label>Đọc (Reading)<input name="skillReading" value="'+v("skillReading")+'"></label>'
+    +'<label>Viết (Writing)<input name="skillWriting" value="'+v("skillWriting")+'"></label>'
+    +'<label>Nói (Speaking)<input name="skillSpeaking" value="'+v("skillSpeaking")+'"></label>'
+    +'</div></details>'
+    +'<details class="self-extra" data-self-extra="Nhạc cụ"'+(kind==="Nhạc cụ"?" open":"")+'>'
+    +'<summary>Nhạc cụ: bài/kỹ thuật, phút luyện</summary><div class="form-grid" style="margin-top:10px">'
+    +'<label>Bài muốn đạt<input name="musicPiece" value="'+v("musicPiece")+'"></label>'
+    +'<label>Kỹ thuật muốn đạt<input name="musicTechnique" value="'+v("musicTechnique")+'"></label>'
+    +'<label>Phút luyện mỗi buổi<input name="musicMinutes" type="number" min="0" step="5" value="'+v("musicMinutes")+'"></label>'
+    +'</div></details>'
+    +'<div class="form-grid" style="margin-top:12px">'
+    +'<label class="wide">Mốc cần đạt (mỗi dòng: tên | ngày | giờ)<textarea name="milestonesText" rows="3">'
+    +esc(selfRowsText(plan?plan.milestones:[],false))+'</textarea></label>'
+    +'<label class="wide">Buổi học / việc / deadline / thói quen (mỗi dòng: tên | ngày | giờ | loại)<textarea name="tasksText" rows="4" placeholder="Luyện sáo | 2027-01-05 | 21:00 | Buổi học">'
+    +esc(selfRowsText(plan?plan.tasks:[],true))+'</textarea></label>'
+    +'<label class="wide">Ghi chú<textarea name="notes" rows="2">'+v("notes")+'</textarea></label>'
+    +'</div><div class="form-actions" style="margin-top:14px">'
+    +'<button class="btn btn-green" type="submit">'+(plan?"Lưu thay đổi":"Thêm kế hoạch")+'</button>'
+    +'<button class="btn btn-soft" type="button" data-act="self-cancel">Huỷ</button>'
+    +'</div></form></section></div>';
+}
+function renderSelf(){
+  if(!SELF_NAV.some(function(x){return x.id===selfView;}))selfView="overview";
+  var plans=(state.selfPlans||[]).slice();
+  var running=plans.filter(function(x){return x.status==="Đang chạy";});
+  var paused=plans.filter(function(x){return x.status==="Tạm dừng";});
+  var done=plans.filter(function(x){return x.status==="Hoàn thành";});
+  var upcoming=0;
+  plans.forEach(function(plan){
+    if(plan.status==="Hoàn thành")return;
+    (plan.tasks||[]).concat(plan.milestones||[]).forEach(function(t){
+      if(t.date&&t.date>=todayISO&&!t.done)upcoming++;
+    });
+  });
+  var head='<div class="view-head"><h2>Tự <span class="accent">học</span></h2>'
+    +'<nav class="study-chips" aria-label="Mục con của Tự học" style="margin:0">'
+    +SELF_NAV.map(function(x){
+      return '<button type="button" data-act="self-view" data-view="'+x.id+'" class="'
+        +(selfView===x.id?"active":"")+'">'+x.label+'</button>';
+    }).join("")+'</nav>'
+    +'<span style="margin-left:auto"><button type="button" class="btn btn-pink" data-act="self-add">+ Thêm kế hoạch</button></span>'
+    +'<span class="head-cat">'+catSVG("peek")+'</span></div>';
+  if(!plans.length){
+    return head+'<section class="panel" style="margin-top:0;text-align:center">'
+      +emptyHTML("Chưa có kế hoạch tự học nào","peek")
+      +'<button type="button" class="btn btn-pink" data-act="self-add">+ Thêm kế hoạch đầu tiên</button>'
+      +'</section>'+selfPlanFormHTML();
+  }
+  var stats='<div class="stat-grid" style="margin-top:0">'
+    +statCard("Đang chạy",String(running.length),running.length?"Kế hoạch đang chạy":"Chưa có kế hoạch đang chạy")
+    +statCard("Tạm dừng",String(paused.length),paused.length?"Đang tạm dừng":"Không có kế hoạch tạm dừng","cream")
+    +statCard("Đã hoàn thành",String(done.length),done.length?"Đã xong":"Chưa hoàn thành kế hoạch nào","pink")
+    +statCard("Việc sắp tới",String(upcoming),upcoming?"Buổi/việc/mốc chưa xong":"Chưa có việc sắp tới")
+    +'</div>';
+  function section(title,list,empty){
+    if(!list.length)return '<section class="panel"><h3>'+title+'</h3>'
+      +'<p class="self-meta" style="margin:0">'+empty+'</p></section>';
+    return '<section class="panel"><h3>'+title+' <span class="chip chip-current">'
+      +list.length+' kế hoạch</span></h3><div class="self-grid">'
+      +list.map(selfPlanCardHTML).join("")+'</div></section>';
+  }
+  var body="";
+  if(selfView==="running")body=section("Kế hoạch <span class=\"accent\">đang chạy</span>",running,"Chưa có kế hoạch đang chạy.");
+  else if(selfView==="done")body=section("Kế hoạch <span class=\"accent\">đã hoàn thành</span>",done,"Chưa hoàn thành kế hoạch nào.");
+  else body=stats
+    +section("Đang <span class=\"accent\">chạy</span>",running,"Chưa có kế hoạch đang chạy.")
+    +(paused.length?section("Tạm <span class=\"accent\">dừng</span>",paused,""):"")
+    +section("Đã <span class=\"accent\">hoàn thành</span>",done,"Chưa hoàn thành kế hoạch nào.");
+  return head+body+selfPlanFormHTML();
+}
+
 /* ================= Kho tri thức =================
    Bốn mục lớn 01–04. Mục 01 chỉ gồm Trang tính tổng hợp và thẻ link/tài
    liệu riêng của Kho, không nối với Điểm & GPA. Link tự gom còn lại:
@@ -6038,16 +6468,16 @@ function renderSchedule(){
    có mục chuyển vào 04. Ghi chú môn học vẫn nằm ở Google Doc; kho này
    chỉ gom đường dẫn để mở nhanh. */
 var KNOWLEDGE_CATEGORIES=[
-  {id:"study",num:"01",label:"Tài liệu học tập đại học",
+  {id:"study",num:"01",short:"Đại học",label:"Tài liệu học tập đại học",
    desc:"Môn học · ghi chép",
    icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4 2 9l10 5 10-5Z"/><path d="M6 11.5V16c0 1.7 2.7 3 6 3s6-1.3 6-3v-4.5"/><path d="M22 9v5"/></svg>'},
-  {id:"tutor",num:"02",label:"Tài liệu gia sư",
+  {id:"tutor",num:"02",short:"Gia sư",label:"Tài liệu gia sư",
    desc:"File dạy · đề ôn",
    icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6c-2-1.5-4.5-2-8-2v14c3.5 0 6 .5 8 2 2-1.5 4.5-2 8-2V4c-3.5 0-6 .5-8 2Z"/><path d="M12 6v14"/></svg>'},
-  {id:"self",num:"03",label:"Tài liệu tự học và phát triển",
+  {id:"self",num:"03",short:"Tự học",label:"Tài liệu tự học và phát triển",
    desc:"Tiếng Anh cho nghiên cứu · kỹ năng",
    icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17l6-6 4 4 6-7"/><path d="M14 8h6v6"/></svg>'},
-  {id:"archive",num:"04",label:"Kho lưu trữ cá nhân",
+  {id:"archive",num:"04",short:"Lưu trữ",label:"Kho lưu trữ cá nhân",
    desc:"Ghi chú · link riêng",
    icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="4" rx="1"/><path d="M5 9v10h14V9"/><path d="M10 13h4"/></svg>'}
 ];
@@ -6144,7 +6574,7 @@ function knowledgeItems(){
     item.openedMs=knowledgeDateMs(item.lastOpenedAt);
     item.dateMs=knowledgeDateMs(item.dateStr);
     var cat=knowledgeCategoryOf(item.section);
-    item.searchText=plainText([item.title,item.subject,item.meta,item.note,
+    item.searchText=plainText([item.title,item.subject,item.linkedLabel,item.meta,item.note,
       item.contentText,item.url,knowledgeDomain(item.url),item.tags.join(" "),
       item.typeLabel,cat.num,cat.label,cat.desc,
       item.pinned?"đã ghim":"",item.favorite?"yêu thích":""]
@@ -6160,6 +6590,8 @@ function knowledgeItems(){
         :(link.createdAt?"Thêm "+fmtDateTime(link.createdAt):"")].filter(Boolean).join(" · "),
       note:link.note||"",contentText:link.note||"",url:safeHttps(link.url),
       pinned:!!link.pinned,favorite:!!link.favorite,tags:["Link riêng"],
+      linkedType:link.linkedType||"",linkedId:link.linkedId||"",
+      linkedLabel:link.linkedLabel||link.subject||"",sourceLabel:"Tự thêm",
       userTags:link.tags||[],dateStr:link.updatedAt||link.createdAt||"",
       lastOpenedAt:link.lastOpenedAt||"",icon:"knowledge"
     });
@@ -6170,7 +6602,7 @@ function knowledgeItems(){
       section:"study",refId:"",title:"Trang tính tổng hợp môn học",subject:"",
       meta:"Google Trang tính",note:"",contentText:"",url:safeHttps(state.sheetLink),
       pinned:false,favorite:false,tags:["Môn học","Google Trang tính"],
-      dateStr:"",icon:"study"
+      dateStr:"",icon:"study",sourceLabel:"Có sẵn"
     });
   }
   state.tutorFiles.forEach(function(file){
@@ -6194,7 +6626,7 @@ function knowledgeItems(){
         .concat(topic&&topic.title?[topic.title]:[])
         .concat(Array.isArray(file.tags)?file.tags:[]),
       dateStr:file.updatedAt||file.createdAt||file.date||"",
-      lastOpenedAt:file.lastOpenedAt||"",icon:"tutor"
+      lastOpenedAt:file.lastOpenedAt||"",icon:"tutor",sourceLabel:"Có sẵn"
     });
   });
   sortedQuickNotes().forEach(function(note){
@@ -6207,7 +6639,7 @@ function knowledgeItems(){
       meta:note.createdAt?fmtDateTime(note.createdAt):"",
       note:text===firstLine?"":text,contentText:text,fullText:text,url:"",
       pinned:!!note.pinned,favorite:false,tags:["Ghi chú nhanh"],
-      dateStr:note.createdAt||"",icon:"home"
+      dateStr:note.createdAt||"",icon:"home",sourceLabel:"Ghi chú"
     });
   });
   return items;
@@ -6293,7 +6725,8 @@ function knowledgeCardHTML(item){
   if(item.kind==="sheet"){
     actions+='<button type="button" class="mini-btn" data-act="knowledge-open-study-cat">Mở mục 1</button>';
   }else if(item.kind==="note"){
-    actions+='<button type="button" class="mini-btn" data-act="knowledge-open-note" data-id="'+esc(item.refId)+'">Mở ghi chú</button>';
+    actions+='<button type="button" class="mini-btn" data-act="knowledge-open-note" data-id="'+esc(item.refId)+'">Mở ghi chú</button>'
+      +'<button type="button" class="mini-btn" data-act="knowledge-note-edit" data-id="'+esc(item.refId)+'">Sửa ghi chú</button>';
   }else if(item.kind==="custom"){
     actions+='<button type="button" class="mini-btn" data-act="knowledge-edit" data-id="'+esc(item.refId)+'">Sửa</button>';
   }
@@ -6318,6 +6751,9 @@ function knowledgeCardHTML(item){
     +'<span class="knowledge-card-tags">'
     +(item.pinned?'<span class="chip chip-pink">Đã ghim</span>':"")
     +(item.favorite?'<span class="chip chip-pink">Yêu thích</span>':"")
+    +'<span class="chip chip-upcoming">'+esc(item.typeLabel)+'</span>'
+    +'<span class="chip chip-done">'+esc(item.sourceLabel||"Tự thêm")+'</span>'
+    +(item.linkedLabel?'<button type="button" class="chip chip-current" data-act="knowledge-open-linked" data-type="'+esc(item.linkedType)+'" data-id="'+esc(item.linkedId)+'">'+esc(item.linkedLabel)+'</button>':"")
     +item.tags.slice(0,5).map(function(tag){
       return '<button type="button" class="tag tag-green" data-act="knowledge-tag-filter" data-tag="'
         +esc(tag)+'" title="Lọc theo thẻ '+esc(tag)+'">'+esc(tag)+'</button>';
@@ -6335,7 +6771,8 @@ function knowledgeSectionHTML(cat,list){
   return '<section class="knowledge-section"><div class="knowledge-section-head">'
     +'<span class="knowledge-section-ico tone-'+cat.id+'">'+cat.icon+'</span>'
     +'<h3><span class="cat-num">'+cat.num+'.</span> '+esc(cat.label)+'</h3>'
-    +'<span>'+list.length+' mục</span></div>'
+    +'<span>'+list.length+' mục · Link: '+list.filter(function(i){return i.kind==="custom"||i.kind==="sheet";}).length
+    +' · Ghi chú: '+list.filter(function(i){return i.kind==="note";}).length+'</span></div>'
     +'<div class="'+knowledgeGridClass()+'">'
     +knowledgeSort(list).map(knowledgeCardHTML).join("")+'</div></section>';
 }
@@ -6369,23 +6806,28 @@ function knowledgePreviewHTML(items){
 }
 function knowledgeResultsHTML(items){
   items=items||knowledgeItems();
-  var special={recent:"Đã mở gần đây",pinned:"Đã ghim",favorite:"Yêu thích"};
+  var special={recent:"Đã mở gần đây",new:"Mới thêm",pinned:"Đã ghim",favorite:"Yêu thích"};
   if(special[knowledgeCategory]){
     var scoped=items.filter(function(item){
       if(knowledgeCategory==="recent")return item.openedMs>0;
+      if(knowledgeCategory==="new")return item.dateMs>0;
       if(knowledgeCategory==="pinned")return item.pinned;
       return item.favorite;
     });
-    var list=knowledgeSort(knowledgeFilteredItems(scoped),
-      knowledgeCategory==="recent");
+    var list=knowledgeCategory==="new"
+      ?knowledgeFilteredItems(scoped).slice().sort(function(a,b){return b.dateMs-a.dateMs;})
+      :knowledgeSort(knowledgeFilteredItems(scoped),knowledgeCategory==="recent");
     var head='<div class="knowledge-cat-head">'
       +'<button type="button" class="btn btn-soft" data-act="knowledge-back">‹ Tất cả mục</button>'
       +'<div class="knowledge-cat-main"><h3>'+special[knowledgeCategory]+'</h3></div>'
-      +'<span class="knowledge-cat-count">'+list.length+' mục</span></div>';
+      +'<span class="knowledge-cat-count">'+list.length+' mục · Link: '
+      +list.filter(function(i){return i.kind==="custom"||i.kind==="sheet";}).length
+      +' · Ghi chú: '+list.filter(function(i){return i.kind==="note";}).length+'</span></div>';
     if(!list.length){
       return head+emptyHTML(knowledgeCategory==="recent"
         ?"Chưa mở tài liệu nào trong kho"
-        :(knowledgeCategory==="pinned"?"Chưa ghim mục nào":"Chưa có mục yêu thích nào"),"peek");
+        :(knowledgeCategory==="new"?"Chưa có mục mới thêm"
+        :(knowledgeCategory==="pinned"?"Chưa ghim mục nào":"Chưa có mục yêu thích nào")),"peek");
     }
     return head+'<section class="knowledge-section"><div class="'+knowledgeGridClass()+'">'
       +list.map(knowledgeCardHTML).join("")+'</div></section>';
@@ -6408,7 +6850,9 @@ function knowledgeResultsHTML(items){
       +'<span class="knowledge-cat-ico tone-'+cat.id+'">'+cat.icon+'</span>'
       +'<div class="knowledge-cat-main"><h3><span class="cat-num">'+cat.num+'.</span> '
       +esc(cat.label)+'</h3><p>'+esc(cat.desc)+'</p></div>'
-      +'<span class="knowledge-cat-count">'+inCategory.length+' mục</span></div>';
+      +'<span class="knowledge-cat-count">'+inCategory.length+' mục · Link: '
+      +inCategory.filter(function(i){return i.kind==="custom"||i.kind==="sheet";}).length
+      +' · Ghi chú: '+inCategory.filter(function(i){return i.kind==="note";}).length+'</span></div>';
     if(cat.id==="study"){
       var others=knowledgeSort(inCategory.filter(function(item){
         return item.kind!=="sheet";
@@ -6418,7 +6862,9 @@ function knowledgeResultsHTML(items){
           +others.map(knowledgeCardHTML).join("")+'</div></section>':"");
     }
     if(!inCategory.length){
-      return catHead+emptyHTML("Chưa có mục nào trong "+cat.label,"peek");
+      return catHead+'<section class="panel" style="text-align:center">'
+        +emptyHTML("Chưa có mục nào trong "+cat.label,"peek")
+        +'<button type="button" class="btn btn-pink" data-act="knowledge-add">+ Thêm link vào mục này</button></section>';
     }
     return catHead+'<section class="knowledge-section"><div class="'+knowledgeGridClass()+'">'
       +knowledgeSort(inCategory).map(knowledgeCardHTML).join("")+'</div></section>';
@@ -6432,7 +6878,9 @@ function knowledgeResultsHTML(items){
       +'<span class="knowledge-cat-ico tone-'+cat.id+'">'+cat.icon+'</span>'
       +'<span class="knowledge-cat-main"><h3><span class="cat-num">'+cat.num+'.</span> '
       +esc(cat.label)+'</h3><p>'+esc(cat.desc)+'</p></span>'
-      +'<span class="knowledge-cat-count">'+count+' mục'
+      +'<span class="knowledge-cat-count">'+count+' mục · Link: '
+      +items.filter(function(item){return item.section===cat.id&&(item.kind==="custom"||item.kind==="sheet");}).length
+      +' · Ghi chú: '+items.filter(function(item){return item.section===cat.id&&item.kind==="note";}).length
       +(pinned?' · '+pinned+' ghim':"")+'</span>'
       +'<span class="knowledge-cat-arrow" aria-hidden="true">›</span></button>';
   }).join("")+'</div>';
@@ -6453,6 +6901,10 @@ function renderKnowledge(){
   allTags.sort(function(a,b){return a.localeCompare(b,"vi");});
   var counts={
     recent:items.filter(function(i){return i.openedMs>0;}).length,
+    fresh:items.filter(function(i){return i.dateMs>0;}).length,
+    links:items.filter(function(i){return i.kind==="custom"||i.kind==="sheet";}).length,
+    notes:items.filter(function(i){return i.kind==="note";}).length,
+    docs:items.filter(function(i){return i.kind==="file";}).length,
     pinned:items.filter(function(i){return i.pinned;}).length,
     favorite:items.filter(function(i){return i.favorite;}).length
   };
@@ -6470,11 +6922,14 @@ function renderKnowledge(){
     +'<button type="button" class="btn btn-pink" data-act="knowledge-add">+ Thêm link</button>'
     +'<span class="head-cat">'+catSVG("peek")+'</span></div>'
     +'<div class="knowledge-quick" role="group" aria-label="Mục nhanh trong kho">'
-    +quickBtn("all","Tất cả",items.length)
+    +quickBtn("all","Tổng quan",items.length)
+    +quickBtn("new","Mới thêm",counts.fresh)
     +quickBtn("recent","Đã mở gần đây",counts.recent)
     +quickBtn("pinned","Đã ghim",counts.pinned)
     +quickBtn("favorite","Yêu thích",counts.favorite)
     +'</div>'
+    +'<div class="knowledge-counts">Link: '+counts.links+' · Ghi chú: '+counts.notes
+    +' · Tài liệu gia sư: '+counts.docs+'</div>'
     +'<div class="knowledge-filters">'
     +'<label>Loại<select data-change="knowledge-filter" data-filter="type" aria-label="Lọc theo loại tài liệu">'
     +'<option value="">Tất cả</option>'
@@ -6519,7 +6974,8 @@ function renderKnowledge(){
         +cat.num+'. '+esc(cat.label)+'</option>';
     }).join("")
     +'</select></label>'
-    +'<label>Môn học<input name="subject" value="'+esc(ed?ed.subject||"":"")+'"></label>'
+    +'<label>Gắn với môn / chuyên đề / kế hoạch<select name="linked">'
+    +knowledgeLinkedOptionsHTML(ed)+'</select></label>'
     +'<label>Thẻ<input name="tags" list="knowledge-tags" placeholder="Môn học, Gia sư" value="'
     +esc(ed?(ed.tags||[]).join(", "):"")+'"><datalist id="knowledge-tags">'
     +allTags.map(function(tag){return '<option value="'+esc(tag)+'"></option>';}).join("")
@@ -6528,7 +6984,36 @@ function renderKnowledge(){
     +'</div><div class="form-actions" style="margin-top:14px">'
     +'<button class="btn btn-green" type="submit">'+(ed?"Lưu thay đổi":"Thêm vào kho")+'</button>'
     +(ed?'<button class="btn btn-soft" type="button" data-act="knowledge-cancel">Huỷ sửa</button>':"")
-    +'</div></form></section>';
+    +'</div></form></section>'+knowledgeNoteEditHTML();
+}
+var editingKnowledgeNote=null;
+function knowledgeNoteEditHTML(){
+  if(!editingKnowledgeNote)return "";
+  var note=(state.quickNotes||[]).find(function(n){return n.id===editingKnowledgeNote;});
+  if(!note){editingKnowledgeNote=null;return "";}
+  return '<div class="modal-form-backdrop"><section class="panel modal-form-card" role="dialog" aria-modal="true" aria-label="Sửa ghi chú nhanh">'
+    +'<button type="button" class="btn-icon modal-form-close" data-act="knowledge-note-cancel" aria-label="Đóng">×</button>'
+    +'<h3>Sửa ghi chú nhanh</h3><form id="form-knowledge-note">'
+    +'<label>Ghi chú<textarea name="text" rows="5" required>'+esc(note.text)+'</textarea></label>'
+    +'<div class="form-actions" style="margin-top:14px"><button class="btn btn-green" type="submit">Lưu ghi chú</button>'
+    +'<button class="btn btn-soft" type="button" data-act="knowledge-note-cancel">Huỷ</button></div>'
+    +'</form></section></div>';
+}
+function knowledgeLinkedOptionsHTML(ed){
+  var cur=ed&&ed.linkedType&&ed.linkedId?ed.linkedType+":"+ed.linkedId:"";
+  var html='<option value="">Không gắn</option>';
+  if(ed&&ed.subject&&!cur)
+    html+='<option value="legacy" selected>'+esc(ed.subject)+' (chữ cũ)</option>';
+  function group(label,rows){
+    if(!rows.length)return "";
+    return '<optgroup label="'+esc(label)+'">'+rows.map(function(r){
+      return '<option value="'+esc(r[0])+'"'+(cur===r[0]?" selected":"")+'>'+esc(r[1])+'</option>';
+    }).join("")+'</optgroup>';
+  }
+  html+=group("Đại học",(state.subjects||[]).map(function(x){return ["subject:"+x.id,x.name];}));
+  html+=group("Chuyên đề gia sư",(state.tutorTopics||[]).map(function(x){return ["topic:"+x.id,x.title];}));
+  html+=group("Kế hoạch Tự học",(state.selfPlans||[]).map(function(x){return ["self:"+x.id,x.name];}));
+  return html;
 }
 
 /* ================= Tìm kiếm toàn hệ thống =================
@@ -6536,7 +7021,7 @@ function renderKnowledge(){
    học, học sinh, chuyên đề, tài liệu, buổi dạy, lịch trình, việc trong
    tuần, thói quen và kế hoạch đăng ký. Kết quả nhóm theo loại, bấm là
    đi thẳng tới đúng mục và làm nổi bật mục đó. */
-var SEARCH_GROUPS=["Môn học","Kho tri thức","Học sinh","Chuyên đề gia sư","Tài liệu & đề ôn",
+var SEARCH_GROUPS=["Môn học","Tự học","Kho tri thức","Học sinh","Chuyên đề gia sư","Tài liệu & đề ôn",
   "Buổi dạy","Deadline","Thu chi","Ghi chú nhanh","Lịch trình","Việc trong tuần","Thói quen","Kế hoạch đăng ký","Đi tới"];
 var searchFlat=[],searchActive=0;
 function searchEntry(group,title,sub,fields,kind,id,extra){
@@ -6561,8 +7046,20 @@ function buildSearchIndex(){
   }).forEach(function(item){
     var kCat=knowledgeCategoryOf(item.section);
     out.push(searchEntry("Kho tri thức",item.title,
-      [kCat.num+". "+kCat.label,item.meta,item.tags.join(" · ")].filter(Boolean).join(" · "),
+      [item.typeLabel,item.sourceLabel,kCat.num+". "+kCat.label,item.linkedLabel,item.meta,
+       item.dateStr?"Thêm "+fmtDateTime(item.dateStr):"",
+       item.lastOpenedAt?"Mở "+fmtDateTime(item.lastOpenedAt):"",
+       item.tags.join(" · ")].filter(Boolean).join(" · "),
       [item.note,item.subject,item.contentText,item.url,knowledgeDomain(item.url),kCat.desc,item.tags.join(" ")],"knowledge",item.anchor));
+  });
+  (state.selfPlans||[]).forEach(function(plan){
+    var next=selfNextTask(plan);
+    out.push(searchEntry("Tự học",plan.name,
+      ["Kế hoạch Tự học",plan.kind,plan.status,selfProgress(plan)+"%",
+        next?"Sắp tới "+next.title+" "+fmtDate(next.date):""].filter(Boolean).join(" · "),
+      [plan.goal,plan.notes,(plan.tasks||[]).map(function(t){return t.title;}).join(" "),
+       (plan.milestones||[]).map(function(t){return t.title;}).join(" ")],
+      "self",plan.id));
   });
   state.students.forEach(function(st){
     var next=studentSessions(st.id).find(function(x){return x.date>=todayISO;});
@@ -6617,7 +7114,7 @@ function buildSearchIndex(){
   });
   sortedQuickNotes().forEach(function(n){
     out.push(searchEntry("Ghi chú nhanh",n.text,
-      [n.pinned?"Đã ghim":"",n.createdAt?fmtDateTime(n.createdAt):""].filter(Boolean).join(" · "),
+      ["Ghi chú",n.pinned?"Đã ghim":"",n.createdAt?"Thêm "+fmtDateTime(n.createdAt):""].filter(Boolean).join(" · "),
       [],"note",n.id));
   });
   state.events.forEach(function(e){
@@ -6663,7 +7160,8 @@ function buildSearchIndex(){
 function quickLinks(){
   return [
     searchEntry("Đi tới","Trang chủ","",[],"nav","home"),
-    searchEntry("Đi tới","Tổng quan học tập","",[],"nav","study:overview"),
+    searchEntry("Đi tới","Tổng quan đại học","",[],"nav","study:overview"),
+    searchEntry("Đi tới","Tự học","",[],"nav","self"),
     searchEntry("Đi tới","Điểm & GPA","",[],"nav","study:grades"),
     searchEntry("Đi tới","Lưu ý môn học","",[],"nav","knowledge:study"),
     searchEntry("Đi tới","Kế hoạch đăng ký","",[],"nav","study:plan"),
@@ -6767,6 +7265,8 @@ function goSearchResult(e){
     currentView=parts[0];
     if(currentView==="knowledge"){
       resetKnowledgeFilters();knowledgeCategory=parts[1]||"";
+    }else if(currentView==="self"){
+      selfView=parts[1]||"overview";
     }else if(parts[1])studyView=parts[1];
     anchorKind="";
   }else if(e.kind==="knowledge"){
@@ -6774,6 +7274,8 @@ function goSearchResult(e){
     var kItem=knowledgeItems().find(function(item){return item.anchor===e.id;});
     knowledgeCategory=kItem?kItem.section:"";
     if(kItem&&kItem.kind==="sheet"){anchorKind="";}
+  }else if(e.kind==="self"){
+    currentView="self";selfView="overview";anchorKind="self";
   }else if(e.kind==="subject"){
     currentView="study";studyView="grades";openSubject=e.id;
   }else if(e.kind==="student"){
@@ -6874,6 +7376,7 @@ var lastRoute=null;
 var applyingRoute=false;
 function routeFromState(){
   if(currentView==="study")return "study/"+studyView;
+  if(currentView==="self")return "self"+(selfView&&selfView!=="overview"?"/"+selfView:"");
   if(currentView==="knowledge")
     return "knowledge"+(knowledgeCategory?"/"+knowledgeCategory:"");
   if(currentView==="tutor"){
@@ -6888,13 +7391,17 @@ function applyRoute(route){
   var parts=String(route||"").replace(/^#\/?/,"").split("/").filter(Boolean);
   var view=parts[0]||"home";
   clearPendingFileContent();
-  if(view==="study"){
+  if(view==="study"||view==="dai-hoc"||view==="hoc-tap"||view==="university"){
     currentView="study";
     studyView=STUDY_NAV.some(function(v){return v.id===parts[1];})?parts[1]:"overview";
+  }else if(view==="self"||view==="tu-hoc"){
+    currentView="self";
+    selfView=SELF_NAV.some(function(v){return v.id===parts[1];})?parts[1]:"overview";
+    editingSelf=null;
   }else if(view==="knowledge"){
     currentView="knowledge";
     var cat=parts[1]||"";
-    var known=!cat||cat==="recent"||cat==="pinned"||cat==="favorite"
+    var known=!cat||cat==="recent"||cat==="new"||cat==="pinned"||cat==="favorite"
       ||KNOWLEDGE_CATEGORIES.some(function(c){return c.id===cat;});
     knowledgeCategory=known?cat:"";
     resetKnowledgeFilters(); openFileId=null;
@@ -6951,8 +7458,55 @@ window.addEventListener("popstate",function(e){
 window.addEventListener("hashchange",function(){ goRouteFromHash(0); });
 try{ history.scrollRestoration="manual"; }catch(err){}
 
+/* Form thêm/sửa mở modal tại chỗ: form gốc vẫn giữ nguyên logic lưu,
+   chỉ được đưa vào lớp phủ khi mở và ẩn khỏi cuối trang khi đóng. */
+var modalForms={knowledge:false,plan:false,session:false,deadline:false,event:false,habit:false};
+var modalFocusKey="";
+var MODAL_FORM_IDS={knowledge:"form-knowledge",plan:"form-plan",session:"form-session",
+  deadline:"form-deadline",event:"form-event",habit:"form-habit"};
+function openModalForm(key){modalForms[key]=true;modalFocusKey=key;}
+function closeModalForm(key){modalForms[key]=false;}
+function applyModalForms(root){
+  Object.keys(MODAL_FORM_IDS).forEach(function(key){
+    var form=root.querySelector("#"+MODAL_FORM_IDS[key]);
+    if(!form)return;
+    var prev=form.previousElementSibling;
+    var head=prev&&prev.tagName==="H3"?prev:null;
+    if(!modalForms[key]){
+      form.style.display="none";
+      if(head)head.style.display="none";
+      var panel=form.closest("section.panel");
+      if(panel&&panel.children.length<=2&&key!=="deadline"&&key!=="habit")
+        panel.style.display="none";
+      return;
+    }
+    var backdrop=document.createElement("div");
+    backdrop.className="modal-form-backdrop";
+    backdrop.setAttribute("data-modal-form",key);
+    var card=document.createElement("section");
+    card.className="panel modal-form-card";
+    card.setAttribute("role","dialog");card.setAttribute("aria-modal","true");
+    var close=document.createElement("button");
+    close.type="button";close.className="btn-icon modal-form-close";
+    close.setAttribute("data-act","modal-form-close");close.setAttribute("data-key",key);
+    close.setAttribute("aria-label","Đóng");close.textContent="×";
+    card.appendChild(close);
+    if(head)card.appendChild(head);
+    card.appendChild(form);
+    backdrop.appendChild(card);
+    root.appendChild(backdrop);
+    if(modalFocusKey===key){
+      modalFocusKey="";
+      setTimeout(function(){
+        var first=form.querySelector("input,select,textarea");
+        if(first)first.focus({preventScroll:true});
+      },40);
+    }
+  });
+}
+
 /* ================= Render & thao tác ================= */
-var RENDER={home:renderHome,study:renderStudy,knowledge:renderKnowledge,tutor:renderTutor,finance:renderFinance,schedule:renderSchedule};
+var RENDER={home:renderHome,study:renderStudy,self:renderSelf,knowledge:renderKnowledge,tutor:renderTutor,finance:renderFinance,schedule:renderSchedule};
 function render(){
   if(!RENDER[currentView])currentView="home";
   renderNav();
@@ -6971,6 +7525,7 @@ function render(){
   var keepScroll=mainEl.scrollTop;
   var activeField=captureActiveFormField();
   mainEl.innerHTML=reminder+'<section class="view active">'+RENDER[currentView]()+'</section>';
+  applyModalForms(mainEl);
   var weekScrollEl=document.getElementById("weekScroll");
   if(weekScrollEl){
     if(weekScrollLeft==null){
@@ -7042,6 +7597,30 @@ function validateFormBeforeSave(form,d){
     if(!d.title)return setFieldError(form,"title","Nhập tên link nhé.");
     if(d.url&&!safeHttps(d.url))
       return setFieldError(form,"url","URL phải bắt đầu bằng https:// nhé.");
+    return true;
+  }
+  if(id==="form-self-plan"){
+    if(!(d.name||"").trim())return setFieldError(form,"name","Nhập tên kế hoạch nhé.");
+    if(d.startDate&&d.endDate&&d.endDate<d.startDate)
+      return setFieldError(form,"endDate","Ngày kết thúc phải từ ngày bắt đầu trở đi.");
+    if(d.progress&&String(d.progress).trim()!==""){
+      var pr=num(d.progress);
+      if(pr==null||pr<0||pr>100)
+        return setFieldError(form,"progress","Tiến độ từ 0 tới 100% nhé.");
+    }
+    if(d.weeklyTarget&&String(d.weeklyTarget).trim()!==""){
+      var wt=num(d.weeklyTarget);
+      if(wt==null||wt<0)
+        return setFieldError(form,"weeklyTarget","Mục tiêu mỗi tuần không được âm.");
+    }
+    var bands=["ieltsCurrent","ieltsTarget"];
+    for(var bi=0;bi<bands.length;bi++){
+      if(d[bands[bi]]&&String(d[bands[bi]]).trim()!==""){
+        var bv=num(d[bands[bi]]);
+        if(bv==null||bv<0||bv>9)
+          return setFieldError(form,bands[bi],"Band IELTS từ 0 tới 9 nhé.");
+      }
+    }
     return true;
   }
   if(id==="form-finance-category"){
@@ -7133,6 +7712,41 @@ function duplicateDetailForForm(form,d){
     if(dupCount)return "Đã có "+dupCount+" buổi học trùng học sinh/ngày/giờ "
       +"trong khoảng này. Vẫn tạo các buổi còn lại, buổi trùng sẽ bỏ qua.";
   }
+  if(id==="form-student"&&(d.name||"").trim()){
+    var phone=String(d.phone||"").replace(/\D/g,"");
+    var dupStudent=state.students.find(function(x){
+      if(tutorAddingStudent?false:x.id===tutorStudentId)return false;
+      if(plainText(x.name)!==plainText(d.name))return false;
+      var xp=String(x.phone||"").replace(/\D/g,"");
+      return phone&&xp?xp===phone:true;
+    });
+    if(dupStudent)return "Đã có học sinh “"+dupStudent.name+"”"
+      +(dupStudent.phone?" · "+dupStudent.phone:"")+".";
+  }
+  if(id==="form-deadline"&&(d.title||"").trim()&&d.date){
+    var dupDeadline=(state.deadlines||[]).find(function(x){
+      return x.id!==editing.deadline&&plainText(x.title)===plainText(d.title)&&x.date===d.date;});
+    if(dupDeadline)return "Đã có deadline “"+dupDeadline.title+"” ngày "+fmtDate(d.date)+".";
+  }
+  if(id==="form-event"&&(d.title||"").trim()&&d.date){
+    var dupEvent=state.events.find(function(x){
+      return x.id!==editing.event&&plainText(x.title)===plainText(d.title)&&x.date===d.date;});
+    if(dupEvent)return "Đã có lịch “"+dupEvent.title+"” ngày "+fmtDate(d.date)+".";
+  }
+  if(id==="form-habit"&&(d.name||"").trim()){
+    var dupHabit=state.habits.find(function(x){
+      return x.id!==editing.habit&&plainText(x.name)===plainText(d.name)
+        &&(x.startTime||"")===(d.startTime||"");});
+    if(dupHabit)return "Đã có thói quen “"+dupHabit.name+"”"
+      +(dupHabit.startTime?" lúc "+dupHabit.startTime:"")+".";
+  }
+  if(id==="form-self-plan"&&(d.name||"").trim()){
+    var dupSelf=(state.selfPlans||[]).find(function(x){
+      return x.id!==editingSelf&&plainText(x.name)===plainText(d.name)
+        &&(x.startDate||"")===(d.startDate||"");});
+    if(dupSelf)return "Đã có kế hoạch Tự học “"+dupSelf.name+"”"
+      +(dupSelf.startDate?" bắt đầu "+fmtDate(dupSelf.startDate):"")+".";
+  }
   return "";
 }
 /* Giao dịch trùng ngày/số tiền/ghi chú (cùng loại) đã có sẵn. */
@@ -7179,8 +7793,19 @@ main.addEventListener("submit",function(e){
   if(form.hasAttribute("data-add-task")){
     var input=form.querySelector("input"), text=input.value.trim();
     if(!text) return;
+    var taskCol=form.getAttribute("data-add-task");
+    var dupTask=state.weekTasks.find(function(t){
+      return t.col===taskCol&&plainText(t.text)===plainText(text);});
+    if(dupTask&&form.dataset.dupOk!=="1"){
+      askDuplicate("Đã có việc “"+dupTask.text+"” trong cột này.",function(){
+        form.dataset.dupOk="1";
+        form.dispatchEvent(new Event("submit",{bubbles:true,cancelable:true}));
+      });
+      return;
+    }
+    delete form.dataset.dupOk;
     clearDraftForForm(form);
-    state.weekTasks.push({id:uid(),col:form.getAttribute("data-add-task"),text:text,done:false});
+    state.weekTasks.push({id:uid(),col:taskCol,text:text,done:false});
     save(); render();
     var again=document.querySelector('[data-add-task="'+form.getAttribute("data-add-task")+'"] input');
     if(again) again.focus();
@@ -7213,7 +7838,7 @@ main.addEventListener("submit",function(e){
     state.targetKind=d.targetKind;
     var kind=TARGET_KINDS.find(function(k){return k.value===d.targetKind;});
     state.gpaTarget=(kind&&kind.gpa!=null&&!d.gpaTarget)?String(kind.gpa):d.gpaTarget;
-    if(d.totalCredits)state.programme.totalCredits=d.totalCredits;
+    state.programme.totalCredits=num(d.totalCredits)>0?d.totalCredits:"";
     toast("Đã lưu mục tiêu GPA");
   }
   else if(form.id==="form-student"){
@@ -7295,7 +7920,7 @@ main.addEventListener("submit",function(e){
     else { state.habits.push({id:uid(),name:d.name,startTime:d.startTime,endTime:d.endTime,doneDates:[]}); toast("Đã thêm thói quen"); }
   }
   else if(form.id==="form-programme"){
-    state.programme={name:d.name,totalCredits:d.totalCredits,link:d.link,note:d.note};
+    state.programme={name:d.name,totalCredits:num(d.totalCredits)>0?d.totalCredits:"",link:d.link,note:d.note};
     if(d.gpaTarget)state.gpaTarget=d.gpaTarget;
     toast("Đã lưu chương trình đào tạo");
   }
@@ -7437,10 +8062,26 @@ main.addEventListener("submit",function(e){
       :"Đã lưu giao dịch định kỳ");
     return;
   }
+  else if(form.id==="form-self-plan"){
+    var oldPlan=editingSelf&&editingSelf!=="new"?selfPlanById(editingSelf):null;
+    d.milestones=selfParseRows(d.milestonesText,oldPlan?oldPlan.milestones:[],false);
+    d.tasks=selfParseRows(d.tasksText,oldPlan?oldPlan.tasks:[],true);
+    delete d.milestonesText;delete d.tasksText;
+    d.createdAt=oldPlan&&oldPlan.createdAt?oldPlan.createdAt:new Date().toISOString();
+    d.updatedAt=new Date().toISOString();
+    if(!state.selfPlans)state.selfPlans=[];
+    upsert(state.selfPlans,oldPlan?oldPlan.id:null,d);
+    editingSelf=null; toast("Đã lưu kế hoạch Tự học");
+  }
   else if(form.id==="form-deadline"){
     d.status=d.status==="Đang làm"?"Đang làm":"Chưa bắt đầu";
     upsert(state.deadlines,editing.deadline,d);
     editing.deadline=null; toast("Đã lưu deadline");
+  }
+  else if(form.id==="form-knowledge-note"){
+    var kn=(state.quickNotes||[]).find(function(n){return n.id===editingKnowledgeNote;});
+    if(kn&&d.text)kn.text=d.text;
+    editingKnowledgeNote=null; toast("Đã lưu ghi chú nhanh");
   }
   else if(form.id==="form-knowledge"){
     var knowledgeUrl=safeHttps(d.url);
@@ -7453,6 +8094,21 @@ main.addEventListener("submit",function(e){
       :null;
     var nowISO=new Date().toISOString();
     d.url=knowledgeUrl;
+    var linkedParts=String(d.linked||"").split(":");
+    if(linkedParts.length===2&&["subject","topic","self"].indexOf(linkedParts[0])>=0){
+      d.linkedType=linkedParts[0];d.linkedId=linkedParts[1];
+      var linkedObj=d.linkedType==="subject"
+        ?state.subjects.find(function(x){return x.id===d.linkedId;})
+        :(d.linkedType==="topic"
+          ?state.tutorTopics.find(function(x){return x.id===d.linkedId;})
+          :selfPlanById(d.linkedId));
+      d.linkedLabel=linkedObj?(linkedObj.name||linkedObj.title||""):"";
+      d.subject=d.linkedLabel;
+      if(d.linkedType==="self")d.category="self";
+    }else if(d.linked==="legacy"&&existingKnowledge){
+      d.subject=existingKnowledge.subject||"";d.linkedType="";d.linkedId="";d.linkedLabel="";
+    }else{d.subject="";d.linkedType="";d.linkedId="";d.linkedLabel="";}
+    delete d.linked;
     d.category=knowledgeLinkCategory(d);
     d.tags=parseKnowledgeTags(d.tags);
     d.pinned=existingKnowledge?!!existingKnowledge.pinned:false;
@@ -7469,10 +8125,12 @@ main.addEventListener("submit",function(e){
   }
   else return;
   clearFormDraft(submittedDraftKey);
+  Object.keys(MODAL_FORM_IDS).forEach(function(k){
+    if(MODAL_FORM_IDS[k]===form.id)closeModalForm(k);});
   save(); render();
 });
 /* Xác nhận trước khi xoá mục quan trọng */
-var DELETE_ACTS=["subject-del","session-del","event-del","habit-del","topic-del","file-del","plan-del","sim-del","transaction-del","deadline-del","note-del","knowledge-del","invoice-qr-del"];
+var DELETE_ACTS=["subject-del","session-del","event-del","habit-del","topic-del","file-del","plan-del","sim-del","transaction-del","deadline-del","note-del","knowledge-del","invoice-qr-del","self-del"];
 function deleteInfo(act,id){
   function find(list){return list.find(function(x){return x.id===id;})||{};}
   if(act==="subject-del")return {label:"môn học",name:find(state.subjects).name||""};
@@ -7489,6 +8147,7 @@ function deleteInfo(act,id){
   if(act==="deadline-del")return {label:"deadline",name:find(state.deadlines).title||""};
   if(act==="note-del")return {label:"ghi chú nhanh",name:String(find(state.quickNotes).text||"").slice(0,80)};
   if(act==="knowledge-del")return {label:"link trong Kho tri thức",name:find(state.knowledgeLinks||[]).title||""};
+  if(act==="self-del")return {label:"kế hoạch Tự học",name:find(state.selfPlans||[]).name||""};
   return {label:"mã QR thanh toán",name:""};
 }
 function performDelete(act,id){
@@ -7507,6 +8166,15 @@ function performDelete(act,id){
   else if(act==="deadline-del"){ remove(state.deadlines); clearFormDraft("form-deadline:"+id); if(editing.deadline===id)editing.deadline=null; save(); delToast("Đã xoá deadline"); }
   else if(act==="note-del"){ remove(state.quickNotes); setKnowledgeMeta("note:"+id,{pinned:"",favorite:"",section:"",lastOpenedAt:"",tags:[]}); if(knowledgePreviewAnchor==="note:"+id)knowledgePreviewAnchor=null; if(knowledgeManageAnchor==="note:"+id)knowledgeManageAnchor=null; save(); delToast("Đã xoá ghi chú nhanh"); }
   else if(act==="knowledge-del"){ remove(state.knowledgeLinks); setKnowledgeMeta("custom:"+id,{pinned:"",favorite:"",section:"",lastOpenedAt:"",tags:[]}); if(knowledgePreviewAnchor==="custom:"+id)knowledgePreviewAnchor=null; if(knowledgeManageAnchor==="custom:"+id)knowledgeManageAnchor=null; clearFormDraft("form-knowledge:"+id); if(editing.knowledge===id)editing.knowledge=null; save(); delToast("Đã xoá link khỏi Kho tri thức"); }
+  else if(act==="self-del"){
+    remove(state.selfPlans);
+    (state.knowledgeLinks||[]).forEach(function(l){
+      if(l.linkedType==="self"&&l.linkedId===id){l.linkedType="";l.linkedId="";l.linkedLabel="";l.subject="";}
+    });
+    clearFormDraft("form-self-plan:"+id);
+    if(editingSelf===id)editingSelf=null;
+    save(); delToast("Đã xoá kế hoạch Tự học");
+  }
   else if(act==="invoice-qr-del"){ state.invoiceQr=""; save(); delToast("Đã xóa QR"); }
 }
 main.addEventListener("click",function(e){
@@ -7516,8 +8184,72 @@ main.addEventListener("click",function(e){
   if(DELETE_ACTS.indexOf(act)>=0){
     var info=deleteInfo(act,id);
     askConfirm("Xoá "+info.label+"?",
-      info.name?"“"+info.name+"” sẽ bị xoá khỏi máy này.":"Mục này sẽ bị xoá khỏi máy này.",
+      act==="note-del"
+        ?"“"+info.name+"” sẽ mất ở cả nút nổi/Trang chủ và Kho tri thức."
+        :(info.name?"“"+info.name+"” sẽ bị xoá khỏi máy này.":"Mục này sẽ bị xoá khỏi máy này."),
       "Xoá",function(){ performDelete(act,id); render(); });
+    return;
+  }
+  if(act==="modal-form-close"){
+    var mk=b.getAttribute("data-key"); closeModalForm(mk);
+    if(mk==="knowledge")editing.knowledge=null;
+    if(mk==="plan")editing.plan=null;
+    if(mk==="session")editing.session=null;
+    if(mk==="deadline")editing.deadline=null;
+    if(mk==="event")editing.event=null;
+    if(mk==="habit")editing.habit=null;
+    render(); return;
+  }
+  if(act==="plan-add"){ editing.plan=null; openModalForm("plan"); render(); return; }
+  if(act==="session-add"){ editing.session=null; openModalForm("session"); render(); return; }
+  if(act==="deadline-add"){ editing.deadline=null; currentView="schedule"; openModalForm("deadline"); render(); return; }
+  if(act==="event-add"){ editing.event=null; openModalForm("event"); render(); return; }
+  if(act==="habit-add"){ editing.habit=null; openModalForm("habit"); render(); return; }
+  if(act==="self-add"){ currentView="self"; editingSelf="new"; render(); return; }
+  if(act==="self-edit"){ currentView="self"; editingSelf=id; render(); return; }
+  if(act==="self-cancel"){ editingSelf=null; render(); return; }
+  if(act==="self-view"){ selfView=b.getAttribute("data-view"); render(); main.scrollTop=0; return; }
+  if(act==="self-open"){
+    currentView="self"; selfView="overview"; selfFocus=id; render();
+    if(id)flashAnchor("self",id); else main.scrollTop=0;
+    return;
+  }
+  if(act==="self-row-toggle"){
+    var sp=selfPlanById(b.getAttribute("data-plan"));
+    if(sp){
+      var rows=b.getAttribute("data-kind")==="milestones"?sp.milestones:sp.tasks;
+      var row=(rows||[]).find(function(x){return x.id===id;});
+      if(row){row.done=!row.done;sp.updatedAt=new Date().toISOString();save();}
+    }
+    render(); return;
+  }
+  if(act==="self-attach-doc"){
+    var sel=document.getElementById("self-doc-"+id);
+    var link=sel?(state.knowledgeLinks||[]).find(function(x){return x.id===sel.value;}):null;
+    var plan2=selfPlanById(id);
+    if(link&&plan2){
+      link.linkedType="self";link.linkedId=plan2.id;link.linkedLabel=plan2.name;
+      link.subject=plan2.name;link.category="self";link.updatedAt=new Date().toISOString();
+      save();toast("Đã gắn tài liệu vào kế hoạch");
+    }
+    render(); return;
+  }
+  if(act==="self-unlink-doc"){
+    var ul=(state.knowledgeLinks||[]).find(function(x){return x.id===id;});
+    if(ul){ul.linkedType="";ul.linkedId="";ul.linkedLabel="";ul.subject="";save();toast("Đã bỏ gắn tài liệu");}
+    render(); return;
+  }
+  if(act==="knowledge-note-edit"){ editingKnowledgeNote=id; render(); return; }
+  if(act==="knowledge-note-cancel"){ editingKnowledgeNote=null; render(); return; }
+  if(act==="knowledge-open-linked"){
+    var lt=b.getAttribute("data-type");
+    if(lt==="self"){ currentView="self";selfView="overview";render();flashAnchor("self",id); }
+    else if(lt==="subject"){ currentView="study";studyView="grades";openSubject=id;render();flashAnchor("subject",id); }
+    else if(lt==="topic"){
+      var tp=state.tutorTopics.find(function(x){return x.id===id;});
+      currentView="tutor"; if(tp)tutorStudentId=tp.studentId; tutorTab="bai";
+      render(); flashAnchor("topic",id);
+    }
     return;
   }
   if(act==="dash-customize"){ dashCustomizing=!dashCustomizing; render(); return; }
@@ -7549,6 +8281,12 @@ main.addEventListener("click",function(e){
     else if(dkind==="finance"){ currentView="finance"; financeTab=id||"overview"; }
     else if(dkind==="deadline")currentView="schedule";
     else if(dkind==="event")currentView="schedule";
+    else if(dkind==="self"){ currentView="self"; selfView="overview"; }
+    else if(dkind==="knowledge"){
+      currentView="knowledge"; resetKnowledgeFilters();
+      var dkItem=id?knowledgeItems().find(function(x){return x.anchor===id;}):null;
+      knowledgeCategory=dkItem?dkItem.section:"";
+    }
     render();
     if(dkind==="event"||dkind==="session"||dkind==="deadline")flashAnchor(dkind,id);
     else main.scrollTop=0;
@@ -7758,8 +8496,8 @@ main.addEventListener("click",function(e){
       });
     return;
   }
-  else if(act==="deadline-edit") editing.deadline=id;
-  else if(act==="deadline-cancel") editing.deadline=null;
+  else if(act==="deadline-edit"){ editing.deadline=id; openModalForm("deadline"); }
+  else if(act==="deadline-cancel"){ editing.deadline=null; closeModalForm("deadline"); }
   else if(act==="deadline-done"){
     var deadlineSnap=snapshotBeforeDelete();
     remove(state.deadlines);
@@ -7782,17 +8520,17 @@ main.addEventListener("click",function(e){
     }
     save();
   }
-  else if(act==="session-edit"){ editing.session=id; if(currentView==="tutor")tutorTab="lich"; }
-  else if(act==="session-cancel") editing.session=null;
-  else if(act==="event-edit") editing.event=id;
-  else if(act==="event-cancel") editing.event=null;
+  else if(act==="session-edit"){ editing.session=id; if(currentView==="tutor")tutorTab="lich"; openModalForm("session"); }
+  else if(act==="session-cancel"){ editing.session=null; closeModalForm("session"); }
+  else if(act==="event-edit"){ editing.event=id; openModalForm("event"); }
+  else if(act==="event-cancel"){ editing.event=null; closeModalForm("event"); }
   else if(act==="habit-toggle"){
     var h=state.habits.find(function(x){return x.id===id;});
     if(h){ h.doneDates=h.doneDates||[]; var hd=b.getAttribute("data-date")||todayISO; var i=h.doneDates.indexOf(hd); if(i>=0)h.doneDates.splice(i,1); else h.doneDates.push(hd); }
     save();
   }
-  else if(act==="habit-edit") editing.habit=id;
-  else if(act==="habit-cancel") editing.habit=null;
+  else if(act==="habit-edit"){ editing.habit=id; openModalForm("habit"); }
+  else if(act==="habit-cancel"){ editing.habit=null; closeModalForm("habit"); }
   else if(act==="topic-edit") editing.topic=id;
   else if(act==="topic-cancel") editing.topic=null;
   else if(act==="plan-to-subject"){
@@ -7836,8 +8574,8 @@ main.addEventListener("click",function(e){
     render();flashAnchor("subject",id);
     return;
   }
-  else if(act==="plan-edit") editing.plan=id;
-  else if(act==="plan-cancel") editing.plan=null;
+  else if(act==="plan-edit"){ editing.plan=id; openModalForm("plan"); }
+  else if(act==="plan-cancel"){ editing.plan=null; closeModalForm("plan"); }
   else if(act==="sim-edit") editing.sim=id;
   else if(act==="sim-cancel") editing.sim=null;
   else if(act==="knowledge-cat"){
@@ -7931,15 +8669,12 @@ main.addEventListener("click",function(e){
   }
   else if(act==="knowledge-add"){
     editing.knowledge=null;
-    render(); scrollToForm("form-knowledge");
-    setTimeout(function(){
-      var titleInput=document.querySelector('#form-knowledge [name="title"]');
-      if(titleInput)titleInput.focus({preventScroll:true});
-    },80);
+    openModalForm("knowledge");
+    render();
     return;
   }
-  else if(act==="knowledge-edit") editing.knowledge=id;
-  else if(act==="knowledge-cancel") editing.knowledge=null;
+  else if(act==="knowledge-edit"){ editing.knowledge=id; openModalForm("knowledge"); }
+  else if(act==="knowledge-cancel"){ editing.knowledge=null; closeModalForm("knowledge"); }
   else if(act==="knowledge-open-study-cat"){
     currentView="knowledge"; knowledgeCategory="study";
     resetKnowledgeFilters(); render(); main.scrollTop=0; return;
@@ -8099,7 +8834,8 @@ main.addEventListener("click",function(e){
     "event-edit":"form-event","habit-edit":"form-habit","topic-edit":"form-topic",
     "plan-edit":"form-plan","sim-edit":"form-sim",
     "deadline-edit":"form-deadline","knowledge-edit":"form-knowledge"};
-  if(editForms[act])scrollToForm(editForms[act]);
+  if(editForms[act]&&["session-edit","event-edit","habit-edit","plan-edit","deadline-edit","knowledge-edit"].indexOf(act)<0)
+    scrollToForm(editForms[act]);
 });
 
 main.addEventListener("change",function(e){
@@ -8190,6 +8926,12 @@ main.addEventListener("change",function(e){
     return;
   }
   var kind=el.getAttribute&&el.getAttribute("data-change");
+  if(kind==="self-kind"){
+    document.querySelectorAll("[data-self-extra]").forEach(function(d){
+      d.open=d.getAttribute("data-self-extra")===el.value;
+    });
+    return;
+  }
   if(!kind)return;
   var id=el.getAttribute("data-id");
   if(kind==="subject-included"){
@@ -8252,6 +8994,8 @@ function resetTransient(){
   document.getElementById("txModal").classList.remove("show");
   txState.editingId=null;txState.preview=[];txState.saving=false;
   resetKnowledgeFilters(); knowledgeCategory=""; openFileId=null;
+  editingSelf=null;editingKnowledgeNote=null;selfView="overview";
+  Object.keys(modalForms).forEach(function(k){modalForms[k]=false;});
   tutorStudentId=null;tutorTab="lich";tutorSelecting=false;tutorSelected={};
   tutorConfirmDelete=false;tutorDeleteConfirmText="";tutorShowAllSessions=false;openFileId=null;rescheduleId=null;openSubject=null;
   quickNotesOpen=false;
@@ -8332,7 +9076,7 @@ var COUNT_ROWS=[
   ["financeCategories","Danh mục thu chi"],["financeBudgets","Ngân sách"],
   ["financeGoals","Mục tiêu tiết kiệm"],["financeRecurring","Giao dịch định kỳ"],
   ["financeAccounts","Tài khoản"],
-  ["deadlines","Deadline"],["quickNotes","Ghi chú nhanh"],["knowledgeLinks","Link Kho tri thức"],
+  ["deadlines","Deadline"],["quickNotes","Ghi chú nhanh"],["knowledgeLinks","Link Kho tri thức"],["selfPlans","Kế hoạch Tự học"],
   ["knowledgeMeta","Ghim · yêu thích · gần đây"]
 ];
 function importPreviewHTML(incoming,rawData,warnings){
