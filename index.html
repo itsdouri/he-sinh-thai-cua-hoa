@@ -523,10 +523,13 @@ button.dash-row:hover{background:rgba(255,255,255,.75)}
 .nav .subnav button svg{width:18px;height:18px;flex-basis:18px}
 .nav .subnav button.active{background:var(--pink-soft);box-shadow:none}
 .nav .subnav button.active::before{display:none}
+.nav button .nav-chevron{margin-left:auto;flex:0 0 auto;display:flex;color:var(--ink-soft);transition:transform .15s}
+.nav button .nav-chevron svg{width:16px;height:16px;flex-basis:16px}
+.nav button[aria-expanded="true"] .nav-chevron{transform:rotate(180deg)}
 .study-chips{display:none;flex-wrap:wrap;gap:8px;margin-bottom:18px}
 .study-chips button{min-height:40px;padding:8px 14px;border-radius:999px;border:1.5px solid var(--line);background:#fff;font-weight:800;font-size:.88rem;color:var(--green-2)}
 .study-chips button.active{background:var(--green-soft);border-color:var(--green-pastel);color:var(--green-3)}
-@media (max-width:1100px){.study-chips{display:flex}.nav .subnav{display:none}}
+@media (max-width:1100px){.study-chips{display:flex}.nav .subnav{display:none}.nav button .nav-chevron{display:none}}
 /* ---------- Bảng điểm ---------- */
 .tbl-wrap{overflow-x:auto;max-width:100%}
 table.tbl{width:100%;border-collapse:collapse;font-size:.94rem}
@@ -1903,26 +1906,36 @@ var VIEWS=[
  {id:"schedule",label:"Lịch trình"}
 ];
 var currentView="home";
+/* Mục lớn có submenu (Đại học, Tự học, Kho tri thức): đang mở mà bấm
+   lại chính nó thì thu gọn submenu, bấm nữa mở ra — trang đang xem
+   không đổi. Chuyển sang mục khác rồi quay lại thì submenu mở sẵn. */
+var SUBNAV_VIEWS={study:true,self:true,knowledge:true};
+var collapsedSubnav={};
 var nav=document.getElementById("nav");
 function renderNav(){
   nav.innerHTML=VIEWS.map(function(v){
+    var hasSub=!!SUBNAV_VIEWS[v.id];
+    var expanded=hasSub&&currentView===v.id&&!collapsedSubnav[v.id];
     var html='<button type="button" data-view="'+v.id+'" aria-label="'+v.label+'" title="'+v.label+'"'
+      +(hasSub?' aria-expanded="'+expanded+'" aria-controls="subnav-'+v.id+'"':"")
       +(currentView===v.id?' class="active" aria-current="page"':"")+'>'+ICONS[v.id]
-      +'<span class="nav-label">'+v.label+'</span></button>';
-    if(v.id==="study"&&currentView==="study"){
-      html+='<div class="subnav">'+STUDY_NAV.map(function(sv){
+      +'<span class="nav-label">'+v.label+'</span>'
+      +(hasSub?'<span class="nav-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 9 7 7 7-7"/></svg></span>':"")
+      +'</button>';
+    if(v.id==="study"&&expanded){
+      html+='<div class="subnav" id="subnav-study">'+STUDY_NAV.map(function(sv){
         return '<button type="button" data-study-view="'+sv.id+'" class="'+(studyView===sv.id?"active":"")+'" title="'+esc(sv.label)+'">'
           +ICONS.study+'<span class="nav-label">'+esc(sv.short||sv.label)+'</span></button>';
       }).join("")+'</div>';
     }
-    if(v.id==="self"&&currentView==="self"){
-      html+='<div class="subnav">'+SELF_NAV.map(function(sv){
+    if(v.id==="self"&&expanded){
+      html+='<div class="subnav" id="subnav-self">'+SELF_NAV.map(function(sv){
         return '<button type="button" data-self-view="'+sv.id+'" class="'+(selfView===sv.id?"active":"")+'">'
           +ICONS.self+'<span class="nav-label">'+sv.label+'</span></button>';
       }).join("")+'</div>';
     }
-    if(v.id==="knowledge"&&currentView==="knowledge"){
-      html+='<div class="subnav">'
+    if(v.id==="knowledge"&&expanded){
+      html+='<div class="subnav" id="subnav-knowledge">'
         +'<button type="button" data-knowledge-cat="" class="'+(!knowledgeCategory?"active":"")+'">'
         +ICONS.knowledge+'<span class="nav-label">Tổng quan</span></button>'
         +KNOWLEDGE_CATEGORIES.map(function(cat){
@@ -1959,8 +1972,19 @@ nav.addEventListener("click",function(e){
     return;
   }
   var b=e.target.closest("[data-view]"); if(!b)return;
+  var targetView=b.getAttribute("data-view");
+  /* Bấm lại mục lớn đang mở: chỉ thu/mở submenu, giữ nguyên trang,
+     vị trí cuộn và địa chỉ — không render lại nội dung. */
+  if(targetView===currentView&&SUBNAV_VIEWS[targetView]){
+    collapsedSubnav[targetView]=!collapsedSubnav[targetView];
+    renderNav();
+    var again=nav.querySelector('[data-view="'+targetView+'"]');
+    if(again)again.focus({preventScroll:true});
+    return;
+  }
   clearPendingFileContent();
-  currentView=b.getAttribute("data-view");
+  currentView=targetView;
+  delete collapsedSubnav[currentView];
   if(currentView==="knowledge"){
     knowledgeCategory="";resetKnowledgeFilters();openFileId=null;
   }
@@ -7507,8 +7531,15 @@ function applyModalForms(root){
 
 /* ================= Render & thao tác ================= */
 var RENDER={home:renderHome,study:renderStudy,self:renderSelf,knowledge:renderKnowledge,tutor:renderTutor,finance:renderFinance,schedule:renderSchedule};
+var lastRenderedView=null;
 function render(){
   if(!RENDER[currentView])currentView="home";
+  /* Vừa chuyển tới mục này (bấm mục khác, Ctrl+K, Back...) thì mở sẵn
+     submenu của nó; render lại cùng một mục thì giữ trạng thái thu gọn. */
+  if(currentView!==lastRenderedView){
+    delete collapsedSubnav[currentView];
+    lastRenderedView=currentView;
+  }
   renderNav();
   var reminder="";
   if(exportDue()){
