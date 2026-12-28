@@ -52,24 +52,22 @@ svg{display:block;max-width:100%}
 .nav button.active{background:#fff;color:var(--green-3);box-shadow:var(--shadow)}
 .nav button.active::before{content:"";position:absolute;left:-14px;top:10px;bottom:10px;width:5px;border-radius:0 5px 5px 0;background:var(--pink)}
 .side-spacer{display:none}
-.side-data{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch;gap:6px;margin-top:14px;flex:0 0 auto;min-width:0;background:rgba(255,255,255,.72);border:1.5px solid var(--line);border-radius:16px;padding:7px}
-.side-data button{min-height:52px;min-width:0;border-radius:12px;font-weight:800;line-height:1.15;display:flex;align-items:center;justify-content:center;overflow-wrap:break-word}
-.side-data .btn-import,.side-data .btn-export,.side-data .btn-restore{width:auto;padding:7px 4px;flex-direction:column;gap:2px;font-size:.8rem}
-.side-data .btn-ico{font-size:1.18rem;line-height:1}
+.side-data{display:flex;align-items:center;gap:4px;margin-top:10px;flex:0 0 auto;min-width:0;background:rgba(255,255,255,.72);border:1.5px solid var(--line);border-radius:12px;padding:4px 6px}
+.side-data button{min-height:30px;min-width:0;border-radius:9px;font-weight:800;line-height:1;display:flex;align-items:center;justify-content:center}
+.side-data .btn-import,.side-data .btn-export,.side-data .btn-restore{width:32px;height:30px;padding:0;flex:0 0 auto}
+.side-data .btn-ico{font-size:1rem;line-height:1}
 .btn-import{background:var(--green-2);color:#fff;border:0}
 .btn-import:hover{background:var(--green-3)}
 .btn-export{background:#fff;color:var(--pink);border:1.5px solid var(--pink-3)}
 .btn-export:hover{border-color:var(--pink-2)}
 .btn-restore{background:#fff;color:var(--green-2);border:1.5px solid var(--green-pastel)}
 .btn-restore:hover{border-color:var(--green)}
-.save-status{grid-column:1/-1;width:auto;min-height:44px!important;gap:7px;background:transparent;border:0;padding:5px 6px;font-size:.86rem;color:var(--ink-soft);font-weight:600;cursor:pointer;text-align:left;justify-content:flex-start!important;overflow-wrap:normal}
+.save-status{flex:1 1 auto;width:auto;min-height:30px!important;gap:5px;background:transparent;border:0;padding:2px 4px;font-size:.72rem;color:var(--ink-soft);font-weight:600;cursor:pointer;text-align:left;justify-content:flex-start!important;overflow-wrap:normal;border-radius:9px}
 .save-status:hover{background:rgba(255,255,255,.75)}
-.save-time{display:none}
-.save-dot{flex:0 0 10px;width:10px;height:10px;border-radius:50%;background:var(--green)}
+.save-time{display:block;font-size:.72rem;font-weight:800;color:var(--green-3);line-height:1.2;white-space:nowrap}
+.save-time.err{color:#A94E6C}
+.save-dot{flex:0 0 8px;width:8px;height:8px;border-radius:50%;background:var(--green)}
 .save-dot.warn{background:#D9A62E}.save-dot.err{background:var(--pink)}
-.save-text{display:flex;flex-direction:column;min-width:0;overflow-wrap:normal;word-break:normal}
-.save-text b{color:var(--green-3);font-size:.8rem;line-height:1.25}
-.save-warn{color:#A94E6C;font-weight:800;font-size:.68rem;line-height:1.25}
 .backup-reminder{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;max-width:1720px;margin:0 auto 18px;background:var(--pink-soft);border:1.5px solid var(--pink-3);border-radius:var(--radius);padding:13px 16px;font-weight:700;color:#8C3E58;line-height:1.45}
 .backup-reminder-actions{display:flex;gap:8px;flex-wrap:wrap}
 .side-cat{display:flex;justify-content:center;padding-top:8px;flex:0 0 auto}
@@ -794,10 +792,9 @@ table.tbl input[type="checkbox"]{width:20px;height:20px;min-height:0;accent-colo
   .brand h1{font-size:.96rem}
   .nav button{gap:9px;padding:9px 11px;font-size:.92rem}
   .nav button.active::before{left:-11px}
-  .side-data{gap:5px;padding:6px}
-  .side-data .btn-import,.side-data .btn-export,.side-data .btn-restore{font-size:.74rem}
-  .save-status{gap:5px;padding:4px 3px}
-  .save-text b{font-size:.74rem}
+  .side-data{gap:3px;padding:3px 5px}
+  .side-data .btn-import,.side-data .btn-export,.side-data .btn-restore{width:29px;height:28px}
+  .save-status{gap:4px;padding:2px 3px}
   .side-cat svg{width:84px}
 }
 @media (max-width:900px){
@@ -810,15 +807,12 @@ table.tbl input[type="checkbox"]{width:20px;height:20px;min-height:0;accent-colo
   .nav button{justify-content:center;padding:10px 4px;min-height:52px}
   .nav button .nav-label{display:none}
   .nav button.active::before{left:-8px}
-  .side-data{grid-template-columns:minmax(0,1fr);gap:5px;padding:5px;margin-top:10px}
-  .side-data button{width:100%;min-height:44px}
-  .side-data .btn-import,.side-data .btn-export,.side-data .btn-restore{width:100%;padding:0}
-  .side-data .side-btn-label{display:none}
-  .side-data button .btn-ico{font-size:1.12rem}
-  .save-status{flex-direction:column;align-items:center;justify-content:center!important;gap:3px;padding:6px 2px;min-height:44px!important}
-  .save-text{display:none}
-  .save-time{display:block;font-size:.66rem;font-weight:800;color:var(--green-3);line-height:1.2;text-align:center}
-  .save-time.err{color:#A94E6C}
+  .side-data{flex-direction:column;gap:3px;padding:4px;margin-top:8px}
+  .side-data button{width:100%;min-height:32px}
+  .side-data .btn-import,.side-data .btn-export,.side-data .btn-restore{width:100%;height:32px;padding:0}
+  .side-data button .btn-ico{font-size:1rem}
+  .save-status{flex-direction:column;align-items:center;justify-content:center!important;gap:2px;padding:4px 2px;min-height:32px!important}
+  .save-time{font-size:.64rem;text-align:center}
   .side-cat svg{width:48px}
 }
 @media (max-width:680px){
@@ -872,9 +866,9 @@ h1,h2,h3,h4,label,.btn,.mini-btn,.chip,.tag,.dash-sub,.card .meta,.session-row .
     <div class="side-spacer"></div>
     <div class="side-data" role="group" aria-label="Sao lưu dữ liệu">
       <button class="save-status" id="saveStatus" type="button" aria-live="polite" title="Xem điểm khôi phục"></button>
-      <button class="btn-import" id="btnImport" type="button" aria-label="Nạp dữ liệu" title="Nạp dữ liệu"><span class="btn-ico" aria-hidden="true">⤒</span><span class="side-btn-label">Nạp</span></button>
-      <button class="btn-export" id="btnExport" type="button" aria-label="Xuất sao lưu" title="Xuất sao lưu"><span class="btn-ico" aria-hidden="true">⤓</span><span class="side-btn-label">Xuất</span></button>
-      <button class="btn-restore" id="btnRestore" type="button" aria-label="Điểm khôi phục" title="Điểm khôi phục"><span class="btn-ico" aria-hidden="true">↺</span><span class="side-btn-label">Khôi phục</span></button>
+      <button class="btn-import" id="btnImport" type="button" aria-label="Nạp dữ liệu" title="Nạp dữ liệu"><span class="btn-ico" aria-hidden="true">⤒</span></button>
+      <button class="btn-export" id="btnExport" type="button" aria-label="Xuất sao lưu" title="Xuất sao lưu"><span class="btn-ico" aria-hidden="true">⤓</span></button>
+      <button class="btn-restore" id="btnRestore" type="button" aria-label="Điểm khôi phục" title="Điểm khôi phục"><span class="btn-ico" aria-hidden="true">↺</span></button>
       <input type="file" id="fileImport" accept=".json,application/json" hidden>
     </div>
     <div class="side-cat" data-cat="sit"></div>
@@ -1518,13 +1512,7 @@ function renderSaveStatus(){
   else if(warn&&!saveError) line2+=" · sắp đầy, hãy xuất sao lưu";
   var shortTime=saveError?"Lỗi lưu"
     :(meta.lastSavedAt?fmtDateTime(meta.lastSavedAt).slice(0,5):"Chưa lưu");
-  var shortLine=saveError?"Lỗi lưu"
-    :(meta.lastSavedAt?"Đã lưu "+shortTime:(stateHasData(state)?"Chưa lưu":"Trống"));
-  var warnLine=saveError?saveError:(restorePointsWarning?"Điểm khôi phục bị lỗi":(warn?"Sắp đầy bộ nhớ":""));
   el.innerHTML='<span class="save-dot '+(saveError?"err":warn?"warn":"ok")+'"></span>'
-    +'<span class="save-text"><b>'+esc(shortLine)+'</b>'
-    +(warnLine&&warnLine!==shortLine?'<span class="save-warn">'+esc(warnLine)+'</span>':"")
-    +'</span>'
     +'<span class="save-time'+(saveError?" err":"")+'">'+esc(shortTime)+'</span>';
   el.title=line1+" · "+line2+" · Bấm để xem điểm khôi phục";
   el.setAttribute("aria-label",line1+". "+line2+". Bấm để xem điểm khôi phục.");
