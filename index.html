@@ -756,6 +756,9 @@ table.tbl input[type="checkbox"]{width:20px;height:20px;min-height:0;accent-colo
 .weekday-pick label{flex-direction:row;align-items:center;gap:6px;background:#fff;border:1.5px solid var(--line);border-radius:999px;padding:8px 13px;cursor:pointer}
 .weekday-pick input{width:18px;height:18px;min-height:0;accent-color:var(--green-2);padding:0}
 .invoice-preview{display:block;width:100%;height:auto;border-radius:18px;border:1.5px solid var(--line);box-shadow:var(--shadow);background:#fff;margin-top:12px;cursor:pointer}.qr-thumb{width:54px;height:54px;object-fit:contain;background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:4px}.qr-thumb-btn{border:0;background:transparent;padding:0;border-radius:12px;line-height:0}.invoice-toolbar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;background:var(--pink-soft);border:1.5px solid var(--pink-3);border-radius:16px;padding:14px 16px;margin-top:18px;font-weight:900;color:var(--green-3)}.invoice-qr-btn{min-height:50px;padding:12px 24px;font-size:1rem;box-shadow:0 6px 16px rgba(203,116,142,.35)}
+.invoice-account{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.invoice-account label{font-weight:900;color:var(--green-3)}.invoice-account input{width:auto;min-width:min(210px,100%);min-height:46px;border-radius:999px;font-weight:800}
+.paid-account{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:6px;font-weight:700;color:var(--ink-soft);font-size:.9rem}.paid-account select{width:auto;min-width:min(190px,100%);min-height:38px;padding:6px 10px;border-radius:999px;font-weight:800}
+.tutor-dup-warn{display:none;background:#FFF6D9;border:1.5px solid #EAD9A0;color:#6B5A1E;border-radius:12px;padding:10px 12px;font-weight:700;font-size:.9rem;line-height:1.5;margin-top:10px}.tutor-dup-warn.show{display:block}
 @media (max-width:1100px){
   :root{--sidebar-w:212px}
   .sidebar{padding:18px 11px calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
@@ -900,6 +903,7 @@ table.tbl input[type="checkbox"]{width:20px;height:20px;min-height:0;accent-colo
           <div class="tx-cat-grid" id="txCategoryGrid"></div>
           <div class="tx-suggest" id="txSuggest"></div>
           <div style="margin-top:10px"><input id="txCustomCategory" type="text" placeholder="Danh mục riêng…" autocomplete="off" aria-label="Danh mục riêng"></div>
+          <div class="tutor-dup-warn" id="txTutorWarn" role="alert"></div>
         </div>
       </div>
       <div class="tx-col tx-col-meta">
@@ -935,6 +939,7 @@ table.tbl input[type="checkbox"]{width:20px;height:20px;min-height:0;accent-colo
       </div>
       <div class="tx-preview-list" id="txPreviewList"></div>
       <div class="tx-preview-total" id="txPreviewTotal"></div>
+      <div class="tutor-dup-warn" id="txTutorWarnMulti" role="alert"></div>
     </div>
     <div class="tx-error" id="txError" role="alert"></div>
     <div class="tx-actions">
@@ -998,7 +1003,7 @@ document.querySelectorAll("[data-cat]").forEach(function(el){ el.innerHTML=catSV
 
 /* ================= Dữ liệu (chỉ lưu trên máy này) ================= */
 var STORE_KEY="he-sinh-thai-cua-hoa-v1";
-function emptyState(){return {weekTasks:[],subjects:[],sessions:[],events:[],goals:[],habits:[],hobbies:[],sheetLink:"",invoiceQr:"",students:[],tutorTopics:[],tutorFiles:[],programme:{name:"",totalCredits:"",link:"",note:""},registrationPlan:[],gpaTarget:"",targetKind:"custom",electiveChoices:[],simulation:[],transactions:[],financeCategories:[],financeBudgets:[],financeGoals:[],financeRecurring:[],financeAccounts:[{id:"acc-cash",name:"Tiền mặt",initial:"0"},{id:"acc-bank-deposit",name:"Tiền gửi ngân hàng",initial:"0"},{id:"acc-bank",name:"Ngân hàng",initial:"0"},{id:"acc-wallet",name:"Ví điện tử",initial:"0"}],financeBankDepositSeeded:true,financeLastAccount:"Tiền mặt",deadlines:[],quickNotes:[],knowledgeLinks:[],knowledgeMeta:{},knowledgePrefs:{view:"grid",sort:"pinned"},studyKnowledgeDetached:false,dashboard:{today:true,upcoming:true,deadlines:true,tasks:true,progress:true,tuition:true}};}
+function emptyState(){return {weekTasks:[],subjects:[],sessions:[],events:[],goals:[],habits:[],hobbies:[],sheetLink:"",invoiceQr:"",students:[],tutorTopics:[],tutorFiles:[],programme:{name:"",totalCredits:"",link:"",note:""},registrationPlan:[],gpaTarget:"",targetKind:"custom",electiveChoices:[],simulation:[],transactions:[],financeCategories:[],financeBudgets:[],financeGoals:[],financeRecurring:[],financeAccounts:[{id:"acc-cash",name:"Tiền mặt",initial:"0"},{id:"acc-bank-deposit",name:"Tiền gửi ngân hàng",initial:"0"},{id:"acc-bank",name:"Ngân hàng",initial:"0"},{id:"acc-wallet",name:"Ví điện tử",initial:"0"}],financeBankDepositSeeded:true,financeLastAccount:"Tiền mặt",financeTutorAccount:"",deadlines:[],quickNotes:[],knowledgeLinks:[],knowledgeMeta:{},knowledgePrefs:{view:"grid",sort:"pinned"},studyKnowledgeDetached:false,dashboard:{today:true,upcoming:true,deadlines:true,tasks:true,progress:true,tuition:true}};}
 var ARRAY_KEYS=["weekTasks","subjects","sessions","events","goals","habits","hobbies","students","tutorTopics","tutorFiles","registrationPlan","simulation","transactions","financeCategories","financeBudgets","financeGoals","financeRecurring","financeAccounts","deadlines","quickNotes","knowledgeLinks"];
 function isBlankField(v){return v==null||(typeof v==="string"&&v.trim()==="");}
 var LETTER_POINTS={"A+":4,"A":4,"B+":3.5,"B":3,"C+":2.5,"C":2,"D+":1.5,"D":1,"F":0};
@@ -1238,6 +1243,20 @@ function normalizeState(data){
       return (b.date+b.id)<(a.date+a.id)?-1:1;});
     next.financeLastAccount=sortedTx[0].account||"Tiền mặt";
   }
+  /* Tài khoản nhận học phí gia sư gần nhất; sao lưu cũ chưa có vẫn nạp
+     bình thường. Buổi đã trả từ trước khi có chọn tài khoản được gán
+     tài khoản nhận gần nhất (chưa có thì tài khoản giao dịch gần nhất)
+     để khoản thu Gia sư suy ra vào đúng số dư tài khoản; đổi lại được
+     ở mục Hóa đơn của từng học sinh. */
+  if(typeof data.financeTutorAccount==="string"&&data.financeTutorAccount.trim()){
+    next.financeTutorAccount=data.financeTutorAccount.trim().slice(0,60);
+  }
+  next.sessions.forEach(function(s){
+    if(typeof s.paidAccount==="string")s.paidAccount=s.paidAccount.trim().slice(0,60);
+    else delete s.paidAccount;
+    if(s.paid&&!s.paidAccount)
+      s.paidAccount=next.financeTutorAccount||next.financeLastAccount||"Tiền mặt";
+  });
   next.deadlines.forEach(function(d){
     d.title=typeof d.title==="string"?d.title:"";
     d.subject=typeof d.subject==="string"?d.subject:"";
@@ -3647,7 +3666,15 @@ function renderInvoiceTab(student){
   function payRow(s){
     return '<div class="session-row" data-anchor="session-'+esc(s.id)+'"><div class="grow"><div class="when">'+esc(sessionWhen(s))+" "+sessionStatusChip(s)+'</div>'
       +'<div class="content">'+esc(sessionContent(s)||"Chưa ghi nội dung")+'</div>'
-      +'<div class="content"><b>'+fmtMoney(sessionFee(s,student))+'</b></div></div>'
+      +'<div class="content"><b>'+fmtMoney(sessionFee(s,student))+'</b></div>'
+      +(s.paid?'<div class="paid-account"><label for="paidAcc-'+esc(s.id)+'">Tiền về tài khoản</label>'
+        +'<select id="paidAcc-'+esc(s.id)+'" class="paid-account-select" data-id="'+esc(s.id)+'">'
+        +financeAccountNames().map(function(n){
+            return '<option value="'+esc(n)+'"'
+              +(n===(s.paidAccount||financeTutorAccount())?" selected":"")+'>'+esc(n)+'</option>';
+          }).join("")
+        +'</select></div>':"")
+      +'</div>'
       +'<button type="button" class="mini-btn '+(s.paid?"":"solid")+'" data-act="session-paid" data-id="'+esc(s.id)+'">'
       +(s.paid?"Đánh dấu chưa trả":"Đánh dấu đã trả")+'</button></div>';
   }
@@ -3664,6 +3691,11 @@ function renderInvoiceTab(student){
     +'<h4 style="margin:20px 0 2px;font-weight:900;color:var(--green-3)">Chưa thanh toán</h4>'
     +(unpaid.length?unpaid.map(payRow).join(""):emptyHTML("Không có buổi nào chưa thanh toán","sit"))
     +(unpaid.length?'<div class="invoice-toolbar"><span>Tổng học phí: '+fmtMoney(unpaidTotal)+'</span>'
+      +'<span class="invoice-account"><label for="invoiceAccount">Tiền về tài khoản</label>'
+      +'<input id="invoiceAccount" list="invoiceAccountList" value="'+esc(financeTutorAccount())+'" autocomplete="off" aria-label="Tài khoản nhận học phí">'
+      +'<datalist id="invoiceAccountList">'
+      +financeAccountNames().map(function(n){return '<option value="'+esc(n)+'"></option>';}).join("")
+      +'</datalist></span>'
       +'<span class="form-actions">'+qrControlsHTML()
       +'<button type="button" class="btn btn-green" data-act="invoice-pdf">Xuất phiếu PDF</button>'
       +'<button type="button" class="btn btn-soft" data-act="invoice-png">Xuất PNG</button>'
@@ -3984,15 +4016,17 @@ function exportInvoice(kind){
   if(!student)return;
   var sessions=studentSessions(student.id).filter(isUnpaidDue);
   if(!sessions.length){toast("Không có buổi nào chưa thanh toán");return;}
+  var account=invoiceAccountChoice();
   var base="phieu-hoc-phi-"+todayISO;
   function done(){
     /* Xuất phiếu thành công là các buổi trong phiếu thành đã thanh toán,
-       ghi ngày thanh toán là hôm nay (paidAt). Thu chi tính khoản thu
-       Gia sư theo tháng của paidAt, không theo ngày dạy. Xuất lỗi thì
+       ghi ngày thanh toán là hôm nay (paidAt) và tài khoản nhận học phí
+       đã chọn. Thu chi tính khoản thu Gia sư theo tháng của paidAt,
+       không theo ngày dạy, và cộng vào số dư tài khoản đó. Xuất lỗi thì
        không vào đây nên trạng thái giữ nguyên. */
-    sessions.forEach(function(s){ s.paid=true; s.paidAt=todayISO; });
+    markSessionsPaid(sessions,account);
     save(); render();
-    toast("Đã xuất phiếu — "+sessions.length+" buổi đã thanh toán");
+    toast("Đã xuất phiếu — "+sessions.length+" buổi đã thanh toán · tiền về "+account);
   }
   var fontsReady=(document.fonts&&document.fonts.ready)?document.fonts.ready:Promise.resolve();
   fontsReady.catch(function(){}).then(function(){return drawInvoiceCanvas(student,sessions,false);})
@@ -4012,8 +4046,12 @@ function exportInvoice(kind){
 /* ================= Thu chi cá nhân =================
    Khoản thu/chi nhập tay lưu trong state.transactions. Học phí gia sư
    đã đánh dấu "đã trả" được suy ra từ buổi dạy ngay khi hiển thị, không
-   ghi thêm bản sao vào transactions nên bỏ đánh dấu là tự mất, không
-   bao giờ trùng. Ngày thu lấy paidAt (ngày xuất hóa đơn / bấm đã trả),
+   ghi thêm bản sao vào transactions nên bỏ đánh dấu là tự mất cả khoản
+   thu lẫn số dư, không bao giờ trùng. Tài khoản nhận học phí chọn lúc
+   xuất hóa đơn / đánh dấu đã trả lưu ở buổi dạy (paidAccount) và nhớ
+   lần gần nhất (financeTutorAccount); khoản thu suy ra mang tài khoản
+   đó nên Số dư tài khoản khớp tích lũy thu − chi. Ngày thu lấy paidAt
+   (ngày xuất hóa đơn / bấm đã trả),
    không lấy ngày dạy: xuất 06/01/2027 cho buổi tháng 12/2026 thì tiền
    vào thu tháng 01/2027. Dữ liệu cũ chưa có paidAt thì lấy ngày dạy
    như cũ để không xáo trộn.
@@ -4028,6 +4066,7 @@ var financeMonth=new Date(new Date().getFullYear(),new Date().getMonth(),1);
    đã có trong giao dịch cũ đều được gộp vào, không mất dữ liệu cũ. */
 var FINANCE_CHI_CATEGORIES=["Ăn uống","Di chuyển","Học tập","Cá nhân","Giải trí","Khác"];
 var FINANCE_THU_CATEGORIES=["Gia sư","Lương","Trợ cấp","Quà tặng","Khác"];
+var TUTOR_DUP_WARN="Học phí gia sư đã tự vào Thu chi khi xuất hóa đơn hoặc đánh dấu đã trả ở Dạy gia sư. Nhập tay khoản thu Gia sư này có thể bị trùng.";
 var FINANCE_CATEGORIES=FINANCE_CHI_CATEGORIES.slice();
 var FINANCE_TYPE_LABEL={thu:"Thu",chi:"Chi",chuyen:"Chuyển khoản"};
 var financeTab="overview";
@@ -4062,6 +4101,11 @@ function financeAccountNames(){
       if(name&&out.indexOf(name)<0)out.push(name);
     });
   });
+  (state.sessions||[]).forEach(function(s){
+    if(s.paidAccount&&out.indexOf(s.paidAccount)<0)out.push(s.paidAccount);
+  });
+  if(state.financeTutorAccount&&out.indexOf(state.financeTutorAccount)<0)
+    out.push(state.financeTutorAccount);
   if(state.financeLastAccount&&out.indexOf(state.financeLastAccount)<0)
     out.push(state.financeLastAccount);
   if(!out.length)out.push("Tiền mặt");
@@ -4069,6 +4113,34 @@ function financeAccountNames(){
 }
 function financeLastAccount(){
   return (state.financeLastAccount||"").trim()||"Tiền mặt";
+}
+/* Tài khoản nhận học phí mặc định: nhớ lần nhận gần nhất, chưa có thì
+   lấy tài khoản giao dịch gần nhất. */
+function financeTutorAccount(){
+  return (state.financeTutorAccount||"").trim()||financeLastAccount();
+}
+function ensureFinanceAccount(name){
+  if(!name)return;
+  var exists=(state.financeAccounts||[]).some(function(a){
+    return plainText(a.name)===plainText(name);});
+  if(!exists)state.financeAccounts.push({id:uid(),name:name,initial:"0"});
+}
+/* Đánh dấu các buổi đã trả: ghi ngày thanh toán hôm nay và tài khoản
+   nhận tiền, đồng thời nhớ tài khoản này cho lần sau. Tài khoản riêng
+   gõ tay chưa có trong danh sách thì tự thêm vào mục Tài khoản. */
+function markSessionsPaid(sessions,account){
+  var acc=(account||"").trim().slice(0,60)||financeTutorAccount();
+  sessions.forEach(function(s){
+    s.paid=true;s.paidAt=todayISO;s.paidAccount=acc;
+  });
+  state.financeTutorAccount=acc;
+  ensureFinanceAccount(acc);
+  return acc;
+}
+function invoiceAccountChoice(){
+  var input=document.getElementById("invoiceAccount");
+  return input&&input.value.trim()
+    ?input.value.trim().slice(0,60):financeTutorAccount();
 }
 /* Mọi khoản hiển thị: giao dịch nhập tay + học phí gia sư suy ra.
    Chuyển khoản giữ nguyên loại "chuyen" để không tính vào thu/chi. */
@@ -4087,7 +4159,7 @@ function financeEntries(){
     var student=studentById(s.studentId);
     return {id:"tutor:"+s.id,source:"tutor",sessionId:s.id,studentId:s.studentId||"",
       type:"thu",date:s.paidAt||s.date||"",amount:sessionFee(s,student),
-      category:"Gia sư",account:"",toAccount:"",recurringId:"",
+      category:"Gia sư",account:s.paidAccount||financeTutorAccount(),toAccount:"",recurringId:"",
       note:["Học phí"+(sessionStudentName(s)?" · "+sessionStudentName(s):""),
         "Buổi "+fmtDate(s.date),sessionContent(s).trim()].filter(Boolean).join(" · ")};
   });
@@ -4107,7 +4179,7 @@ function financeTotals(entries){
   out.balance=out.thu-out.chi;
   return out;
 }
-function financeAccountBalances(accounts,transactions){
+function financeAccountBalances(accounts,entries){
   var balances={},order=[];
   function ensure(name){
     var key=String(name||"").trim()||"Tiền mặt";
@@ -4117,7 +4189,7 @@ function financeAccountBalances(accounts,transactions){
   (accounts||[]).forEach(function(a){
     balances[ensure(a.name)]+=Number(a.initial)||0;
   });
-  (transactions||[]).forEach(function(t){
+  (entries||[]).forEach(function(t){
     var amount=Math.abs(Number(t.amount)||0);
     var from=ensure(t.account),type=financeTypeOf(t.type);
     if(type==="thu")balances[from]+=amount;
@@ -4359,7 +4431,7 @@ function financeOverviewHTML(){
   var entries=financeMonthEntries();
   var totals=financeTotals(entries);
   var allTotals=financeTotals(financeEntries());
-  var balances=financeAccountBalances(state.financeAccounts,state.transactions);
+  var balances=financeAccountBalances(state.financeAccounts,financeEntries());
   var accountTotal=balances.reduce(function(a,b){return a+b.balance;},0);
   var savings=(state.financeGoals||[]).reduce(function(a,g){
     return a+Math.max(0,Number(g.saved)||0);},0);
@@ -4504,7 +4576,10 @@ function financeRecurringHTML(){
     +'<option value="weekly"'+(ed&&ed.freq==="weekly"?" selected":"")+'>Hằng tuần</option></select></label>'
     +'<label>Lần tới<input name="nextDate" type="date" required value="'+esc(ed?ed.nextDate:todayISO)+'"></label>'
     +'<label class="wide">Ghi chú<input name="note" value="'+esc(ed?ed.note:"")+'"></label>'
-    +'</div><datalist id="financeAccountOptions">'
+    +'</div><div class="tutor-dup-warn'
+    +(type==="thu"&&ed&&plainText(ed.category||"")==="gia su"?" show":"")
+    +'" id="recurringTutorWarn">'+esc(TUTOR_DUP_WARN)+'</div>'
+    +'<datalist id="financeAccountOptions">'
     +financeAccountNames().map(function(n){return '<option value="'+esc(n)+'"></option>';}).join("")
     +'</datalist><div class="form-actions" style="margin-top:14px">'
     +'<button class="btn btn-green" type="submit">'+(ed?"Lưu thay đổi":"Thêm định kỳ")+'</button>'
@@ -4556,7 +4631,7 @@ function financeCategoriesHTML(){
     ?(state.financeAccounts||[]).find(function(a){return a.id===editingFinanceAccount;})
     :null;
   var balances={};
-  financeAccountBalances(state.financeAccounts,state.transactions)
+  financeAccountBalances(state.financeAccounts,financeEntries())
     .forEach(function(b){balances[b.name]=b.balance;});
   return '<div class="two-panels">'
     +financeCategoryManageHTML("chi")
@@ -4858,10 +4933,25 @@ function txUpdateSaveLabel(){
       ?"Lưu "+txState.preview.length+" giao dịch":"Lưu giao dịch";
   }else btn.textContent=txState.editingId?"Lưu thay đổi":"Lưu giao dịch";
 }
+/* Cảnh báo trùng: nhập tay khoản thu Gia sư trong khi học phí đã tự
+   vào Thu chi từ hóa đơn/đánh dấu đã trả. Chỉ cảnh báo, vẫn lưu được. */
+function txUpdateTutorWarn(){
+  var custom=txEl("txCustomCategory").value.trim();
+  var show=txState.type==="thu"&&plainText(custom||txState.category)==="gia su";
+  var box=txEl("txTutorWarn");
+  box.textContent=show?TUTOR_DUP_WARN:"";
+  box.classList.toggle("show",show);
+  var multiShow=txState.preview.some(function(r){
+    return r.type==="thu"&&plainText(r.category)==="gia su";});
+  var mbox=txEl("txTutorWarnMulti");
+  mbox.textContent=multiShow?TUTOR_DUP_WARN:"";
+  mbox.classList.toggle("show",multiShow);
+}
 function txRenderCategories(){
   var grid=txEl("txCategoryGrid");
   if(txState.type==="chuyen"){
     txEl("txCategoryWrap").hidden=true;
+    txUpdateTutorWarn();
     return;
   }
   txEl("txCategoryWrap").hidden=false;
@@ -4874,6 +4964,7 @@ function txRenderCategories(){
       +'" data-tx-category="'+esc(c)+'" aria-pressed="'+selected+'">'
       +financeCategoryIcon(c)+'<span>'+esc(c)+'</span></button>';
   }).join("");
+  txUpdateTutorWarn();
 }
 function txSetType(type,keepCategory){
   txState.type=financeTypeOf(type);
@@ -5040,12 +5131,7 @@ function txCollectSingle(){
     account:account,toAccount:txState.type==="chuyen"?toAccount:"",
     note:txEl("txNote").value.trim()}};
 }
-function txEnsureAccount(name){
-  if(!name)return;
-  var exists=(state.financeAccounts||[]).some(function(a){
-    return plainText(a.name)===plainText(name);});
-  if(!exists)state.financeAccounts.push({id:uid(),name:name,initial:"0"});
-}
+function txEnsureAccount(name){ ensureFinanceAccount(name); }
 function txPersist(newTransactions,updated){
   var previousLast=state.financeLastAccount;
   var previousAccounts=(state.financeAccounts||[]).slice();
@@ -5127,6 +5213,7 @@ function txRenderPreview(){
     list.innerHTML="";
     txEl("txPreviewTotal").textContent="";
     txUpdateSaveLabel();
+    txUpdateTutorWarn();
     return;
   }
   list.innerHTML=txState.preview.map(function(row,i){
@@ -5189,6 +5276,7 @@ function txRenderPreview(){
         +" giao dịch · Thu "+fmtMoney(totals.thu)
         +" · Chi "+fmtMoney(totals.chi)
         +(totals.chuyenCount?" · Chuyển "+fmtMoney(totals.chuyen):"");
+      txUpdateTutorWarn();
     });
     input.addEventListener("change",function(){
       var rowEl=input.closest("[data-preview-row]");
@@ -5211,6 +5299,7 @@ function txRenderPreview(){
     });
   });
   txUpdateSaveLabel();
+  txUpdateTutorWarn();
 }
 function txParseNatural(){
   var rows=financeParseNatural(txEl("txNatural").value,{
@@ -6510,6 +6599,7 @@ main.addEventListener("submit",function(e){
       ?(state.sessions.find(function(s){return s.id===editing.session;})||{}):{};
     d.paid=prevSession.paid||false;
     if(prevSession.paidAt)d.paidAt=prevSession.paidAt;
+    if(prevSession.paidAccount)d.paidAccount=prevSession.paidAccount;
     d.studentId=tutorStudentId||"";
     var stS=studentById(tutorStudentId);
     d.student=stS?stS.name:(d.student||"");
@@ -6588,6 +6678,10 @@ main.addEventListener("submit",function(e){
         if(r.toAccount===oldAcc.name)r.toAccount=d.name;
       });
       if(state.financeLastAccount===oldAcc.name)state.financeLastAccount=d.name;
+      if(state.financeTutorAccount===oldAcc.name)state.financeTutorAccount=d.name;
+      (state.sessions||[]).forEach(function(s){
+        if(s.paidAccount===oldAcc.name)s.paidAccount=d.name;
+      });
     }
     upsert(state.financeAccounts,editingFinanceAccount,d);
     editingFinanceAccount=null;
@@ -6856,6 +6950,9 @@ main.addEventListener("click",function(e){
     var usedAcc=delAcc?(state.transactions||[]).filter(function(t){
       return t.account===delAcc.name||t.toAccount===delAcc.name;}).length:0;
     if(usedAcc){toast("Tài khoản đang có "+usedAcc+" giao dịch, chưa xoá được");return;}
+    var usedPaid=delAcc?(state.sessions||[]).filter(function(s){
+      return s.paid&&s.paidAccount===delAcc.name;}).length:0;
+    if(usedPaid){toast("Tài khoản đang nhận học phí của "+usedPaid+" buổi đã trả, chưa xoá được");return;}
     askConfirm("Xoá tài khoản?","“"+(delAcc?delAcc.name:"")+"” sẽ bị xoá khỏi máy này.",
       "Xoá",function(){
         state.financeAccounts=state.financeAccounts.filter(function(a){
@@ -6946,7 +7043,15 @@ main.addEventListener("click",function(e){
   else if(act==="subject-cancel") editing.subject=null;
   else if(act==="session-paid"){
     var s=state.sessions.find(function(x){return x.id===id;});
-    if(s){ s.paid=!s.paid; if(s.paid)s.paidAt=todayISO; else delete s.paidAt; }
+    if(s){
+      if(s.paid){
+        s.paid=false;delete s.paidAt;delete s.paidAccount;
+        toast("Đã đánh dấu chưa trả");
+      }else{
+        toast("Đã đánh dấu đã trả · tiền về "
+          +markSessionsPaid([s],invoiceAccountChoice()));
+      }
+    }
     save();
   }
   else if(act==="session-edit"){ editing.session=id; if(currentView==="tutor")tutorTab="lich"; }
@@ -7211,9 +7316,9 @@ main.addEventListener("click",function(e){
   else if(act==="invoice-mark-paid"){
     var dueSessions=studentSessions(tutorStudentId).filter(isUnpaidDue);
     if(!dueSessions.length){ toast("Không có buổi nào chưa thanh toán"); return; }
-    dueSessions.forEach(function(s){ s.paid=true; s.paidAt=todayISO; });
+    var paidAccount=markSessionsPaid(dueSessions,invoiceAccountChoice());
     save(); render();
-    toast("Đã đánh dấu đã trả "+dueSessions.length+" buổi");
+    toast("Đã đánh dấu đã trả "+dueSessions.length+" buổi · tiền về "+paidAccount);
     return;
   }
   else if(act==="invoice-pdf"){ exportInvoice("pdf"); return; }
@@ -7231,6 +7336,29 @@ main.addEventListener("change",function(e){
   var el=e.target;
   var changedForm=el.closest?el.closest("form"):null;
   if(changedForm&&el.id!=="file-content-input")captureFormDraft(changedForm);
+  if(el.classList&&el.classList.contains("paid-account-select")){
+    var paidSession=state.sessions.find(function(x){
+      return x.id===el.getAttribute("data-id");});
+    if(paidSession&&paidSession.paid&&el.value){
+      paidSession.paidAccount=el.value;
+      state.financeTutorAccount=el.value;
+      ensureFinanceAccount(el.value);
+      save();render();
+      toast("Học phí buổi này về tài khoản "+el.value);
+    }
+    return;
+  }
+  if(changedForm&&changedForm.id==="form-finance-recurring"
+     &&(el.name==="type"||el.name==="category")){
+    var recWarn=document.getElementById("recurringTutorWarn");
+    if(recWarn){
+      var recType=changedForm.querySelector('[name="type"]');
+      var recCat=changedForm.querySelector('[name="category"]');
+      recWarn.classList.toggle("show",
+        !!recType&&recType.value==="thu"&&!!recCat
+        &&plainText(recCat.value)==="gia su");
+    }
+  }
   if(el.id==="invoiceQrInput"){
     var qrFile=el.files&&el.files[0];
     if(!qrFile)return;
