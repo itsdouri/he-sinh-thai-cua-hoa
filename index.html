@@ -20,6 +20,7 @@
   --pink:#CB748E; --pink-2:#D698AB; --pink-3:#EED4DB; --pink-pastel:#FBD3DE; --pink-soft:#FDEBF0;
   --green:#73986F; --green-2:#426E55; --green-3:#2D4839; --green-pastel:#C4DEAC; --green-soft:#EAF4DC;
   --cream:#FFFBEA; --paper:#FFFDF6; --ink:#2D4839; --ink-soft:#5C7263; --line:#E7DFC8;
+  --red:#C62828; --red-dark:#8E1414; --red-soft:#FDECEC; --red-border:#E88B8B;
   --shadow:0 10px 28px rgba(45,72,57,.10); --radius:20px; --sidebar-w:248px;
   --gap:16px; --card-pad:16px; --panel-pad:20px;
 }
@@ -119,7 +120,8 @@ body:has(.tx-fab) .main{padding-bottom:calc(184px + max(env(safe-area-inset-bott
 .event-chip{border-radius:12px;padding:8px 10px;font-size:.85rem;font-weight:700;line-height:1.4;overflow-wrap:anywhere}
 .event-chip .ev-time{font-weight:900}
 .ev-hoc{background:var(--green-pastel);color:var(--green-3)}
-.ev-thi{background:var(--pink);color:#fff}
+.ev-thi{background:var(--red);color:#fff;font-weight:900;border:2px solid var(--red-dark);box-shadow:0 4px 12px rgba(198,40,40,.35)}
+.ev-thi-badge{display:inline-block;background:#fff;color:var(--red);font-size:.66rem;font-weight:900;letter-spacing:.07em;padding:1px 7px;border-radius:999px;vertical-align:1px}
 .ev-day{background:var(--pink-pastel);color:#8C3E58}
 .ev-khac{background:#F3E5B8;color:#6B5A1E}
 .col-cat{display:flex;justify-content:center;padding:12px 0 4px}
@@ -146,7 +148,7 @@ body:has(.tx-fab) .main{padding-bottom:calc(184px + max(env(safe-area-inset-bott
 .month-cell .dnum{font-weight:900;font-size:.92rem}
 .dots{display:flex;gap:3px;flex-wrap:wrap}
 .dot{width:8px;height:8px;border-radius:50%}
-.dot-hoc{background:var(--green)} .dot-thi{background:var(--pink)} .dot-day{background:var(--pink-2)} .dot-khac{background:#D9B84A} .dot-task{background:var(--green-pastel);border:1px solid var(--green)}
+.dot-hoc{background:var(--green)} .dot-thi{background:var(--red);width:10px;height:10px;box-shadow:0 0 0 2px #F6CACA} .dot-day{background:var(--pink-2)} .dot-khac{background:#D9B84A} .dot-task{background:var(--green-pastel);border:1px solid var(--green)}
 .day-detail h4{margin:0 0 10px;font-size:1rem;font-weight:900;overflow-wrap:anywhere}
 .detail-item{display:flex;gap:9px;align-items:flex-start;padding:9px 0;border-bottom:1px dashed var(--line);font-size:.93rem;font-weight:600;min-width:0}
 .detail-item>*{min-width:0;overflow-wrap:anywhere}
@@ -173,6 +175,7 @@ body:has(.tx-fab) .main{padding-bottom:calc(184px + max(env(safe-area-inset-bott
 .tag{display:inline-block;max-width:100%;overflow-wrap:anywhere;font-size:.72rem;font-weight:900;padding:3px 10px;border-radius:999px;letter-spacing:.03em;vertical-align:middle}
 .tag-green{background:var(--green-soft);color:var(--green-2)} .tag-pink{background:var(--pink-soft);color:#A94E6C}
 .tag-cream{background:#FFF3C4;color:#7A6210}
+.tag-thi{background:var(--red);color:#fff;text-transform:uppercase;letter-spacing:.07em;box-shadow:0 2px 8px rgba(198,40,40,.35)}
 .score-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:11px}
 .score-box{flex:1 1 64px;min-width:min(64px,100%);text-align:center;border-radius:13px;padding:8px 4px;background:var(--green-soft)}
 .score-box.pink{background:var(--pink-soft)} .score-box.cream{background:#FFF6D9}
@@ -894,6 +897,24 @@ details.self-extra summary{font-weight:900;color:var(--green-2);cursor:pointer}
 .knowledge-counts{font-weight:800;color:var(--ink-soft);margin:2px 0 10px}
 .event-chip.self-chip{cursor:pointer;text-align:left;width:100%;border:0;font:inherit}
 .dot-self{background:#CB748E}
+/* Lịch thi nổi bật màu đỏ ở mọi nơi: Trang chủ, lịch tuần/tháng, danh sách lịch */
+.dash-row.is-thi{background:var(--red-soft);border:1.5px solid var(--red-border);border-radius:12px;padding:9px 10px;margin:4px 0}
+.dash-row.is-thi .dash-title{font-weight:900;color:var(--red-dark)}
+.dash-row.is-thi .dash-title-btn:hover .dash-title{color:var(--red)}
+.dash-row.is-thi .when{color:var(--red)}
+.dash-row.is-thi .dash-sub{color:#A33B3B}
+.dash-row.is-thi .dash-go{color:var(--red)}
+.detail-item.is-thi{background:var(--red-soft);border:1.5px solid var(--red-border);border-radius:12px;padding:9px 10px;margin:4px 0;font-weight:800;color:var(--red-dark)}
+.detail-item.is-thi b{color:var(--red)}
+.month-cell.has-thi{background:var(--red-soft);border-color:var(--red-border)}
+.month-cell.has-thi.today{border-color:var(--red);background:#FBDCDC}
+.month-cell.has-thi .dnum{color:var(--red)}
+.month-thi{align-self:flex-start;background:var(--red);color:#fff;font-size:.58rem;font-weight:900;letter-spacing:.07em;padding:1px 6px;border-radius:999px;line-height:1.5}
+.card.is-thi{background:var(--red-soft);border:2px solid var(--red-border)}
+.card.is-thi h4{color:var(--red-dark)}
+.card.is-thi .meta{color:#7A2E2E}
+.card.is-thi .meta b{color:var(--red-dark)}
+.search-group.thi{color:var(--red)}
 .add-row input::placeholder{color:var(--ink-soft);opacity:.75}
 @media(max-width:680px){.view-head,.dash-head{top:-16px}}
 </style>
@@ -1086,7 +1107,7 @@ document.querySelectorAll("[data-cat]").forEach(function(el){ el.innerHTML=catSV
 
 /* ================= Dữ liệu (chỉ lưu trên máy này) ================= */
 var STORE_KEY="he-sinh-thai-cua-hoa-v1";
-function emptyState(){return {weekTasks:[],subjects:[],sessions:[],events:[],goals:[],habits:[],hobbies:[],sheetLink:"",invoiceQr:"",students:[],tutorTopics:[],tutorFiles:[],programme:{name:"",totalCredits:"",link:"",note:""},registrationPlan:[],gpaTarget:"",targetKind:"custom",electiveChoices:[],simulation:[],transactions:[],financeCategories:[],financeBudgets:[],financeGoals:[],financeRecurring:[],financeAccounts:[{id:"acc-cash",name:"Tiền mặt",initial:"0"},{id:"acc-bank-deposit",name:"Tiền gửi ngân hàng",initial:"0"},{id:"acc-bank",name:"Ngân hàng",initial:"0"},{id:"acc-wallet",name:"Ví điện tử",initial:"0"}],financeBankDepositSeeded:true,financeLastAccount:"Tiền mặt",financeTutorAccount:"",deadlines:[],quickNotes:[],knowledgeLinks:[],selfPlans:[],knowledgeMeta:{},knowledgePrefs:{view:"grid",sort:"pinned"},studyKnowledgeDetached:false,dashboard:{today:true,upcoming:true,deadlines:true,tasks:true,progress:true,tuition:true,finance:true,habits:true,self:true,knowledge:true}};}
+function emptyState(){return {weekTasks:[],subjects:[],sessions:[],events:[],goals:[],habits:[],hobbies:[],sheetLink:"",invoiceQr:"",students:[],tutorTopics:[],tutorFiles:[],programme:{name:"",totalCredits:"",link:"",note:""},registrationPlan:[],gpaTarget:"",targetKind:"custom",electiveChoices:[],simulation:[],transactions:[],financeCategories:[],financeBudgets:[],financeGoals:[],financeRecurring:[],financeAccounts:[{id:"acc-cash",name:"Tiền mặt",initial:"0"},{id:"acc-bank-deposit",name:"Tiền gửi ngân hàng",initial:"0"},{id:"acc-bank",name:"Ngân hàng",initial:"0"},{id:"acc-wallet",name:"Ví điện tử",initial:"0"}],financeBankDepositSeeded:true,financeLastAccount:"Tiền mặt",financeTutorAccount:"",deadlines:[],quickNotes:[],knowledgeLinks:[],selfPlans:[],knowledgeMeta:{},knowledgePrefs:{view:"grid",sort:"pinned"},studyKnowledgeDetached:false,examSeeded:false,dashboard:{today:true,upcoming:true,deadlines:true,tasks:true,progress:true,tuition:true,finance:true,habits:true,self:true,knowledge:true}};}
 var ARRAY_KEYS=["weekTasks","subjects","sessions","events","goals","habits","hobbies","students","tutorTopics","tutorFiles","registrationPlan","simulation","transactions","financeCategories","financeBudgets","financeGoals","financeRecurring","financeAccounts","deadlines","quickNotes","knowledgeLinks","selfPlans"];
 function isBlankField(v){return v==null||(typeof v==="string"&&v.trim()==="");}
 var LETTER_POINTS={"A+":4,"A":4,"B+":3.5,"B":3,"C+":2.5,"C":2,"D+":1.5,"D":1,"F":0};
@@ -1145,6 +1166,28 @@ function applyNewYear2027Fix(next){
       }
     });
     return true;
+  });
+}
+/* Lịch thi đã biết của kỳ Xuân 2027 đưa sẵn vào lịch (loại Thi, hiện đỏ
+   nổi bật khắp nơi). Chỉ thêm mốc chưa có mục cùng tên + ngày nên nạp
+   lại/tải lại không nhân đôi; cờ examSeeded ghi nhớ đã đưa một lần để
+   xoá lịch thi đi thì nạp lại không tự dựng lại. Dữ liệu cũ còn nguyên. */
+function seedExamEvents(next){
+  if(next.examSeeded)return;
+  next.examSeeded=true;
+  [
+    {title:"Test LMS chương 1 Chủ nghĩa xã hội khoa học",
+     date:"2026-12-29",time:"15:50",place:"C-205",note:""},
+    {title:"Kiểm tra giữa kỳ Lý thuyết tài chính tiền tệ (bài dễ, ở nhà)",
+     date:"2027-03-21",time:"20:00",place:"Ở nhà",note:""},
+    {title:"Kiểm tra giữa kỳ Lý thuyết tài chính tiền tệ (bài khó, Ca 1)",
+     date:"2027-04-08",time:"09:45",place:"B-302",note:"Ca 1 · 09:45–10:45"}
+  ].forEach(function(exam){
+    var exists=next.events.some(function(e){
+      return e.date===exam.date&&plainText(e.title)===plainText(exam.title);
+    });
+    if(!exists)next.events.push({id:uid(),title:exam.title,type:"thi",
+      date:exam.date,time:exam.time,place:exam.place,note:exam.note});
   });
 }
 /* Ngắt kết nối Kho tri thức mục 01 với Điểm & GPA: thẻ môn học và link
@@ -1504,6 +1547,8 @@ function normalizeState(data){
     });
   });
   applyNewYear2027Fix(next);
+  next.examSeeded=data.examSeeded===true;
+  seedExamEvents(next);
   return next;
 }
 function hasKnownKey(data){
@@ -1682,6 +1727,9 @@ try{
     var parsed=JSON.parse(raw);
     if(!hasKnownKey(parsed)) throw new Error("unknown");
     state=normalizeState(parsed);
+  }else{
+    /* Máy chưa có dữ liệu: vẫn đưa sẵn lịch thi đã biết. */
+    seedExamEvents(state);
   }
 }catch(e){
   /* Dữ liệu hỏng: giữ nguyên bản gốc ở khóa riêng, không ghi đè mất dấu vết. */
@@ -2079,7 +2127,7 @@ function dashboardHTML(){
   if(prefs.today){
     var items=dayItems(todayISO);
     var rows=items.map(function(e){
-      return '<div class="dash-row"><span class="tag '+(e.type==="thi"?"tag-pink":e.type==="hoc"?"tag-green":"tag-cream")+'">'
+      return '<div class="dash-row'+(e.type==="thi"?" is-thi":"")+'"><span class="tag '+(e.type==="thi"?"tag-thi":e.type==="hoc"?"tag-green":"tag-cream")+'">'
         +TYPE_LABEL[e.type]+'</span><button type="button" class="grow dash-title-btn" data-act="dash-title-toggle" aria-expanded="false" title="'+esc(e.title)+'">'
         +'<span class="dash-title">'+esc(e.title)+'</span></button>'
         +(e.time?'<span class="when">'+esc(e.time)+'</span>':"")+'</div>';
@@ -2112,8 +2160,8 @@ function dashboardHTML(){
     });
     up.sort(function(a,b){return (a.date+a.time)<(b.date+b.time)?-1:1;});
     var upRows=up.map(function(e){
-      return '<div class="dash-row">'
-        +'<span class="tag '+(e.type==="thi"?"tag-pink":e.type==="hoc"?"tag-green":"tag-cream")+'">'+TYPE_LABEL[e.type]+'</span>'
+      return '<div class="dash-row'+(e.type==="thi"?" is-thi":"")+'">'
+        +'<span class="tag '+(e.type==="thi"?"tag-thi":e.type==="hoc"?"tag-green":"tag-cream")+'">'+TYPE_LABEL[e.type]+'</span>'
         +'<button type="button" class="grow dash-title-btn" data-act="dash-title-toggle" aria-expanded="false" title="'+esc(e.title)+'">'
         +'<span class="dash-title">'+esc(e.title)+'</span><span class="dash-sub">'+relativeDay(e.date)
         +(e.time?" · "+esc(e.time):"")+'</span></button>'
@@ -2369,7 +2417,8 @@ function weekCalendarHTML(){
     var dISO=iso(d), isToday=dISO===todayISO;
     var tasks=state.weekTasks.filter(function(t){return t.col===dISO;});
     var evs=dayItems(dISO).map(function(e){
-      var inner=(e.time?'<span class="ev-time">'+esc(e.time)+'</span> · ':"")+esc(e.title);
+      var inner=(e.type==="thi"?'<span class="ev-thi-badge">THI</span> ':"")
+        +(e.time?'<span class="ev-time">'+esc(e.time)+'</span> · ':"")+esc(e.title);
       return e.planId
         ?'<button type="button" class="event-chip self-chip ev-'+esc(e.type)+'" data-act="self-open" data-id="'+esc(e.planId)+'" title="Mở kế hoạch Tự học">'+inner+'</button>'
         :'<div class="event-chip ev-'+esc(e.type)+'">'+inner+'</div>';
@@ -2549,20 +2598,24 @@ function renderMonth(){
   for(var i=0;i<42;i++){
     var d=addDays(start,i), dISO=iso(d);
     var evs=dayItems(dISO);
-    var dots=evs.slice(0,5).map(function(e){return '<span class="dot dot-'+esc(e.type)+'"></span>';}).join("");
+    var hasThi=evs.some(function(e){return e.type==="thi";});
+    /* Chấm thi đỏ luôn hiện trước, không bị cắt khi ngày nhiều lịch. */
+    var dotEvs=evs.filter(function(e){return e.type==="thi";})
+      .concat(evs.filter(function(e){return e.type!=="thi";}));
+    var dots=dotEvs.slice(0,5).map(function(e){return '<span class="dot dot-'+esc(e.type)+'"></span>';}).join("");
     var hasTask=state.weekTasks.some(function(t){return t.col===dISO&&!t.done;});
     if(hasTask) dots+='<span class="dot dot-task"></span>';
     var dayDeadlines=(state.deadlines||[]).filter(function(x){return x.date===dISO;});
     dayDeadlines.slice(0,3).forEach(function(){
       dots+='<span class="dot dot-deadline"></span>';});
-    cells+='<button type="button" class="month-cell'+(d.getMonth()!==m?" out":"")+(dISO===todayISO?" today":"")+(dISO===selectedDay?" selected":"")+'" data-act="month-day" data-date="'+dISO+'"><span class="dnum">'+d.getDate()+'</span><span class="dots">'+dots+'</span></button>';
+    cells+='<button type="button" class="month-cell'+(d.getMonth()!==m?" out":"")+(dISO===todayISO?" today":"")+(dISO===selectedDay?" selected":"")+(hasThi?" has-thi":"")+'" data-act="month-day" data-date="'+dISO+'"><span class="dnum">'+d.getDate()+'</span>'+(hasThi?'<span class="month-thi">THI</span>':"")+'<span class="dots">'+dots+'</span></button>';
     if(i>=34&&addDays(start,i+1).getMonth()!==m&&i%7===6) break;
   }
   var dows=DAY_SHORT.map(function(s,i){return '<div class="month-dow'+(i===6?" sun":"")+'">'+s+'</div>';}).join("");
   var sel=parseISO(selectedDay);
   var selIdx=(sel.getDay()+6)%7;
   var detailItems=dayItems(selectedDay).map(function(e){
-    return '<div class="detail-item"><span class="tag '+(e.type==="thi"?"tag-pink":e.type==="hoc"?"tag-green":"tag-cream")+'">'+TYPE_LABEL[e.type]+'</span><span>'+(e.time?"<b>"+esc(e.time)+"</b> · ":"")+esc(e.title)+'</span></div>';
+    return '<div class="detail-item'+(e.type==="thi"?" is-thi":"")+'"><span class="tag '+(e.type==="thi"?"tag-thi":e.type==="hoc"?"tag-green":"tag-cream")+'">'+TYPE_LABEL[e.type]+'</span><span>'+(e.time?"<b>"+esc(e.time)+"</b> · ":"")+esc(e.title)+'</span></div>';
   }).join("");
   var detailTasks=state.weekTasks.filter(function(t){return t.col===selectedDay;}).map(function(t){
     return '<div class="detail-item"><span>'+(t.done?"✓":"○")+'</span><span'+(t.done?' style="text-decoration:line-through"':"")+'>'+esc(t.text)+'</span></div>';
@@ -6155,8 +6208,8 @@ function renderSchedule(){
   function card(list){
     var e=list[0];
     var d=parseISO(e.date), idx=(d.getDay()+6)%7;
-    var head='<article class="card" data-anchor="event-'+esc(e.id)+'"><h4>'+esc(list.length>1?eventCommonTitle(e):e.title)
-      +' <span class="tag '+(e.type==="thi"?"tag-pink":e.type==="hoc"?"tag-green":"tag-cream")+'">'
+    var head='<article class="card'+(e.type==="thi"?" is-thi":"")+'" data-anchor="event-'+esc(e.id)+'"><h4>'+esc(list.length>1?eventCommonTitle(e):e.title)
+      +' <span class="tag '+(e.type==="thi"?"tag-thi":e.type==="hoc"?"tag-green":"tag-cream")+'">'
       +TYPE_LABEL[e.type||"khac"]+'</span></h4>';
     if(list.length===1){
       return head+'<div class="meta"><b>'+DAY_SHORT[idx]+", "+fmtDate(e.date)
@@ -7156,7 +7209,7 @@ function buildSearchIndex(){
   });
   state.events.forEach(function(e){
     if(isWeeklyTeachingSummary(e))return;
-    out.push(searchEntry("Lịch trình",e.title,
+    out.push(searchEntry(e.type==="thi"?"Lịch thi":"Lịch trình",e.title,
       [TYPE_LABEL[e.type||"khac"],weekdayLabel(e.date)+" "+fmtDate(e.date),
         e.time,e.place].filter(Boolean).join(" · "),
       [e.note,fmtDate(e.date)],"event",e.id,{date:e.date}));
@@ -7253,7 +7306,7 @@ function renderSearchResults(query){
   }
   var html="",lastGroup="";
   searchFlat.forEach(function(e,i){
-    if(e.group!==lastGroup){html+='<div class="search-group">'+esc(e.group)+'</div>';lastGroup=e.group;}
+    if(e.group!==lastGroup){html+='<div class="search-group'+(e.group==="Lịch thi"?" thi":"")+'">'+esc(e.group)+'</div>';lastGroup=e.group;}
     html+='<button type="button" role="option" aria-selected="'+(i===searchActive)
       +'" class="search-item'+(i===searchActive?" active":"")+'" data-search-idx="'+i+'">'
       +'<span class="si-main"><span class="si-title">'+esc(e.title)+'</span>'
