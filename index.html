@@ -52,17 +52,17 @@ svg{display:block;max-width:100%}
 .nav button.active{background:#fff;color:var(--green-3);box-shadow:var(--shadow)}
 .nav button.active::before{content:"";position:absolute;left:-14px;top:10px;bottom:10px;width:5px;border-radius:0 5px 5px 0;background:var(--pink)}
 .side-spacer{display:none}
-.side-data{display:flex;align-items:stretch;gap:5px;margin-top:14px;flex:0 0 auto;min-width:0;background:rgba(255,255,255,.72);border:1.5px solid var(--line);border-radius:16px;padding:5px}
-.side-data button{min-height:46px;min-width:0;border-radius:11px;font-weight:800;line-height:1.15;display:flex;align-items:center;justify-content:center;overflow-wrap:anywhere}
-.side-data .btn-import,.side-data .btn-export,.side-data .btn-restore{flex:0 0 40px;width:40px;padding:4px 1px;flex-direction:column;gap:1px;font-size:.6rem}
-.side-data .btn-ico{font-size:1rem;line-height:1}
+.side-data{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch;gap:6px;margin-top:14px;flex:0 0 auto;min-width:0;background:rgba(255,255,255,.72);border:1.5px solid var(--line);border-radius:16px;padding:7px}
+.side-data button{min-height:52px;min-width:0;border-radius:12px;font-weight:800;line-height:1.15;display:flex;align-items:center;justify-content:center;overflow-wrap:break-word}
+.side-data .btn-import,.side-data .btn-export,.side-data .btn-restore{width:auto;padding:7px 4px;flex-direction:column;gap:2px;font-size:.8rem}
+.side-data .btn-ico{font-size:1.18rem;line-height:1}
 .btn-import{background:var(--green-2);color:#fff;border:0}
 .btn-import:hover{background:var(--green-3)}
 .btn-export{background:#fff;color:var(--pink);border:1.5px solid var(--pink-3)}
 .btn-export:hover{border-color:var(--pink-2)}
 .btn-restore{background:#fff;color:var(--green-2);border:1.5px solid var(--green-pastel)}
 .btn-restore:hover{border-color:var(--green)}
-.save-status{flex:1 1 auto;width:auto;gap:6px;background:transparent;border:0;padding:4px 4px;font-size:.8rem;color:var(--ink-soft);font-weight:600;cursor:pointer;text-align:left;overflow-wrap:normal}
+.save-status{grid-column:1/-1;width:auto;min-height:44px!important;gap:7px;background:transparent;border:0;padding:5px 6px;font-size:.86rem;color:var(--ink-soft);font-weight:600;cursor:pointer;text-align:left;justify-content:flex-start!important;overflow-wrap:normal}
 .save-status:hover{background:rgba(255,255,255,.75)}
 .save-time{display:none}
 .save-dot{flex:0 0 10px;width:10px;height:10px;border-radius:50%;background:var(--green)}
@@ -75,10 +75,10 @@ svg{display:block;max-width:100%}
 .side-cat{display:flex;justify-content:center;padding-top:8px;flex:0 0 auto}
 .side-cat svg{width:84px;max-width:100%;height:auto}
 /* ---------- Main ---------- */
-.main{flex:1 1 auto;min-width:0;max-width:100%;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--pink-3) transparent;-webkit-overflow-scrolling:touch;padding:26px clamp(16px,3vw,40px) calc(104px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));scroll-padding-top:18px;scroll-padding-bottom:112px}
+.main{flex:1 1 auto;min-width:0;max-width:100%;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--pink-3) transparent;-webkit-overflow-scrolling:touch;padding:26px clamp(16px,3vw,40px) calc(136px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));scroll-padding-top:18px;scroll-padding-bottom:144px}
 /* Thu chi có thêm nút nổi "+ Thêm giao dịch" xếp trên nút Ghi chú:
    chừa đệm đáy sâu hơn để cuộn tới cuối vẫn thấy trọn nội dung. */
-body:has(.tx-fab) .main{padding-bottom:calc(152px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));scroll-padding-bottom:160px}
+body:has(.tx-fab) .main{padding-bottom:calc(184px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));scroll-padding-bottom:192px}
 .view{display:none;max-width:1720px;margin:0 auto}
 .view.active{display:block}
 .view-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
@@ -153,8 +153,8 @@ body:has(.tx-fab) .main{padding-bottom:calc(152px + max(env(safe-area-inset-bott
 .detail-item{display:flex;gap:9px;align-items:flex-start;padding:9px 0;border-bottom:1px dashed var(--line);font-size:.93rem;font-weight:600;min-width:0}
 .detail-item>*{min-width:0;overflow-wrap:anywhere}
 .detail-item:last-child{border-bottom:0}
-.empty{text-align:center;padding:18px 14px;color:var(--ink-soft);font-weight:700}
-.empty svg{width:88px;max-width:100%;height:auto;display:block;margin:0 auto 8px}
+.empty{text-align:center;padding:10px 14px;color:var(--ink-soft);font-weight:700}
+.empty svg{width:56px;max-width:100%;height:auto;display:block;margin:0 auto 5px}
 .empty p{margin:0}
 /* ---------- Forms & lists ---------- */
 .form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr));gap:12px;align-items:end}
@@ -196,8 +196,8 @@ body:has(.tx-fab) .main{padding-bottom:calc(152px + max(env(safe-area-inset-bott
 .habit-row .tick{flex:0 0 34px;width:34px;height:34px;border-radius:11px;border:2.5px solid var(--pink-2);background:#fff;color:#fff;font-weight:900;font-size:1rem}
 .habit-row.done .tick{background:var(--green);border-color:var(--green)}
 .habit-row .h-name{flex:1;min-width:0;font-weight:800;overflow-wrap:anywhere}
-.progress-bar{height:12px;border-radius:999px;background:var(--pink-3);overflow:hidden;margin-top:10px}
-.progress-fill{height:100%;border-radius:999px;background:linear-gradient(90deg,var(--green),var(--pink-2))}
+.progress-bar{height:12px;border-radius:999px;background:#F3EAD6;box-shadow:inset 0 0 0 1.5px var(--line);overflow:hidden;margin-top:10px}
+.progress-fill{height:100%;min-width:0;border-radius:999px;background:linear-gradient(90deg,var(--green),var(--pink-2))}
 .modal-backdrop{position:fixed;inset:0;background:rgba(45,72,57,.45);display:none;place-items:center;z-index:60;padding:18px}
 .modal-backdrop.show{display:grid}
 .modal{background:var(--paper);border-radius:var(--radius);padding:24px;max-width:min(440px,100%);width:100%;min-width:0;overflow-wrap:anywhere;box-shadow:0 22px 50px rgba(45,72,57,.35)}
@@ -222,8 +222,11 @@ body:has(.tx-fab) .main{padding-bottom:calc(152px + max(env(safe-area-inset-bott
 .restore-foot{font-weight:700;color:var(--ink-soft);font-size:.9rem;margin:0 0 16px;line-height:1.5}
 /* Toast nhỏ gọn ở đỉnh vùng nội dung, tự ẩn nhanh, không đè nút bấm
    hay nội dung ở đáy trang như trước. */
-.toast{position:fixed;left:calc(50% + var(--sidebar-w)/2);top:calc(14px + env(safe-area-inset-top,0px));transform:translate(-50%,-72px);background:var(--green-3);color:#fff;font-weight:800;font-size:.92rem;line-height:1.4;padding:9px 18px;border-radius:999px;box-shadow:0 12px 30px rgba(45,72,57,.32);opacity:0;transition:transform .25s,opacity .25s;z-index:50;max-width:min(92vw,520px);text-align:center;overflow-wrap:anywhere;pointer-events:none}
-.toast.show{transform:translate(-50%,0);opacity:1}
+.toast{position:fixed;right:22px;top:calc(14px + env(safe-area-inset-top,0px));transform:translateY(-76px);background:var(--green-3);color:#fff;font-weight:800;font-size:.92rem;line-height:1.4;padding:10px 18px;border-radius:999px;box-shadow:0 12px 30px rgba(45,72,57,.32);opacity:0;transition:transform .25s,opacity .25s;z-index:50;max-width:min(calc(100vw - 44px),520px);text-align:left;overflow-wrap:break-word;pointer-events:none;display:flex;align-items:center;gap:12px}
+.toast.show{transform:translateY(0);opacity:1}
+.toast.has-action{pointer-events:auto}
+.toast-action{flex:0 0 auto;min-height:38px;padding:6px 16px;border:0;border-radius:999px;background:#fff;color:var(--green-3);font-weight:900;font-size:.9rem}
+.toast-action:hover{background:var(--pink-soft)}
 
 /* ---------- Tìm kiếm toàn hệ thống ---------- */
 .search-open{display:flex;align-items:center;gap:9px;width:100%;min-height:46px;padding:9px 13px;margin:0 0 12px;border:1.5px solid var(--line);border-radius:14px;background:#fff;font-weight:700;font-size:.94rem;color:var(--ink-soft);text-align:left;flex:0 0 auto}
@@ -260,7 +263,7 @@ body:has(.tx-fab) .main{padding-bottom:calc(152px + max(env(safe-area-inset-bott
 .dash-toggle{min-height:42px;padding:8px 16px;border-radius:999px;border:1.5px solid var(--line);background:#fff;font-weight:800;font-size:.9rem;color:var(--ink-soft)}
 .dash-toggle[aria-pressed="true"]{background:var(--green-soft);border-color:var(--green-pastel);color:var(--green-3)}
 .dash-toggle[aria-pressed="false"]{opacity:.65;text-decoration:line-through}
-.dash-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:var(--gap);margin-bottom:20px;align-items:stretch;grid-auto-flow:dense}
+.dash-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:var(--gap);margin-bottom:20px;align-items:start;grid-auto-flow:dense}
 .dash-card{background:var(--paper);border:1.5px solid var(--line);border-radius:var(--radius);padding:var(--card-pad);height:auto;box-shadow:var(--shadow);min-width:0;max-width:100%;display:flex;flex-direction:column}
 .dash-card .card-actions{margin-top:auto;padding-top:12px}
 .dash-card.tint-pink{background:linear-gradient(150deg,var(--pink-soft),var(--paper) 72%)}
@@ -342,14 +345,14 @@ button.dash-row:hover{background:rgba(255,255,255,.75)}
 .budget-row:last-child,.goal-row:last-child,.recurring-row:last-child,.cat-manage-row:last-child{border-bottom:0}
 .budget-row .grow,.goal-row .grow,.recurring-row .grow,.cat-manage-row .grow{flex:1;min-width:min(220px,100%)}
 .budget-head{display:flex;gap:10px;align-items:baseline;justify-content:space-between;flex-wrap:wrap;font-weight:800}
-.budget-bar{height:13px;border-radius:999px;background:var(--green-soft);overflow:hidden;margin-top:8px}
-.budget-fill{height:100%;border-radius:999px;background:var(--green)}
+.budget-bar{height:12px;border-radius:999px;background:#F3EAD6;box-shadow:inset 0 0 0 1.5px var(--line);overflow:hidden;margin-top:8px}
+.budget-fill{height:100%;min-width:0;border-radius:999px;background:var(--green)}
 .budget-fill.warn{background:#E3B93E}
 .budget-fill.over{background:var(--pink)}
 .budget-note{font-weight:800;font-size:.88rem;margin-top:6px;color:var(--green-2)}
 .budget-note.warn{color:#8A6210}.budget-note.over{color:#A94E6C}
-.goal-bar{height:13px;border-radius:999px;background:var(--pink-3);overflow:hidden;margin-top:8px}
-.goal-fill{height:100%;border-radius:999px;background:linear-gradient(90deg,var(--green),var(--pink-2))}
+.goal-bar{height:13px;border-radius:999px;background:#F3EAD6;box-shadow:inset 0 0 0 1.5px var(--line);overflow:hidden;margin-top:8px}
+.goal-fill{height:100%;min-width:0;border-radius:999px;background:linear-gradient(90deg,var(--green),var(--pink-2))}
 .goal-meta{font-weight:700;color:var(--ink-soft);line-height:1.6;overflow-wrap:anywhere}
 .goal-contribute{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
 .goal-contribute input{flex:1 1 150px;min-width:min(150px,100%);min-height:42px}
@@ -567,10 +570,10 @@ table.tbl input[type="checkbox"]{width:20px;height:20px;min-height:0;accent-colo
 /* Môn tự chọn: các nhóm khung học kỳ dàn thành cột trên desktop, mỗi
    môn là một thẻ tick ngang. flex-direction:row là bắt buộc vì dòng là
    <label> — CSS label chung xếp dọc và căn giữa, đó là lỗi co hẹp cũ. */
-.elective-groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(370px,100%),1fr));gap:14px;margin-top:14px;align-items:start}
+.elective-groups{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-top:14px;align-items:start}
 .elective-group{background:var(--cream);border:1.5px solid var(--line);border-radius:16px;padding:12px 14px 14px;min-width:0}
 .elective-group-head{margin:0 0 10px;color:var(--green-2);font-weight:900;font-size:.98rem;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.elective-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(295px,100%),1fr));gap:9px}
+.elective-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr));gap:9px}
 .elective-row{display:flex;flex-direction:row;align-items:center;gap:10px;padding:10px 12px;border:1.5px solid var(--line);border-radius:14px;background:#fff;cursor:pointer;min-width:0}
 .elective-row:hover{border-color:var(--green-pastel)}
 .elective-row:has(input:checked){background:var(--green-soft);border-color:var(--green-pastel)}
@@ -750,8 +753,8 @@ table.tbl input[type="checkbox"]{width:20px;height:20px;min-height:0;accent-colo
 .student-check input{width:28px;height:28px;min-height:0;accent-color:var(--pink);padding:0}
 .add-student{width:100%;margin-top:14px;min-height:64px;border:2px dashed var(--green-pastel);border-radius:var(--radius);background:rgba(255,255,255,.6);font-size:1.05rem;font-weight:900;color:var(--green-2)}
 .add-student:hover{background:#fff}
-.tutor-tabs{display:grid;gap:2px;margin:16px 0 4px;border-bottom:2px solid var(--line)}
-.tutor-tabs button{min-height:58px;border:0;background:transparent;border-bottom:3px solid transparent;font-weight:800;font-size:.86rem;color:var(--ink-soft);padding:6px 2px;line-height:1.25;overflow-wrap:anywhere}
+.tutor-tabs{display:grid;gap:2px;margin:14px 0 4px;border-bottom:2px solid var(--line);max-width:620px}
+.tutor-tabs button{min-height:46px;border:0;background:transparent;border-bottom:3px solid transparent;font-weight:800;font-size:.96rem;color:var(--ink-soft);padding:6px 8px;line-height:1.25;overflow-wrap:break-word}
 .tutor-tabs button.active{border-bottom-color:var(--green-2);color:var(--green-2)}
 .student-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .student-head h2{margin:0;font-size:1.55rem;font-weight:900;color:var(--green-3);overflow-wrap:anywhere}
@@ -791,8 +794,8 @@ table.tbl input[type="checkbox"]{width:20px;height:20px;min-height:0;accent-colo
   .brand h1{font-size:.96rem}
   .nav button{gap:9px;padding:9px 11px;font-size:.92rem}
   .nav button.active::before{left:-11px}
-  .side-data{gap:4px;padding:5px}
-  .side-data .btn-import,.side-data .btn-export,.side-data .btn-restore{flex-basis:36px;width:36px}
+  .side-data{gap:5px;padding:6px}
+  .side-data .btn-import,.side-data .btn-export,.side-data .btn-restore{font-size:.74rem}
   .save-status{gap:5px;padding:4px 3px}
   .save-text b{font-size:.74rem}
   .side-cat svg{width:84px}
@@ -807,12 +810,12 @@ table.tbl input[type="checkbox"]{width:20px;height:20px;min-height:0;accent-colo
   .nav button{justify-content:center;padding:10px 4px;min-height:52px}
   .nav button .nav-label{display:none}
   .nav button.active::before{left:-8px}
-  .side-data{flex-direction:column;gap:5px;padding:5px;margin-top:10px}
-  .side-data button{width:100%;min-height:40px}
-  .side-data .btn-import,.side-data .btn-export,.side-data .btn-restore{flex:0 0 auto;width:100%;padding:0}
+  .side-data{grid-template-columns:minmax(0,1fr);gap:5px;padding:5px;margin-top:10px}
+  .side-data button{width:100%;min-height:44px}
+  .side-data .btn-import,.side-data .btn-export,.side-data .btn-restore{width:100%;padding:0}
   .side-data .side-btn-label{display:none}
   .side-data button .btn-ico{font-size:1.12rem}
-  .save-status{flex:0 0 auto;flex-direction:column;align-items:center;gap:3px;padding:6px 2px;min-height:44px}
+  .save-status{flex-direction:column;align-items:center;justify-content:center!important;gap:3px;padding:6px 2px;min-height:44px!important}
   .save-text{display:none}
   .save-time{display:block;font-size:.66rem;font-weight:800;color:var(--green-3);line-height:1.2;text-align:center}
   .save-time.err{color:#A94E6C}
@@ -842,6 +845,22 @@ table.tbl input[type="checkbox"]{width:20px;height:20px;min-height:0;accent-colo
   .side-data{margin-top:10px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+/* Lỗi hiện ngay cạnh ô nhập */
+.field-error{display:block;margin-top:5px;color:#A94E6C;font-weight:800;font-size:.84rem;line-height:1.4;overflow-wrap:break-word}
+input[aria-invalid="true"],select[aria-invalid="true"],textarea[aria-invalid="true"]{border-color:var(--pink);background:var(--pink-soft)}
+/* Cảnh báo đừng nhập tay học phí trên trang hóa đơn */
+.invoice-warn{display:flex;gap:10px;align-items:flex-start;background:#FFF6D9;border:1.5px solid #EAD9A0;color:#6B5A1E;border-radius:14px;padding:11px 14px;font-weight:700;line-height:1.5;margin-top:14px;overflow-wrap:break-word}
+.invoice-warn b{color:#8C3E58}
+/* Chữ không tách dòng xấu: chỉ bẻ khi từ quá dài, URL vẫn bẻ được */
+h1,h2,h3,h4,label,.btn,.mini-btn,.chip,.tag,.dash-sub,.card .meta,.session-row .content,.session-row .when{overflow-wrap:break-word}
+.knowledge-domain,.knowledge-note{overflow-wrap:anywhere}
+/* Thói quen trên Trang chủ */
+.dash-row .tick.done{background:var(--green);border-color:var(--green)}
+/* Để dành thêm vào mục tiêu: chọn tài khoản đi/đến */
+.goal-contribute select{flex:1 1 150px;min-width:min(150px,100%);min-height:42px;width:auto}
+.goal-contribute .field-error{flex:1 1 100%}
+.dot-deadline{background:#A94E6C}
+@media (max-width:680px){.toast{right:12px;max-width:calc(100vw - 24px)}}
 </style>
 </head>
 <body>
@@ -953,6 +972,10 @@ table.tbl input[type="checkbox"]{width:20px;height:20px;min-height:0;accent-colo
           <div class="tx-label">Ghi chú (không bắt buộc)</div>
           <input id="txNote" type="text" placeholder="Ví dụ: Ăn trưa" autocomplete="off" aria-label="Ghi chú">
         </div>
+        <div id="txGoalWrap" hidden>
+          <div class="tx-label">Gắn mục tiêu tiết kiệm</div>
+          <select id="txGoal" aria-label="Gắn giao dịch vào mục tiêu tiết kiệm"></select>
+        </div>
       </div>
     </div>
     <div id="txMultiPane" hidden>
@@ -974,7 +997,7 @@ table.tbl input[type="checkbox"]{width:20px;height:20px;min-height:0;accent-colo
     </div>
   </div>
 </div>
-<div class="toast" id="toast" role="status"></div>
+<div class="toast" id="toast" role="status"><span id="toastText"></span><button type="button" class="toast-action" id="toastAction" hidden>Hoàn tác</button></div>
 <div class="modal-backdrop" id="importModal" role="dialog" aria-modal="true" aria-labelledby="importModalTitle">
   <div class="modal wide">
     <h3 id="importModalTitle">Nạp dữ liệu?</h3>
@@ -1028,7 +1051,7 @@ document.querySelectorAll("[data-cat]").forEach(function(el){ el.innerHTML=catSV
 
 /* ================= Dữ liệu (chỉ lưu trên máy này) ================= */
 var STORE_KEY="he-sinh-thai-cua-hoa-v1";
-function emptyState(){return {weekTasks:[],subjects:[],sessions:[],events:[],goals:[],habits:[],hobbies:[],sheetLink:"",invoiceQr:"",students:[],tutorTopics:[],tutorFiles:[],programme:{name:"",totalCredits:"",link:"",note:""},registrationPlan:[],gpaTarget:"",targetKind:"custom",electiveChoices:[],simulation:[],transactions:[],financeCategories:[],financeBudgets:[],financeGoals:[],financeRecurring:[],financeAccounts:[{id:"acc-cash",name:"Tiền mặt",initial:"0"},{id:"acc-bank-deposit",name:"Tiền gửi ngân hàng",initial:"0"},{id:"acc-bank",name:"Ngân hàng",initial:"0"},{id:"acc-wallet",name:"Ví điện tử",initial:"0"}],financeBankDepositSeeded:true,financeLastAccount:"Tiền mặt",financeTutorAccount:"",deadlines:[],quickNotes:[],knowledgeLinks:[],knowledgeMeta:{},knowledgePrefs:{view:"grid",sort:"pinned"},studyKnowledgeDetached:false,dashboard:{today:true,upcoming:true,deadlines:true,tasks:true,progress:true,tuition:true,finance:true}};}
+function emptyState(){return {weekTasks:[],subjects:[],sessions:[],events:[],goals:[],habits:[],hobbies:[],sheetLink:"",invoiceQr:"",students:[],tutorTopics:[],tutorFiles:[],programme:{name:"",totalCredits:"",link:"",note:""},registrationPlan:[],gpaTarget:"",targetKind:"custom",electiveChoices:[],simulation:[],transactions:[],financeCategories:[],financeBudgets:[],financeGoals:[],financeRecurring:[],financeAccounts:[{id:"acc-cash",name:"Tiền mặt",initial:"0"},{id:"acc-bank-deposit",name:"Tiền gửi ngân hàng",initial:"0"},{id:"acc-bank",name:"Ngân hàng",initial:"0"},{id:"acc-wallet",name:"Ví điện tử",initial:"0"}],financeBankDepositSeeded:true,financeLastAccount:"Tiền mặt",financeTutorAccount:"",deadlines:[],quickNotes:[],knowledgeLinks:[],knowledgeMeta:{},knowledgePrefs:{view:"grid",sort:"pinned"},studyKnowledgeDetached:false,dashboard:{today:true,upcoming:true,deadlines:true,tasks:true,progress:true,tuition:true,finance:true,habits:true}};}
 var ARRAY_KEYS=["weekTasks","subjects","sessions","events","goals","habits","hobbies","students","tutorTopics","tutorFiles","registrationPlan","simulation","transactions","financeCategories","financeBudgets","financeGoals","financeRecurring","financeAccounts","deadlines","quickNotes","knowledgeLinks"];
 function isBlankField(v){return v==null||(typeof v==="string"&&v.trim()==="");}
 var LETTER_POINTS={"A+":4,"A":4,"B+":3.5,"B":3,"C+":2.5,"C":2,"D+":1.5,"D":1,"F":0};
@@ -1177,6 +1200,8 @@ function normalizeState(data){
       ?t.account.trim().slice(0,60):"Tiền mặt";
     t.toAccount=typeof t.toAccount==="string"?t.toAccount.trim().slice(0,60):"";
     if(typeof t.recurringId!=="string")t.recurringId="";
+    if(typeof t.goalId!=="string"||!/^[A-Za-z0-9_-]{1,64}$/.test(t.goalId))t.goalId="";
+    if(typeof t.sourceId!=="string")t.sourceId="";
   });
   /* Module tài chính: danh mục riêng, ngân sách, mục tiêu, định kỳ,
      tài khoản. Sao lưu cũ chưa có các trường này vẫn nạp bình thường:
@@ -1279,6 +1304,8 @@ function normalizeState(data){
   next.sessions.forEach(function(s){
     if(typeof s.paidAccount==="string")s.paidAccount=s.paidAccount.trim().slice(0,60);
     else delete s.paidAccount;
+    if(typeof s.paidSourceId!=="string"||!s.paidSourceId)s.paidSourceId="";
+    if(!s.paid)s.paidSourceId="";
     if(s.paid&&!s.paidAccount)
       s.paidAccount=next.financeTutorAccount||next.financeLastAccount||"Tiền mặt";
   });
@@ -1365,7 +1392,7 @@ function normalizeState(data){
   if(typeof data.gpaTarget==="string"||typeof data.gpaTarget==="number") next.gpaTarget=String(data.gpaTarget);
   if(typeof data.targetKind==="string") next.targetKind=data.targetKind;
   if(data.dashboard&&typeof data.dashboard==="object"&&!Array.isArray(data.dashboard)){
-    ["today","upcoming","deadlines","tasks","progress","tuition","finance"].forEach(function(k){
+    ["today","upcoming","deadlines","tasks","progress","tuition","finance","habits"].forEach(function(k){
       if(typeof data.dashboard[k]==="boolean")next.dashboard[k]=data.dashboard[k];
     });
   }
@@ -1650,7 +1677,104 @@ function num(v){var n=parseFloat(String(v).replace(",","."));return isNaN(n)?nul
 function fmtNum(n){if(n==null)return "—";return (Math.round(n*100)/100).toString().replace(".",",");}
 function fmtMoney(n){if(n==null)return "—";return Math.round(n).toLocaleString("vi-VN")+"đ";}
 var toastTimer=null;
-function toast(msg,ms){var t=document.getElementById("toast");t.textContent=msg;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.classList.remove("show");},ms||2100);}
+var toastActionFn=null;
+/* Toast ở góc trên phải, tự ẩn. Truyền thêm hàm thì hiện nút Hoàn tác
+   bấm được (dùng sau khi xoá); bấm là chạy hàm đó một lần. */
+function toast(msg,ms,onAction){
+  var t=document.getElementById("toast");
+  document.getElementById("toastText").textContent=msg;
+  var btn=document.getElementById("toastAction");
+  toastActionFn=typeof onAction==="function"?onAction:null;
+  btn.hidden=!toastActionFn;
+  t.classList.toggle("has-action",!!toastActionFn);
+  t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(function(){
+    t.classList.remove("show");t.classList.remove("has-action");
+    toastActionFn=null;btn.hidden=true;
+  },ms||2100);
+}
+document.getElementById("toastAction").addEventListener("click",function(){
+  var fn=toastActionFn;toastActionFn=null;
+  var t=document.getElementById("toast");
+  t.classList.remove("show");t.classList.remove("has-action");
+  this.hidden=true;clearTimeout(toastTimer);
+  if(fn)fn();
+});
+/* Ảnh chụp dữ liệu trước khi xoá để Hoàn tác khôi phục nguyên trạng
+   (QR giữ nguyên bản hiện tại, không chép lại). Chỉ giữ trong phiên. */
+function snapshotBeforeDelete(){
+  var qr=state.invoiceQr;
+  var copy=JSON.parse(JSON.stringify(Object.assign({},state,{invoiceQr:""})));
+  return {data:copy,qr:qr};
+}
+function toastUndoDelete(msg,snapshot){
+  toast(msg,8000,function(){
+    state=normalizeState(snapshot.data);
+    if(snapshot.qr)state.invoiceQr=snapshot.qr;
+    save();render();toast("Đã hoàn tác");
+  });
+}
+/* Lỗi validation hiện ngay cạnh ô nhập, ô bị đánh dấu hồng và được focus. */
+function setFieldError(form,name,msg){
+  if(!form)return false;
+  clearFieldError(form,name);
+  var input=form.querySelector('[name="'+name+'"]');
+  if(!input)return false;
+  input.setAttribute("aria-invalid","true");
+  var err=document.createElement("span");
+  err.className="field-error";err.setAttribute("role","alert");
+  err.setAttribute("data-error-for",name);err.textContent=msg;
+  input.insertAdjacentElement("afterend",err);
+  input.focus({preventScroll:false});
+  return false;
+}
+function clearFieldError(form,name){
+  if(!form)return;
+  form.querySelectorAll('[data-error-for="'+name+'"]').forEach(function(el){el.remove();});
+  var input=form.querySelector('[name="'+name+'"]');
+  if(input)input.removeAttribute("aria-invalid");
+}
+function clearAllFieldErrors(form){
+  if(!form)return;
+  form.querySelectorAll(".field-error").forEach(function(el){el.remove();});
+  form.querySelectorAll('[aria-invalid="true"]').forEach(function(el){
+    el.removeAttribute("aria-invalid");});
+}
+/* Cảnh báo trùng mềm: đã có mục giống hệt thì hỏi vẫn thêm không,
+   không chặn cứng vì đôi khi trùng là có chủ đích. */
+function askDuplicate(detail,onYes){
+  askConfirm("Đã có mục giống hệt, vẫn thêm?",detail,"Vẫn thêm",onYes);
+}
+function normCode(v){return String(v||"").trim().toUpperCase().replace(/\s+/g,"");}
+function normUrl(v){
+  var u=String(v||"").trim().toLowerCase();
+  return u.replace(/\/+$/,"");
+}
+function validTime(v){return /^([01]\d|2[0-3]):[0-5]\d$/.test(String(v||""));}
+/* Buổi gia sư bắt buộc giờ bắt đầu hợp lệ; giờ kết thúc nếu có phải sau
+   giờ bắt đầu. Lỗi hiện cạnh đúng ô giờ. */
+function validateSessionTimes(form,d){
+  if(!validTime(d.time))
+    return setFieldError(form,"time","Nhập giờ bắt đầu hợp lệ nhé (ví dụ 15:00).");
+  if(d.endTime&&!validTime(d.endTime))
+    return setFieldError(form,"endTime","Giờ kết thúc chưa hợp lệ (ví dụ 17:00).");
+  if(d.endTime&&d.endTime<=d.time)
+    return setFieldError(form,"endTime","Giờ kết thúc phải sau giờ bắt đầu.");
+  return true;
+}
+/* Tổng tín chỉ chương trình: từ 1 tới 300 (999 là gõ nhầm). */
+function validateTotalCredits(form,value,required){
+  if(value==null||String(value).trim()===""){
+    return required?setFieldError(form,"totalCredits","Nhập tổng tín chỉ nhé."):true;
+  }
+  var n=num(value);
+  if(n==null||n<1)
+    return setFieldError(form,"totalCredits","Tổng tín chỉ phải từ 1 trở lên.");
+  if(n>300)
+    return setFieldError(form,"totalCredits","Tổng tín chỉ tối đa 300, kiểm tra lại nhé.");
+  return true;
+}
 
 /* ================= Ngày tháng ================= */
 function iso(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
@@ -1790,7 +1914,8 @@ var DASH_BLOCKS=[
  {id:"today",label:"Hôm nay"},{id:"upcoming",label:"Sắp tới"},
  {id:"deadlines",label:"Deadline sắp tới"},
  {id:"tasks",label:"Việc tuần này"},{id:"progress",label:"Tiến độ học tập"},
- {id:"tuition",label:"Học phí chưa thu"},{id:"finance",label:"Thu chi"}
+ {id:"tuition",label:"Học phí chưa thu"},{id:"finance",label:"Thu chi"},
+ {id:"habits",label:"Thói quen hôm nay"}
 ];
 var dashCustomizing=false;
 function dashPrefs(){
@@ -1842,7 +1967,8 @@ function dashboardHTML(){
   if(prefs.upcoming){
     var up=[];
     state.events.forEach(function(e){
-      if(e.date>=todayISO)up.push({date:e.date,time:e.time||"",title:e.title,type:e.type||"khac",kind:"event",id:e.id});
+      if(e.date>=todayISO&&!(prefs.today&&e.date===todayISO))
+        up.push({date:e.date,time:e.time||"",title:e.title,type:e.type||"khac",kind:"event",id:e.id});
     });
     state.sessions.forEach(function(x){
       if(x.date>=todayISO&&!(prefs.today&&x.date===todayISO))up.push({date:x.date,time:x.time||"",
@@ -1896,6 +2022,30 @@ function dashboardHTML(){
         +'</section>'
       :dashCompact('Việc tuần <span class="accent">này</span>',"tint-cream",
         weekTasks.length?"Xong hết rồi":"Chưa có việc");
+  }
+  if(prefs.habits){
+    var habitList=state.habits||[];
+    var habitDone=habitList.filter(function(h){
+      return (h.doneDates||[]).indexOf(todayISO)>=0;}).length;
+    var habitRows=habitList.slice(0,6).map(function(h){
+      var done=(h.doneDates||[]).indexOf(todayISO)>=0;
+      var timeText=[h.startTime,h.endTime].filter(Boolean).join(" – ");
+      return '<div class="dash-row"><button class="tick'+(done?" done":"")
+        +'" type="button" data-act="habit-toggle" data-id="'+esc(h.id)
+        +'" data-date="'+todayISO+'" aria-label="Đánh dấu thói quen '
+        +esc(h.name)+' hôm nay" aria-pressed="'+done+'">'+(done?"✓":"")+'</button>'
+        +'<span class="grow"'+(done?' style="text-decoration:line-through"':"")+'>'
+        +esc(h.name)+(timeText?'<br><span class="dash-sub">'+esc(timeText)+'</span>':"")
+        +'</span></div>';
+    }).join("");
+    cards+=habitList.length
+      ?'<section class="dash-card tint-cream"><h3>Thói quen <span class="accent">hôm nay</span>'
+        +'<span class="chip chip-current">'+habitDone+"/"+habitList.length+' đã làm</span></h3>'
+        +habitRows
+        +(habitList.length>6?'<div class="dash-sub" style="margin-top:6px">Còn '
+          +(habitList.length-6)+' thói quen nữa</div>':"")
+        +'</section>'
+      :dashCompact('Thói quen <span class="accent">hôm nay</span>',"tint-cream","Chưa có thói quen");
   }
   if(prefs.progress){
     var cumulative=totalsOf(state.subjects);
@@ -2217,6 +2367,9 @@ function renderMonth(){
     var dots=evs.slice(0,5).map(function(e){return '<span class="dot dot-'+esc(e.type)+'"></span>';}).join("");
     var hasTask=state.weekTasks.some(function(t){return t.col===dISO&&!t.done;});
     if(hasTask) dots+='<span class="dot dot-task"></span>';
+    var dayDeadlines=(state.deadlines||[]).filter(function(x){return x.date===dISO;});
+    dayDeadlines.slice(0,3).forEach(function(){
+      dots+='<span class="dot dot-deadline"></span>';});
     cells+='<button type="button" class="month-cell'+(d.getMonth()!==m?" out":"")+(dISO===todayISO?" today":"")+(dISO===selectedDay?" selected":"")+'" data-act="month-day" data-date="'+dISO+'"><span class="dnum">'+d.getDate()+'</span><span class="dots">'+dots+'</span></button>';
     if(i>=34&&addDays(start,i+1).getMonth()!==m&&i%7===6) break;
   }
@@ -2229,6 +2382,13 @@ function renderMonth(){
   var detailTasks=state.weekTasks.filter(function(t){return t.col===selectedDay;}).map(function(t){
     return '<div class="detail-item"><span>'+(t.done?"✓":"○")+'</span><span'+(t.done?' style="text-decoration:line-through"':"")+'>'+esc(t.text)+'</span></div>';
   }).join("");
+  var detailDeadlines=(state.deadlines||[]).filter(function(x){
+    return x.date===selectedDay;}).map(function(x){
+    return '<div class="detail-item"><span class="tag tag-pink">Deadline</span><span>'
+      +(x.time?"<b>"+esc(x.time)+"</b> · ":"")+esc(x.title)
+      +(x.subject?'<br><span style="color:var(--ink-soft)">'+esc(x.subject)+'</span>':"")
+      +'</span></div>';
+  }).join("");
   return '<section class="panel"><div class="month-wrap"><div>'
     +'<div class="toolbar" style="margin-bottom:12px"><h3 style="margin:0">Lịch <span class="accent">tháng '+(m+1)+"/"+y+'</span></h3>'
     +'<span style="margin-left:auto;display:flex;gap:8px"><button class="btn-icon" type="button" data-act="month-prev" aria-label="Tháng trước">‹</button>'
@@ -2236,7 +2396,7 @@ function renderMonth(){
     +'<button class="btn-icon" type="button" data-act="month-next" aria-label="Tháng sau">›</button></span></div>'
     +'<div class="month-grid">'+dows+cells+'</div></div>'
     +'<div class="day-detail"><h4>'+DAY_SHORT[selIdx]+", "+fmtDate(selectedDay)+(selectedDay===todayISO?' <span class="today-badge">HÔM NAY</span>':"")+'</h4>'
-    +((detailItems||detailTasks)?detailItems+detailTasks:emptyHTML("Ngày này chưa có gì","sleep"))
+    +((detailItems||detailTasks||detailDeadlines)?detailItems+detailDeadlines+detailTasks:emptyHTML("Ngày này chưa có gì","sleep"))
     +'</div></div></section>';
 }
 
@@ -2861,6 +3021,29 @@ function renderOverview(){
   }
   var counts={completed:0,current:0,upcoming:0};
   groups.forEach(function(g){g.list.forEach(function(s){counts[courseStatus(s,g.status)]++;});});
+  /* Môn chưa học đếm theo khung chương trình (môn chưa nhập vào bảng
+     điểm vẫn là chưa học), riêng khối tự chọn chuyên sâu chỉ tính số
+     môn còn phải chọn (10 trừ số đã có trong bảng điểm) chứ không tính
+     cả 15 môn trong danh sách. Môn sắp học ngoài khung vẫn cộng thêm. */
+  var electiveInfo=planElectiveInfo();
+  var curNow=currentSemester();
+  var curriculumUpcoming=electiveInfo.rows.filter(function(r){
+    return r.status==="upcoming"&&r.course.blockId!=="chuyen-sau"
+      &&!(curNow.phase==="main"&&r.course.term===curNow.term);}).length;
+  var curriculumCodes={};
+  CURRICULUM_COURSES.forEach(function(c){curriculumCodes[c.code]=true;});
+  var outsideUpcoming=0;
+  groups.forEach(function(g){
+    if(g.status!=="upcoming")return;
+    g.list.forEach(function(s){
+      var code=subjectCode(s);
+      var inCurriculum=(code&&curriculumCodes[code])
+        ||CURRICULUM_COURSES.some(function(c){
+          return plainText(c.name)===plainText(String(s.name||"").replace(/\([^)]*\)/g,""));});
+      if(!inCurriculum&&courseStatus(s,g.status)==="upcoming")outsideUpcoming++;
+    });
+  });
+  counts.upcoming=curriculumUpcoming+electiveInfo.needed+outsideUpcoming;
   /* Kỳ đã nhảy tới mà môn chưa nhập vào bảng điểm thì lấy môn theo kế
      hoạch đăng ký kỳ 5–8; kỳ Hè không đăng ký môn thì không tính là kỳ
      chính đang học. */
@@ -3126,6 +3309,30 @@ function renderCurriculum(){
   }
   return html;
 }
+/* Môn kế hoạch liên kết với môn ở Điểm & GPA bằng mã môn (không có mã
+   thì đối chiếu tên). Đã liên kết thì hiện chip, chưa thì có nút chuyển
+   thành môn đang học để khỏi nhập lại hai nơi. */
+function linkedSubjectForPlan(r){
+  var code=normCode(r&&r.code);
+  if(code){
+    var byCode=state.subjects.find(function(s){
+      return normCode(subjectCode(s)||s.code)===code;});
+    if(byCode)return byCode;
+  }
+  var name=plainText(r&&(r.subject||r.name));
+  if(!name)return null;
+  return state.subjects.find(function(s){
+    return plainText(String(s.name||"").replace(/\([^)]*\)/g,""))===name;})||null;
+}
+function createCurrentSubject(name,code,credits,note){
+  var subject={id:uid(),name:name||"",code:code||"",
+    semester:currentSemesterLabel(),credits:credits==null?"":String(credits),
+    attendance:"",midterm:"",final:"",grade10:"",grade4:"",grade:"",
+    attendanceGrade:"",midtermGrade:"",finalGrade:"",
+    teacher:"",schedule:"",room:"",link:"",note:note||"",included:true};
+  state.subjects.push(subject);
+  return subject;
+}
 function planTermOf(r){
   var period=semesterPeriod(r.semester);
   if(period&&period.term)return period.term>=5&&period.term<=8?period.term:null;
@@ -3167,10 +3374,15 @@ function renderPlan(){
         +planTermChip(planTermOf({semester:k}))
         +' <span class="chip chip-done">'+fmtScore(credits)+' TC</span></h3>'
         +items.map(function(r){
+          var linked=linkedSubjectForPlan(r);
           return '<div class="list-row" data-anchor="plan-'+esc(r.id)+'"><span class="grow"><b>'+esc(r.subject)+'</b>'
             +((r.code||r.note||r.status)?'<br><span style="font-size:.8rem;font-weight:700;color:var(--ink-soft)">'
               +esc([r.code,r.status,r.note].filter(Boolean).join(" · "))+'</span>':"")
+            +(linked?'<br><span class="chip chip-done">Đã ở Điểm &amp; GPA</span>':"")
             +'</span><span class="tc">'+fmtScore(num(r.credits))+' TC</span>'
+            +(linked
+              ?'<button type="button" class="row-btn" data-act="plan-open-subject" data-id="'+esc(linked.id)+'">Mở môn</button>'
+              :'<button type="button" class="mini-btn solid" data-act="plan-to-subject" data-id="'+esc(r.id)+'">Chuyển thành môn đang học</button>')
             +'<button type="button" class="row-btn" data-act="plan-edit" data-id="'+esc(r.id)+'">Sửa</button>'
             +'<button type="button" class="row-btn danger" data-act="plan-del" data-id="'+esc(r.id)+'">Xoá</button></div>';
         }).join("")+'</section>';
@@ -3189,7 +3401,8 @@ function renderPlan(){
         +(courses.length||slots[idx]?courses.map(function(r){
           return '<div class="list-row"><span class="grow"><b>'+esc(r.course.name)+'</b><br>'
             +'<span style="font-size:.8rem;font-weight:700;color:var(--ink-soft)">'+r.course.code+'</span></span>'
-            +'<span class="tc">'+r.course.credits+' TC</span></div>';
+            +'<span class="tc">'+r.course.credits+' TC</span>'
+            +'<button type="button" class="mini-btn solid" data-act="course-to-subject" data-id="'+esc(r.course.code)+'">Chuyển thành môn đang học</button></div>';
         }).join("")+(slots[idx]?'<div class="list-row"><span class="grow"><b>'+slots[idx]+' môn tự chọn chuyên sâu</b></span><span class="tc">'+(slots[idx]*3)+' TC</span></div>':"")
         :'<p style="font-weight:700;color:var(--ink-soft);margin:0">Kỳ này không còn môn nào phải xếp.</p>')
         +'</section>';
@@ -3226,7 +3439,9 @@ function renderPlan(){
     +' <span class="chip chip-current">'+esc(currentTermNote())+'</span></h3>'
     +'<div class="stat-grid">'
     +statCard("Còn phải đăng ký",fmtScore(planCredits)+" TC","Kỳ 5 tới kỳ 8 · "+currentTermNote())
-    +statCard("Tự chọn còn thiếu",needed+" môn","Khối chuyên sâu chọn 10 trong 15","pink")
+    +statCard("Tự chọn còn thiếu",Math.max(0,needed-chosen.length)+" môn",
+      chosen.length?"Đã tick "+chosen.length+"/"+needed+" môn cần chọn"
+        :"Khối chuyên sâu chọn 10 trong 15","pink")
     +statCard("Đã tick tự chọn",chosen.length+"/"+needed+" môn",full&&needed?"Đủ rồi":"Chưa chọn sẵn môn nào","cream")
     +statCard("Phần còn lại cần trung bình",needAvg==null?"—":fmt2(needAvg),target==null?"Chưa đặt mục tiêu GPA":"Để tới GPA "+fmt2(target))
     +'</div></section>'
@@ -3804,6 +4019,9 @@ function renderInvoiceTab(student){
       +(s.paid?"Đánh dấu chưa trả":"Đánh dấu đã trả")+'</button></div>';
   }
   return '<section class="panel"><h3>Hóa đơn <span class="accent">học phí</span></h3>'
+    +'<div class="invoice-warn" role="note"><span><b>Đừng nhập tay học phí vào Thu chi.</b> '
+    +'Xuất phiếu hoặc bấm “Đánh dấu đã trả” ở đây là học phí tự vào Thu chi '
+    +'kèm mã nguồn của hóa đơn; nhập tay thêm sẽ bị tính trùng.</span></div>'
     +'<form id="form-invoice-settings"><div class="form-grid">'
     +'<label>Học phí mỗi buổi (đ)<input name="fee" type="number" min="0" step="1000" value="'+esc(student.fee||"")+'"></label>'
     +'<label class="wide">Đánh giá học sinh<textarea name="assessment" rows="3">'+esc(student.assessment||"")+'</textarea></label>'
@@ -4255,8 +4473,12 @@ function ensureFinanceAccount(name){
    gõ tay chưa có trong danh sách thì tự thêm vào mục Tài khoản. */
 function markSessionsPaid(sessions,account){
   var acc=(account||"").trim().slice(0,60)||financeTutorAccount();
+  /* Mỗi lần xuất hóa đơn / đánh dấu đã trả là một mã nguồn hóa đơn;
+     khoản thu Gia sư trong Thu chi mang đúng mã này (sourceId) nên bỏ
+     đánh dấu đã trả là gỡ đúng khoản thu của hóa đơn đó. */
+  var sourceId="invoice:"+uid();
   sessions.forEach(function(s){
-    s.paid=true;s.paidAt=todayISO;s.paidAccount=acc;
+    s.paid=true;s.paidAt=todayISO;s.paidAccount=acc;s.paidSourceId=sourceId;
   });
   state.financeTutorAccount=acc;
   ensureFinanceAccount(acc);
@@ -4271,7 +4493,8 @@ function invoiceAccountChoice(){
    Chuyển khoản giữ nguyên loại "chuyen" để không tính vào thu/chi. */
 function financeEntries(){
   var manual=(state.transactions||[]).map(function(t){
-    return {id:t.id,source:"manual",type:financeTypeOf(t.type),
+    return {id:t.id,source:"manual",sourceId:t.sourceId||"",
+      goalId:t.goalId||"",type:financeTypeOf(t.type),
       date:t.date||"",amount:Math.abs(num(t.amount)||0),
       category:t.category||(financeTypeOf(t.type)==="chuyen"?"Chuyển khoản":"Khác"),
       note:t.note||"",account:t.account||"Tiền mặt",toAccount:t.toAccount||"",
@@ -4282,7 +4505,9 @@ function financeEntries(){
       &&String(s.paidAt||s.date||"").slice(0,10)>=FINANCE_TUTOR_START;
   }).map(function(s){
     var student=studentById(s.studentId);
-    return {id:"tutor:"+s.id,source:"tutor",sessionId:s.id,studentId:s.studentId||"",
+    return {id:"tutor:"+s.id,source:"tutor",
+      sourceId:s.paidSourceId||("invoice:session:"+s.id),
+      sessionId:s.id,studentId:s.studentId||"",
       type:"thu",date:s.paidAt||s.date||"",amount:sessionFee(s,student),
       category:"Gia sư",account:s.paidAccount||financeTutorAccount(),toAccount:"",recurringId:"",
       note:["Học phí"+(sessionStudentName(s)?" · "+sessionStudentName(s):""),
@@ -4331,9 +4556,22 @@ function financeBudgetStatus(spent,limit){
   return {pct:pct,level:pct>100?"over":(pct>=80?"warn":"ok"),
     remaining:limit-spent};
 }
+/* Đã để dành = số có sẵn từ trước (dữ liệu cũ, giữ nguyên tiến độ)
+   + tổng giao dịch gắn nhãn mục tiêu này (chi/chuyển vào thì cộng,
+   thu gắn nhãn là rút ra nên trừ). Không còn nhập tay tự do. */
+function financeGoalTaggedSaved(goal){
+  if(!goal||!goal.id)return 0;
+  return (state.transactions||[]).reduce(function(a,t){
+    if(t.goalId!==goal.id)return a;
+    var amount=Math.abs(num(t.amount)||0);
+    return a+(financeTypeOf(t.type)==="thu"?-amount:amount);
+  },0);
+}
 function financeGoalPlan(goal,today){
   var target=Math.max(0,Number(goal.target)||0);
-  var saved=Math.max(0,Number(goal.saved)||0);
+  var baseSaved=Math.max(0,Number(goal.saved)||0);
+  var taggedSaved=financeGoalTaggedSaved(goal);
+  var saved=Math.max(0,baseSaved+taggedSaved);
   var remaining=Math.max(0,target-saved);
   var pct=target>0?Math.min(100,saved/target*100):0;
   var daysLeft=null,perMonth=remaining,perWeek=remaining;
@@ -4344,7 +4582,8 @@ function financeGoalPlan(goal,today){
       perWeek=Math.ceil(remaining/Math.max(1,Math.ceil(daysLeft/7)));
     }
   }
-  return {target:target,saved:saved,remaining:remaining,pct:pct,
+  return {target:target,saved:saved,baseSaved:baseSaved,taggedSaved:taggedSaved,
+    remaining:remaining,pct:pct,
     daysLeft:daysLeft,perMonth:perMonth,perWeek:perWeek,done:remaining<=0&&target>0};
 }
 function financeAdvanceRecurring(dateISO,freq,dayOfMonth){
@@ -4522,6 +4761,10 @@ function financeMonthEntries(){
   var key=financeMonthKey(financeMonth);
   return financeEntries().filter(function(e){return String(e.date).slice(0,7)===key;});
 }
+function goalNameOf(goalId){
+  var g=(state.financeGoals||[]).find(function(x){return x.id===goalId;});
+  return g?g.name:"";
+}
 function financeRowHTML(e){
   var isIn=e.type==="thu",isTransfer=e.type==="chuyen";
   var accountText=isTransfer
@@ -4530,7 +4773,10 @@ function financeRowHTML(e){
   return '<div class="finance-row" data-anchor="transaction-'+esc(e.id)+'"><div class="grow">'
     +'<div class="when">'+FINANCE_TYPE_LABEL[e.type]+" · "+esc(e.category)
     +' <span class="chip '+(e.source==="tutor"?"chip-done":(isTransfer?"chip-current":"chip-pink"))+'">'
-    +(e.source==="tutor"?"Gia sư":(e.recurringId?"Định kỳ":"Nhập tay"))+'</span></div>'
+    +(e.source==="tutor"?"Gia sư":(e.recurringId?"Định kỳ":"Nhập tay"))+'</span>'
+    +(e.goalId&&goalNameOf(e.goalId)
+      ?' <span class="chip chip-current">Mục tiêu: '+esc(goalNameOf(e.goalId))+'</span>':"")
+    +'</div>'
     +'<div class="content">'+esc(weekdayLabel(e.date)+" "+fmtDate(e.date))
     +(accountText?" · "+accountText:"")
     +(e.note?"<br>"+esc(e.note):"")+'</div></div>'
@@ -4559,7 +4805,7 @@ function financeOverviewHTML(){
   var balances=financeAccountBalances(state.financeAccounts,financeEntries());
   var accountTotal=balances.reduce(function(a,b){return a+b.balance;},0);
   var savings=(state.financeGoals||[]).reduce(function(a,g){
-    return a+Math.max(0,Number(g.saved)||0);},0);
+    return a+financeGoalPlan(g,todayISO).saved;},0);
   var byCategory={};
   entries.filter(function(e){return e.type==="chi";}).forEach(function(e){
     byCategory[e.category]=(byCategory[e.category]||0)+e.amount;
@@ -4859,10 +5105,24 @@ function financeGoalsHTML(){
       +'<span class="money in">'+fmtMoney(plan.saved)+" / "+fmtMoney(plan.target)
       +' · '+fmtScore(Math.round(plan.pct*10)/10)+'%</span></div>'
       +'<div class="goal-bar"><div class="goal-fill" style="width:'+plan.pct+'%"></div></div>'
-      +'<div class="goal-meta">'+esc(meta)+(g.note?"<br>"+esc(g.note):"")+'</div>'
+      +'<div class="goal-meta">'+esc(meta)
+      +((plan.baseSaved>0||plan.taggedSaved!==0)
+        ?"<br>"+esc("Có sẵn "+fmtMoney(plan.baseSaved)
+          +" · từ giao dịch gắn nhãn "+fmtMoney(plan.taggedSaved)):"")
+      +(g.note?"<br>"+esc(g.note):"")+'</div>'
       +'<div class="goal-contribute">'
       +'<input type="number" min="0" step="10000" placeholder="Số tiền để dành thêm" '
       +'id="goalAdd-'+esc(g.id)+'" aria-label="Số tiền để dành thêm cho '+esc(g.name)+'">'
+      +'<select id="goalFrom-'+esc(g.id)+'" aria-label="Từ tài khoản">'
+      +financeAccountNames().map(function(n){
+          return '<option value="'+esc(n)+'"'
+            +(n===financeLastAccount()?" selected":"")+'>Từ: '+esc(n)+'</option>';
+        }).join("")+'</select>'
+      +'<select id="goalTo-'+esc(g.id)+'" aria-label="Đến tài khoản">'
+      +financeAccountNames().map(function(n){
+          return '<option value="'+esc(n)+'"'
+            +(n==="Tiền gửi ngân hàng"?" selected":"")+'>Đến: '+esc(n)+'</option>';
+        }).join("")+'</select>'
       +'<button type="button" class="mini-btn solid" data-act="finance-goal-add" data-id="'+esc(g.id)+'">Để dành thêm</button>'
       +'</div></div>'
       +'<span class="card-actions" style="margin-top:0">'
@@ -4877,7 +5137,11 @@ function financeGoalsHTML(){
     +'<form id="form-finance-goal"><div class="form-grid">'
     +'<label>Tên mục tiêu<input name="name" required value="'+esc(ed?ed.name:"")+'" placeholder="Ví dụ: Đi Ba Vì"></label>'
     +'<label>Số tiền cần đạt (đ)<input name="target" type="number" min="0" step="10000" required value="'+esc(ed?ed.target:"")+'"></label>'
-    +'<label>Đã để dành (đ)<input name="saved" type="number" min="0" step="10000" value="'+esc(ed?ed.saved:"0")+'"></label>'
+    +(ed?'<label>Đã để dành<input value="'
+      +esc(fmtMoney(financeGoalPlan(ed,todayISO).saved)
+        +" (có sẵn "+fmtMoney(financeGoalPlan(ed,todayISO).baseSaved)
+        +" · giao dịch gắn nhãn "+fmtMoney(financeGoalPlan(ed,todayISO).taggedSaved)+")")
+      +'" readonly aria-label="Đã để dành, tính từ giao dịch gắn nhãn mục tiêu"></label>':"")
     +'<label>Thời hạn<input name="deadline" type="date" value="'+esc(ed?ed.deadline:"")+'"></label>'
     +'<label class="wide">Ghi chú<input name="note" value="'+esc(ed?ed.note:"")+'"></label>'
     +'</div><div class="form-actions" style="margin-top:14px">'
@@ -5034,10 +5298,18 @@ function financeMaterializeRecurring(){
 var txState={mode:"single",type:"chi",category:"Ăn uống",categoryTouched:false,
   editingId:null,saving:false,preview:[],opener:null};
 function txEl(id){return document.getElementById(id);}
-function txShowError(msg){
+function txShowError(msg,fieldId){
   var box=txEl("txError");
   box.textContent=msg||"";
   box.classList.toggle("show",!!msg);
+  ["txAmount","txDate","txToAccount"].forEach(function(id){
+    var el=txEl(id);
+    if(el){
+      if(msg&&id===fieldId)el.setAttribute("aria-invalid","true");
+      else el.removeAttribute("aria-invalid");
+    }
+  });
+  if(msg&&fieldId&&txEl(fieldId))txEl(fieldId).focus();
 }
 function txSetMode(mode){
   txState.mode=mode;
@@ -5161,6 +5433,16 @@ function txRenderRecent(){
     });
   });
 }
+function txRenderGoalOptions(selected){
+  var wrap=txEl("txGoalWrap"),sel=txEl("txGoal");
+  var goals=state.financeGoals||[];
+  wrap.hidden=!goals.length;
+  sel.innerHTML='<option value="">Không gắn mục tiêu</option>'
+    +goals.map(function(g){
+      return '<option value="'+esc(g.id)+'"'
+        +(g.id===selected?" selected":"")+'>'+esc(g.name)+'</option>';
+    }).join("");
+}
 function txFillFrom(tx,keepDate){
   txEl("txCustomCategory").value="";
   txSetType(tx.type,true);
@@ -5174,6 +5456,7 @@ function txFillFrom(tx,keepDate){
   txEl("txToAccount").value=tx.toAccount||"";
   txEl("txDate").value=keepDate?(tx.date||todayISO):todayISO;
   txEl("txNote").value=tx.note||"";
+  txRenderGoalOptions(tx.goalId||"");
   txRenderCategories();
   txUpdateAmountHint();
   txShowError("");
@@ -5212,6 +5495,7 @@ function txOpen(options){
     txEl("txAccount").value=financeLastAccount();
     txEl("txToAccount").value="";
     txEl("txDate").value=todayISO;
+    txRenderGoalOptions("");
     txSetType("chi",false);
     txUpdateAmountHint();
   }
@@ -5244,16 +5528,17 @@ function txCollectSingle(){
   var toAccount=txEl("txToAccount").value.trim();
   var date=txEl("txDate").value||todayISO;
   var custom=txEl("txCustomCategory").value.trim();
-  if(amount==null||amount<=0)return {error:"Nhập số tiền lớn hơn 0 nhé."};
-  if(!/^\d{4}-\d{2}-\d{2}$/.test(date))return {error:"Chọn ngày giao dịch nhé."};
+  if(amount==null||amount<=0)return {error:"Nhập số tiền lớn hơn 0 nhé.",field:"txAmount"};
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(date))return {error:"Chọn ngày giao dịch nhé.",field:"txDate"};
   if(txState.type==="chuyen"){
-    if(!toAccount)return {error:"Nhập tài khoản đến nhé."};
+    if(!toAccount)return {error:"Nhập tài khoản đến nhé.",field:"txToAccount"};
     if(plainText(toAccount)===plainText(account))
-      return {error:"Tài khoản đến phải khác tài khoản đi."};
+      return {error:"Tài khoản đến phải khác tài khoản đi.",field:"txToAccount"};
   }
   return {data:{type:txState.type,date:date,amount:String(amount),
     category:txState.type==="chuyen"?"Chuyển khoản":(custom||txState.category||"Khác"),
     account:account,toAccount:txState.type==="chuyen"?toAccount:"",
+    goalId:txEl("txGoal")?txEl("txGoal").value:"",
     note:txEl("txNote").value.trim()}};
 }
 function txEnsureAccount(name){ ensureFinanceAccount(name); }
@@ -5298,10 +5583,21 @@ function txJumpToMonth(dateISO){
   financeFollowingToday=financeMonthKey(financeMonth)
     ===financeMonthKey(new Date());
 }
-function txSaveSingle(addMore){
+function txSaveSingle(addMore,skipDupCheck){
   if(txState.saving)return;
   var collected=txCollectSingle();
-  if(collected.error){txShowError(collected.error);toast(collected.error);return;}
+  if(collected.error){txShowError(collected.error,collected.field);return;}
+  if(!skipDupCheck){
+    var dupTx=findDuplicateTransaction(collected.data,txState.editingId);
+    if(dupTx){
+      askDuplicate("Ngày "+fmtDate(collected.data.date)+" đã có giao dịch "
+        +FINANCE_TYPE_LABEL[collected.data.type]+" "
+        +fmtMoney(Math.abs(num(collected.data.amount)||0))
+        +(collected.data.note?" · "+collected.data.note:"")+".",
+        function(){txSaveSingle(addMore,true);});
+      return;
+    }
+  }
   txSetSaving(true);
   var ok;
   if(txState.editingId){
@@ -5461,6 +5757,24 @@ function txSaveMulti(){
     txRenderPreview();
     return;
   }
+  if(!txSaveMulti.skipDupCheck){
+    var dupRows=0,seenKeys={};
+    txState.preview.forEach(function(row){
+      var data={type:row.type,date:row.date,amount:String(row.amount),
+        note:(row.note||"").trim()};
+      var key=data.type+"|"+data.date+"|"+Math.abs(num(data.amount)||0)
+        +"|"+plainText(data.note);
+      if(findDuplicateTransaction(data,null)||seenKeys[key])dupRows++;
+      seenKeys[key]=true;
+    });
+    if(dupRows){
+      askDuplicate("Có "+dupRows+" giao dịch trùng ngày/số tiền/ghi chú "
+        +"với giao dịch đã có hoặc trùng nhau trong đợt này.",
+        function(){txSaveMulti.skipDupCheck=true;txSaveMulti();});
+      return;
+    }
+  }
+  txSaveMulti.skipDupCheck=false;
   txSetSaving(true);
   var transactions=txState.preview.map(function(row){
     return {id:uid(),type:row.type,date:row.date,amount:String(row.amount),
@@ -6067,7 +6381,7 @@ function knowledgePreviewHTML(items){
 }
 function knowledgeResultsHTML(items){
   items=items||knowledgeItems();
-  var special={recent:"Gần đây",pinned:"Đã ghim",favorite:"Yêu thích"};
+  var special={recent:"Đã mở gần đây",pinned:"Đã ghim",favorite:"Yêu thích"};
   if(special[knowledgeCategory]){
     var scoped=items.filter(function(item){
       if(knowledgeCategory==="recent")return item.openedMs>0;
@@ -6169,7 +6483,7 @@ function renderKnowledge(){
     +'<span class="head-cat">'+catSVG("peek")+'</span></div>'
     +'<div class="knowledge-quick" role="group" aria-label="Mục nhanh trong kho">'
     +quickBtn("all","Tất cả",items.length)
-    +quickBtn("recent","Gần đây",counts.recent)
+    +quickBtn("recent","Đã mở gần đây",counts.recent)
     +quickBtn("pinned","Đã ghim",counts.pinned)
     +quickBtn("favorite","Yêu thích",counts.favorite)
     +'</div>'
@@ -6692,6 +7006,157 @@ function upsert(list,id,data){
   if(id){ var i=list.findIndex(function(x){return x.id===id;}); if(i>=0){list[i]=Object.assign({},list[i],data); return;} }
   list.push(Object.assign({id:uid()},data));
 }
+/* Kiểm tra trước khi lưu: lỗi hiện ngay cạnh ô nhập và chặn lưu.
+   Tổng tín chỉ dưới 1 (hoặc 999) bị chặn, tín chỉ giả lập giới hạn
+   1–30, buổi gia sư bắt buộc giờ hợp lệ. */
+function validateFormBeforeSave(form,d){
+  var id=form.id;
+  if(id==="form-programme")return validateTotalCredits(form,d.totalCredits,true);
+  if(id==="form-goal-gpa"){
+    if(d.totalCredits&&String(d.totalCredits).trim()!=="")
+      return validateTotalCredits(form,d.totalCredits,false);
+    return true;
+  }
+  if(id==="form-sim"){
+    var simCredits=num(d.credits);
+    if(simCredits==null||simCredits<1)
+      return setFieldError(form,"credits","Nhập tín chỉ giả lập từ 1 trở lên nhé.");
+    if(simCredits>30)
+      return setFieldError(form,"credits","Tín chỉ giả lập tối đa 30 cho một môn.");
+    return true;
+  }
+  if(id==="form-subject"||id==="form-plan"){
+    if(d.credits&&String(d.credits).trim()!==""){
+      var credits=num(d.credits);
+      if(credits==null||credits<0)
+        return setFieldError(form,"credits","Tín chỉ không được âm.");
+      if(credits>30)
+        return setFieldError(form,"credits","Tín chỉ một môn tối đa 30, kiểm tra lại nhé.");
+    }
+    return true;
+  }
+  if(id==="form-session"||id==="form-reschedule"){
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(d.date||""))
+      return setFieldError(form,"date","Chọn ngày học nhé.");
+    return validateSessionTimes(form,d);
+  }
+  if(id==="form-weekly"){
+    var weekdays=form.querySelectorAll('[name="weekday"]:checked').length;
+    if(!weekdays)
+      return setFieldError(form,"weekday","Chọn ít nhất một thứ trong tuần nhé.");
+    if(!d.startDate)return setFieldError(form,"startDate","Chọn ngày bắt đầu nhé.");
+    if(!d.endDate)return setFieldError(form,"endDate","Chọn ngày kết thúc nhé.");
+    if(d.endDate<d.startDate)
+      return setFieldError(form,"endDate","Ngày kết thúc phải từ ngày bắt đầu trở đi.");
+    return validateSessionTimes(form,d);
+  }
+  if(id==="form-knowledge"){
+    if(!d.title)return setFieldError(form,"title","Nhập tên link nhé.");
+    if(d.url&&!safeHttps(d.url))
+      return setFieldError(form,"url","URL phải bắt đầu bằng https:// nhé.");
+    return true;
+  }
+  if(id==="form-finance-category"){
+    if(!(d.name||"").trim())return setFieldError(form,"name","Nhập tên danh mục nhé.");
+    return true;
+  }
+  if(id==="form-finance-account"){
+    if(!(d.name||"").trim())return setFieldError(form,"name","Nhập tên tài khoản nhé.");
+    return true;
+  }
+  if(id==="form-finance-budget"){
+    if(!(Math.abs(num(d.amount)||0)>0))
+      return setFieldError(form,"amount","Nhập hạn mức lớn hơn 0 nhé.");
+    return true;
+  }
+  if(id==="form-finance-recurring"){
+    if(!(Math.abs(num(d.amount)||0)>0))
+      return setFieldError(form,"amount","Nhập số tiền lớn hơn 0 nhé.");
+    if(!d.nextDate)return setFieldError(form,"nextDate","Chọn ngày lần tới nhé.");
+    if(financeTypeOf(d.type)==="chuyen"){
+      if(!(d.toAccount||"").trim())
+        return setFieldError(form,"toAccount","Chọn tài khoản đến nhé.");
+      if(plainText(d.toAccount)===plainText(d.account||"Tiền mặt"))
+        return setFieldError(form,"toAccount","Tài khoản đến phải khác tài khoản đi.");
+    }
+    return true;
+  }
+  return true;
+}
+/* Trùng mềm: trả mô tả mục giống hệt đã có, hoặc "" nếu không trùng.
+   Môn trùng mã, link trùng URL, buổi học trùng học sinh/ngày/giờ. */
+function duplicateDetailForForm(form,d){
+  var id=form.id;
+  if(id==="form-subject"&&normCode(d.code)){
+    var dupSubject=state.subjects.find(function(x){
+      return x.id!==editing.subject
+        &&normCode(subjectCode(x)||x.code)===normCode(d.code);});
+    if(dupSubject)return "Mã "+normCode(d.code)+" đã có ở môn “"
+      +dupSubject.name+"”"+(dupSubject.semester?" ("+dupSubject.semester+")":"")+".";
+  }
+  if(id==="form-plan"&&normCode(d.code)){
+    var dupPlan=state.registrationPlan.find(function(x){
+      return x.id!==editing.plan&&normCode(x.code)===normCode(d.code);});
+    if(dupPlan)return "Mã "+normCode(d.code)+" đã có trong kế hoạch: “"
+      +dupPlan.subject+"”"+(dupPlan.semester?" ("+dupPlan.semester+")":"")+".";
+    var inGrades=linkedSubjectForPlan({subject:d.subject,code:d.code});
+    if(inGrades)return "Mã "+normCode(d.code)+" đã có ở Điểm & GPA: “"
+      +inGrades.name+"”.";
+  }
+  if(id==="form-knowledge"&&d.url){
+    var dupLink=(state.knowledgeLinks||[]).find(function(x){
+      return x.id!==editing.knowledge&&normUrl(x.url)===normUrl(d.url);});
+    if(dupLink)return "Link này đã có trong Kho: “"+dupLink.title+"”.";
+  }
+  if(id==="form-session"){
+    var dupSession=state.sessions.find(function(x){
+      return x.id!==editing.session&&x.studentId===tutorStudentId
+        &&x.date===d.date&&(x.time||"")===(d.time||"");});
+    if(dupSession){
+      var st=studentById(tutorStudentId);
+      return "Đã có buổi học của "+(st?st.name:"học sinh này")
+        +" ngày "+fmtDate(d.date)+" lúc "+d.time+".";
+    }
+  }
+  if(id==="form-reschedule"){
+    var movingId=form.getAttribute("data-id");
+    var moving=state.sessions.find(function(x){return x.id===movingId;});
+    var dupMove=moving?state.sessions.find(function(x){
+      return x.id!==movingId&&x.studentId===moving.studentId
+        &&x.date===d.date&&(x.time||"")===(d.time||"");}):null;
+    if(dupMove)return "Ngày "+fmtDate(d.date)+" lúc "+d.time
+      +" đã có một buổi học của học sinh này.";
+  }
+  if(id==="form-weekly"){
+    var weekdays=Array.prototype.map.call(
+      form.querySelectorAll('[name="weekday"]:checked'),
+      function(x){return +x.value;});
+    var dupCount=0,cur=parseISO(d.startDate),endD=parseISO(d.endDate),guard=0;
+    while(cur<=endD&&guard<800){
+      guard++;
+      if(weekdays.indexOf((cur.getDay()+6)%7)>=0){
+        var dISO=iso(cur);
+        if(state.sessions.some(function(x){
+          return x.studentId===tutorStudentId&&x.date===dISO
+            &&(x.time||"")===(d.time||"");}))dupCount++;
+      }
+      cur=addDays(cur,1);
+    }
+    if(dupCount)return "Đã có "+dupCount+" buổi học trùng học sinh/ngày/giờ "
+      +"trong khoảng này. Vẫn tạo các buổi còn lại, buổi trùng sẽ bỏ qua.";
+  }
+  return "";
+}
+/* Giao dịch trùng ngày/số tiền/ghi chú (cùng loại) đã có sẵn. */
+function findDuplicateTransaction(data,excludeId){
+  return (state.transactions||[]).find(function(t){
+    return t.id!==excludeId
+      &&financeTypeOf(t.type)===financeTypeOf(data.type)
+      &&t.date===data.date
+      &&Math.abs(num(t.amount)||0)===Math.abs(num(data.amount)||0)
+      &&plainText(t.note)===plainText(data.note);
+  })||null;
+}
 var main=document.getElementById("main");
 main.addEventListener("scroll",function(e){
   if(e.target&&e.target.id==="weekScroll")weekScrollLeft=e.target.scrollLeft;
@@ -6717,6 +7182,7 @@ main.addEventListener("input",function(e){
     return;
   }
   var form=e.target.closest?e.target.closest("form"):null;
+  if(form&&e.target.name)clearFieldError(form,e.target.name);
   if(form)captureFormDraft(form);
 });
 main.addEventListener("submit",function(e){
@@ -6734,6 +7200,19 @@ main.addEventListener("submit",function(e){
   }
   var d=formData(form);
   var submittedDraftKey=formDraftKey(form);
+  clearAllFieldErrors(form);
+  if(!validateFormBeforeSave(form,d))return;
+  if(form.dataset.dupOk!=="1"){
+    var dupDetail=duplicateDetailForForm(form,d);
+    if(dupDetail){
+      askDuplicate(dupDetail,function(){
+        form.dataset.dupOk="1";
+        form.dispatchEvent(new Event("submit",{bubbles:true,cancelable:true}));
+      });
+      return;
+    }
+  }
+  delete form.dataset.dupOk;
   if(form.id==="form-subject"){
     var incBox=form.querySelector('[name="included"]');
     d.included=incBox?incBox.checked:true;
@@ -6815,6 +7294,7 @@ main.addEventListener("submit",function(e){
     d.paid=prevSession.paid||false;
     if(prevSession.paidAt)d.paidAt=prevSession.paidAt;
     if(prevSession.paidAccount)d.paidAccount=prevSession.paidAccount;
+    if(prevSession.paidSourceId)d.paidSourceId=prevSession.paidSourceId;
     d.studentId=tutorStudentId||"";
     var stS=studentById(tutorStudentId);
     d.student=stS?stS.name:(d.student||"");
@@ -6921,10 +7401,13 @@ main.addEventListener("submit",function(e){
   else if(form.id==="form-finance-goal"){
     d.name=(d.name||"").trim();
     d.target=String(Math.max(0,num(d.target)||0));
-    d.saved=String(Math.max(0,num(d.saved)||0));
-    if(!d.name||!(Number(d.target)>0)){
-      toast("Nhập tên mục tiêu và số tiền cần đạt nhé");return;
-    }
+    var existingGoal=editingFinanceGoal
+      ?(state.financeGoals||[]).find(function(g){return g.id===editingFinanceGoal;})
+      :null;
+    d.saved=existingGoal?String(Math.max(0,Number(existingGoal.saved)||0)):"0";
+    if(!d.name)return setFieldError(form,"name","Nhập tên mục tiêu nhé.");
+    if(!(Number(d.target)>0))
+      return setFieldError(form,"target","Nhập số tiền cần đạt lớn hơn 0 nhé.");
     upsert(state.financeGoals,editingFinanceGoal,d);
     editingFinanceGoal=null;
     clearFormDraft(submittedDraftKey);
@@ -7021,20 +7504,22 @@ function deleteInfo(act,id){
   return {label:"mã QR thanh toán",name:""};
 }
 function performDelete(act,id){
+  var snapshot=snapshotBeforeDelete();
+  function delToast(msg){toastUndoDelete(msg,snapshot);}
   function remove(list){var i=list.findIndex(function(x){return x.id===id;});if(i>=0)list.splice(i,1);}
-  if(act==="subject-del"){ remove(state.subjects); clearFormDraft("form-subject:"+id); if(editing.subject===id)editing.subject=null; save(); toast("Đã xoá môn học"); }
-  else if(act==="session-del"){ remove(state.sessions); clearFormDraft("form-session:"+(tutorStudentId||"")+":"+id); clearFormDraft("form-next-content:"+id); clearFormDraft("form-reschedule:"+id); if(editing.session===id)editing.session=null; if(rescheduleId===id)rescheduleId=null; save(); toast("Đã xoá buổi dạy"); }
-  else if(act==="event-del"){ remove(state.events); clearFormDraft("form-event:"+id); if(editing.event===id)editing.event=null; save(); toast("Đã xoá lịch"); }
-  else if(act==="habit-del"){ remove(state.habits); clearFormDraft("form-habit:"+id); if(editing.habit===id)editing.habit=null; save(); toast("Đã xoá thói quen"); }
-  else if(act==="topic-del"){ remove(state.tutorTopics); clearFormDraft("form-topic:"+(tutorStudentId||"")+":"+id); if(editing.topic===id)editing.topic=null; save(); toast("Đã xoá chuyên đề"); }
-  else if(act==="file-del"){ remove(state.tutorFiles); setKnowledgeMeta("file:"+id,{pinned:"",favorite:"",section:"",lastOpenedAt:"",tags:[]}); clearPendingFileContent(); clearFormDraft("form-file:"+(tutorStudentId||"")+":"+(tutorTab||"")+":"+id); if(editing.file===id)editing.file=null; if(openFileId===id)openFileId=null; if(knowledgePreviewAnchor==="file:"+id)knowledgePreviewAnchor=null; if(knowledgeManageAnchor==="file:"+id)knowledgeManageAnchor=null; save(); toast("Đã xoá tài liệu"); }
-  else if(act==="plan-del"){ remove(state.registrationPlan); clearFormDraft("form-plan:"+id); if(editing.plan===id)editing.plan=null; save(); toast("Đã xoá khỏi kế hoạch"); }
-  else if(act==="sim-del"){ remove(state.simulation); clearFormDraft("form-sim:"+id); if(editing.sim===id)editing.sim=null; save(); toast("Đã xoá môn giả lập"); }
-  else if(act==="transaction-del"){ remove(state.transactions); if(editing.transaction===id)editing.transaction=null; var okDelTx=save(); if(okDelTx)toast("Đã xoá giao dịch"); }
-  else if(act==="deadline-del"){ remove(state.deadlines); clearFormDraft("form-deadline:"+id); if(editing.deadline===id)editing.deadline=null; save(); toast("Đã xoá deadline"); }
-  else if(act==="note-del"){ remove(state.quickNotes); setKnowledgeMeta("note:"+id,{pinned:"",favorite:"",section:"",lastOpenedAt:"",tags:[]}); if(knowledgePreviewAnchor==="note:"+id)knowledgePreviewAnchor=null; if(knowledgeManageAnchor==="note:"+id)knowledgeManageAnchor=null; save(); toast("Đã xoá ghi chú nhanh"); }
-  else if(act==="knowledge-del"){ remove(state.knowledgeLinks); setKnowledgeMeta("custom:"+id,{pinned:"",favorite:"",section:"",lastOpenedAt:"",tags:[]}); if(knowledgePreviewAnchor==="custom:"+id)knowledgePreviewAnchor=null; if(knowledgeManageAnchor==="custom:"+id)knowledgeManageAnchor=null; clearFormDraft("form-knowledge:"+id); if(editing.knowledge===id)editing.knowledge=null; save(); toast("Đã xoá link khỏi Kho tri thức"); }
-  else if(act==="invoice-qr-del"){ state.invoiceQr=""; save(); toast("Đã xóa QR"); }
+  if(act==="subject-del"){ remove(state.subjects); clearFormDraft("form-subject:"+id); if(editing.subject===id)editing.subject=null; save(); delToast("Đã xoá môn học"); }
+  else if(act==="session-del"){ remove(state.sessions); clearFormDraft("form-session:"+(tutorStudentId||"")+":"+id); clearFormDraft("form-next-content:"+id); clearFormDraft("form-reschedule:"+id); if(editing.session===id)editing.session=null; if(rescheduleId===id)rescheduleId=null; save(); delToast("Đã xoá buổi dạy"); }
+  else if(act==="event-del"){ remove(state.events); clearFormDraft("form-event:"+id); if(editing.event===id)editing.event=null; save(); delToast("Đã xoá lịch"); }
+  else if(act==="habit-del"){ remove(state.habits); clearFormDraft("form-habit:"+id); if(editing.habit===id)editing.habit=null; save(); delToast("Đã xoá thói quen"); }
+  else if(act==="topic-del"){ remove(state.tutorTopics); clearFormDraft("form-topic:"+(tutorStudentId||"")+":"+id); if(editing.topic===id)editing.topic=null; save(); delToast("Đã xoá chuyên đề"); }
+  else if(act==="file-del"){ remove(state.tutorFiles); setKnowledgeMeta("file:"+id,{pinned:"",favorite:"",section:"",lastOpenedAt:"",tags:[]}); clearPendingFileContent(); clearFormDraft("form-file:"+(tutorStudentId||"")+":"+(tutorTab||"")+":"+id); if(editing.file===id)editing.file=null; if(openFileId===id)openFileId=null; if(knowledgePreviewAnchor==="file:"+id)knowledgePreviewAnchor=null; if(knowledgeManageAnchor==="file:"+id)knowledgeManageAnchor=null; save(); delToast("Đã xoá tài liệu"); }
+  else if(act==="plan-del"){ remove(state.registrationPlan); clearFormDraft("form-plan:"+id); if(editing.plan===id)editing.plan=null; save(); delToast("Đã xoá khỏi kế hoạch"); }
+  else if(act==="sim-del"){ remove(state.simulation); clearFormDraft("form-sim:"+id); if(editing.sim===id)editing.sim=null; save(); delToast("Đã xoá môn giả lập"); }
+  else if(act==="transaction-del"){ remove(state.transactions); if(editing.transaction===id)editing.transaction=null; var okDelTx=save(); if(okDelTx)delToast("Đã xoá giao dịch"); }
+  else if(act==="deadline-del"){ remove(state.deadlines); clearFormDraft("form-deadline:"+id); if(editing.deadline===id)editing.deadline=null; save(); delToast("Đã xoá deadline"); }
+  else if(act==="note-del"){ remove(state.quickNotes); setKnowledgeMeta("note:"+id,{pinned:"",favorite:"",section:"",lastOpenedAt:"",tags:[]}); if(knowledgePreviewAnchor==="note:"+id)knowledgePreviewAnchor=null; if(knowledgeManageAnchor==="note:"+id)knowledgeManageAnchor=null; save(); delToast("Đã xoá ghi chú nhanh"); }
+  else if(act==="knowledge-del"){ remove(state.knowledgeLinks); setKnowledgeMeta("custom:"+id,{pinned:"",favorite:"",section:"",lastOpenedAt:"",tags:[]}); if(knowledgePreviewAnchor==="custom:"+id)knowledgePreviewAnchor=null; if(knowledgeManageAnchor==="custom:"+id)knowledgeManageAnchor=null; clearFormDraft("form-knowledge:"+id); if(editing.knowledge===id)editing.knowledge=null; save(); delToast("Đã xoá link khỏi Kho tri thức"); }
+  else if(act==="invoice-qr-del"){ state.invoiceQr=""; save(); delToast("Đã xóa QR"); }
 }
 main.addEventListener("click",function(e){
   var b=e.target.closest("[data-act]"); if(!b) return;
@@ -7112,7 +7597,7 @@ main.addEventListener("click",function(e){
     var mt=state.weekTasks.find(function(x){return x.id===id;});
     if(mt&&!mt.done){ mt.col=todayISO; save(); toast("Đã chuyển việc sang hôm nay"); }
   }
-  else if(act==="task-del"){ remove(state.weekTasks); save(); }
+  else if(act==="task-del"){ var taskSnap=snapshotBeforeDelete(); remove(state.weekTasks); save(); toastUndoDelete("Đã xoá việc",taskSnap); }
   else if(act==="finance-prev"){
     financeMonth=new Date(financeMonth.getFullYear(),financeMonth.getMonth()-1,1);
     financeFollowingToday=false;
@@ -7151,11 +7636,12 @@ main.addEventListener("click",function(e){
     if(usedCat){toast("Danh mục đang có "+usedCat+" giao dịch, chưa xoá được");return;}
     askConfirm("Xoá danh mục?","“"+(delCat?delCat.name:"")+"” sẽ bị xoá khỏi máy này.",
       "Xoá",function(){
+        var snap=snapshotBeforeDelete();
         state.financeCategories=state.financeCategories.filter(function(c){
           return c.id!==id;});
         if(editingFinanceCategory===id)editingFinanceCategory=null;
         var ok=save();render();
-        if(ok)toast("Đã xoá danh mục");
+        if(ok)toastUndoDelete("Đã xoá danh mục",snap);
       });
     return;
   }
@@ -7171,22 +7657,24 @@ main.addEventListener("click",function(e){
     if(usedPaid){toast("Tài khoản đang nhận học phí của "+usedPaid+" buổi đã trả, chưa xoá được");return;}
     askConfirm("Xoá tài khoản?","“"+(delAcc?delAcc.name:"")+"” sẽ bị xoá khỏi máy này.",
       "Xoá",function(){
+        var snap=snapshotBeforeDelete();
         state.financeAccounts=state.financeAccounts.filter(function(a){
           return a.id!==id;});
         if(editingFinanceAccount===id)editingFinanceAccount=null;
         var ok=save();render();
-        if(ok)toast("Đã xoá tài khoản");
+        if(ok)toastUndoDelete("Đã xoá tài khoản",snap);
       });
     return;
   }
   else if(act==="finance-budget-edit") editingFinanceBudget=id;
   else if(act==="finance-budget-cancel") editingFinanceBudget=null;
   else if(act==="finance-budget-del"){
+    var budgetSnap=snapshotBeforeDelete();
     state.financeBudgets=(state.financeBudgets||[]).filter(function(b){
       return b.id!==id;});
     if(editingFinanceBudget===id)editingFinanceBudget=null;
     var okBudgetDel=save();
-    if(okBudgetDel)toast("Đã xoá ngân sách");
+    if(okBudgetDel)toastUndoDelete("Đã xoá ngân sách",budgetSnap);
   }
   else if(act==="finance-goal-edit") editingFinanceGoal=id;
   else if(act==="finance-goal-cancel") editingFinanceGoal=null;
@@ -7194,23 +7682,57 @@ main.addEventListener("click",function(e){
     var delGoal=(state.financeGoals||[]).find(function(g){return g.id===id;});
     askConfirm("Xoá mục tiêu tiết kiệm?",
       "“"+(delGoal?delGoal.name:"")+"” sẽ bị xoá khỏi máy này.","Xoá",function(){
+        var snap=snapshotBeforeDelete();
         state.financeGoals=state.financeGoals.filter(function(g){
           return g.id!==id;});
         if(editingFinanceGoal===id)editingFinanceGoal=null;
         var ok=save();render();
-        if(ok)toast("Đã xoá mục tiêu tiết kiệm");
+        if(ok)toastUndoDelete("Đã xoá mục tiêu tiết kiệm",snap);
       });
     return;
   }
   else if(act==="finance-goal-add"){
     var goal=(state.financeGoals||[]).find(function(g){return g.id===id;});
     var addInput=document.getElementById("goalAdd-"+id);
+    var fromSel=document.getElementById("goalFrom-"+id);
+    var toSel=document.getElementById("goalTo-"+id);
     var addAmount=addInput?Math.abs(num(addInput.value)||0):0;
-    if(!goal||!(addAmount>0)){toast("Nhập số tiền để dành thêm nhé");return;}
-    goal.saved=String(Math.max(0,Number(goal.saved)||0)+addAmount);
-    var okGoalAdd=save();
-    if(okGoalAdd)toast("Đã để dành thêm "+fmtMoney(addAmount)
-      +" cho “"+goal.name+"”");
+    function goalAddError(input,msg){
+      var row=input?input.closest(".goal-contribute"):null;
+      if(row)row.querySelectorAll(".field-error").forEach(function(el){el.remove();});
+      if(input){
+        input.setAttribute("aria-invalid","true");
+        var err=document.createElement("span");
+        err.className="field-error";err.setAttribute("role","alert");
+        err.textContent=msg;
+        if(row)row.appendChild(err);
+        input.focus();
+      }else toast(msg);
+    }
+    if(!goal)return;
+    if(!(addAmount>0)){goalAddError(addInput,"Nhập số tiền để dành thêm nhé.");return;}
+    var goalFrom=fromSel?fromSel.value:financeLastAccount();
+    var goalTo=toSel?toSel.value:"Tiền gửi ngân hàng";
+    if(plainText(goalFrom)===plainText(goalTo)){
+      goalAddError(toSel,"Tài khoản đến phải khác tài khoản đi.");return;
+    }
+    var goalTx={id:uid(),type:"chuyen",date:todayISO,amount:String(addAmount),
+      category:"Tiết kiệm",account:goalFrom,toAccount:goalTo,
+      note:"Để dành · "+goal.name,goalId:goal.id,sourceId:"goal:"+goal.id};
+    var dupGoalTx=findDuplicateTransaction(goalTx,null);
+    var doGoalAdd=function(){
+      var okGoalAdd=txPersist([goalTx],null);
+      if(!okGoalAdd){toast("Chưa lưu được giao dịch để dành, thử lại nhé.");return;}
+      render();
+      toast("Đã để dành thêm "+fmtMoney(addAmount)+" cho “"+goal.name+"”");
+    };
+    if(dupGoalTx){
+      askDuplicate("Ngày "+fmtDate(goalTx.date)+" đã có giao dịch "
+        +fmtMoney(addAmount)+" · "+goalTx.note+".",doGoalAdd);
+      return;
+    }
+    doGoalAdd();
+    return;
   }
   else if(act==="recurring-edit") editingFinanceRecurring=id;
   else if(act==="recurring-cancel") editingFinanceRecurring=null;
@@ -7239,21 +7761,23 @@ main.addEventListener("click",function(e){
       "“"+(delRec?(delRec.note||delRec.category):"")
       +"” sẽ ngừng tạo giao dịch mới. Giao dịch đã tạo vẫn giữ nguyên.",
       "Xoá",function(){
+        var snap=snapshotBeforeDelete();
         state.financeRecurring=state.financeRecurring.filter(function(r){
           return r.id!==id;});
         if(editingFinanceRecurring===id)editingFinanceRecurring=null;
         var ok=save();render();
-        if(ok)toast("Đã xoá giao dịch định kỳ");
+        if(ok)toastUndoDelete("Đã xoá giao dịch định kỳ",snap);
       });
     return;
   }
   else if(act==="deadline-edit") editing.deadline=id;
   else if(act==="deadline-cancel") editing.deadline=null;
   else if(act==="deadline-done"){
+    var deadlineSnap=snapshotBeforeDelete();
     remove(state.deadlines);
     clearFormDraft("form-deadline:"+id);
     if(editing.deadline===id)editing.deadline=null;
-    save(); toast("Đã xong deadline");
+    save(); toastUndoDelete("Đã xong deadline",deadlineSnap);
   }
   else if(act==="subject-edit"){ editing.subject=id; currentView="study"; studyView="grades"; }
   else if(act==="subject-cancel") editing.subject=null;
@@ -7261,7 +7785,7 @@ main.addEventListener("click",function(e){
     var s=state.sessions.find(function(x){return x.id===id;});
     if(s){
       if(s.paid){
-        s.paid=false;delete s.paidAt;delete s.paidAccount;
+        s.paid=false;delete s.paidAt;delete s.paidAccount;delete s.paidSourceId;
         toast("Đã đánh dấu chưa trả");
       }else{
         toast("Đã đánh dấu đã trả · tiền về "
@@ -7283,6 +7807,47 @@ main.addEventListener("click",function(e){
   else if(act==="habit-cancel") editing.habit=null;
   else if(act==="topic-edit") editing.topic=id;
   else if(act==="topic-cancel") editing.topic=null;
+  else if(act==="plan-to-subject"){
+    var planRow=state.registrationPlan.find(function(r){return r.id===id;});
+    if(!planRow)return;
+    var alreadyLinked=linkedSubjectForPlan(planRow);
+    if(alreadyLinked){
+      currentView="study";studyView="grades";openSubject=alreadyLinked.id;
+      render();flashAnchor("subject",alreadyLinked.id);
+      toast("Môn này đã có ở Điểm & GPA rồi");
+      return;
+    }
+    var newSubject=createCurrentSubject(planRow.subject,planRow.code,
+      planRow.credits,planRow.note);
+    planRow.status="Đã đăng ký";
+    save();
+    currentView="study";studyView="grades";openSubject=newSubject.id;
+    render();flashAnchor("subject",newSubject.id);
+    toast("Đã chuyển “"+planRow.subject+"” thành môn đang học");
+    return;
+  }
+  else if(act==="course-to-subject"){
+    var course=CURRICULUM_COURSES.find(function(c){return c.code===id;});
+    if(!course)return;
+    var linkedCourse=linkedSubjectForPlan({subject:course.name,code:course.code});
+    if(linkedCourse){
+      currentView="study";studyView="grades";openSubject=linkedCourse.id;
+      render();flashAnchor("subject",linkedCourse.id);
+      toast("Môn này đã có ở Điểm & GPA rồi");
+      return;
+    }
+    var courseSubject=createCurrentSubject(course.name,course.code,course.credits,"");
+    save();
+    currentView="study";studyView="grades";openSubject=courseSubject.id;
+    render();flashAnchor("subject",courseSubject.id);
+    toast("Đã chuyển “"+course.name+"” thành môn đang học");
+    return;
+  }
+  else if(act==="plan-open-subject"){
+    currentView="study";studyView="grades";openSubject=id;
+    render();flashAnchor("subject",id);
+    return;
+  }
   else if(act==="plan-edit") editing.plan=id;
   else if(act==="plan-cancel") editing.plan=null;
   else if(act==="sim-edit") editing.sim=id;
@@ -7419,6 +7984,7 @@ main.addEventListener("click",function(e){
         :"Chưa xóa vì không tạo được điểm khôi phục (bộ nhớ đầy). Hãy xuất sao lưu trước.",5600);
       return;
     }
+    var studentSnap=snapshotBeforeDelete();
     state.tutorFiles.filter(function(x){return delIds.indexOf(x.studentId)>=0;})
       .forEach(function(x){
         setKnowledgeMeta("file:"+x.id,{pinned:"",favorite:"",section:"",lastOpenedAt:"",tags:[]});
@@ -7430,7 +7996,7 @@ main.addEventListener("click",function(e){
     tutorSelecting=false; tutorSelected={}; tutorConfirmDelete=false; tutorDeleteConfirmText="";
     clearPendingFileContent(); formDrafts={};
     save();
-    toast("Đã xóa "+delIds.length+" học sinh, đã tạo điểm khôi phục trước khi xóa",5200);
+    toastUndoDelete("Đã xóa "+delIds.length+" học sinh, đã tạo điểm khôi phục trước khi xóa",studentSnap);
   }
   else if(act==="tutor-toggle-sessions"){ tutorShowAllSessions=!tutorShowAllSessions; }
   else if(act==="combined-view"){
