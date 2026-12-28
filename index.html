@@ -75,7 +75,10 @@ svg{display:block;max-width:100%}
 .side-cat{display:flex;justify-content:center;padding-top:8px;flex:0 0 auto}
 .side-cat svg{width:84px;max-width:100%;height:auto}
 /* ---------- Main ---------- */
-.main{flex:1 1 auto;min-width:0;max-width:100%;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--pink-3) transparent;-webkit-overflow-scrolling:touch;padding:26px clamp(16px,3vw,40px) calc(112px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.main{flex:1 1 auto;min-width:0;max-width:100%;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--pink-3) transparent;-webkit-overflow-scrolling:touch;padding:26px clamp(16px,3vw,40px) calc(104px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));scroll-padding-top:18px;scroll-padding-bottom:112px}
+/* Thu chi có thêm nút nổi "+ Thêm giao dịch" xếp trên nút Ghi chú:
+   chừa đệm đáy sâu hơn để cuộn tới cuối vẫn thấy trọn nội dung. */
+body:has(.tx-fab) .main{padding-bottom:calc(152px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));scroll-padding-bottom:160px}
 .view{display:none;max-width:1720px;margin:0 auto}
 .view.active{display:block}
 .view-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
@@ -217,11 +220,10 @@ svg{display:block;max-width:100%}
 .point-actions{display:flex;gap:7px;flex-wrap:wrap}
 .point-actions .btn{min-height:38px;padding:7px 14px;font-size:.86rem}
 .restore-foot{font-weight:700;color:var(--ink-soft);font-size:.9rem;margin:0 0 16px;line-height:1.5}
-.toast{position:fixed;left:50%;bottom:calc(96px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));transform:translate(-50%,80px);background:var(--green-3);color:#fff;font-weight:800;padding:13px 24px;border-radius:999px;box-shadow:0 14px 34px rgba(45,72,57,.35);opacity:0;transition:transform .25s,opacity .25s;z-index:50;max-width:min(92vw,560px);text-align:center;overflow-wrap:anywhere}
-.toast{pointer-events:none}
+/* Toast nhỏ gọn ở đỉnh vùng nội dung, tự ẩn nhanh, không đè nút bấm
+   hay nội dung ở đáy trang như trước. */
+.toast{position:fixed;left:calc(50% + var(--sidebar-w)/2);top:calc(14px + env(safe-area-inset-top,0px));transform:translate(-50%,-72px);background:var(--green-3);color:#fff;font-weight:800;font-size:.92rem;line-height:1.4;padding:9px 18px;border-radius:999px;box-shadow:0 12px 30px rgba(45,72,57,.32);opacity:0;transition:transform .25s,opacity .25s;z-index:50;max-width:min(92vw,520px);text-align:center;overflow-wrap:anywhere;pointer-events:none}
 .toast.show{transform:translate(-50%,0);opacity:1}
-body:has(.quick-bar.open) .toast{bottom:auto;top:18px;transform:translate(-50%,-80px)}
-body:has(.quick-bar.open) .toast.show{transform:translate(-50%,0)}
 
 /* ---------- Tìm kiếm toàn hệ thống ---------- */
 .search-open{display:flex;align-items:center;gap:9px;width:100%;min-height:46px;padding:9px 13px;margin:0 0 12px;border:1.5px solid var(--line);border-radius:14px;background:#fff;font-weight:700;font-size:.94rem;color:var(--ink-soft);text-align:left;flex:0 0 auto}
@@ -301,7 +303,7 @@ button.dash-row:hover{background:rgba(255,255,255,.75)}
 .toast{z-index:80}
 .finance-head{gap:12px}
 .tx-add-btn{min-height:50px;padding:12px 24px;font-size:1rem;box-shadow:0 8px 20px rgba(203,116,142,.35)}
-.tx-fab{position:fixed;right:22px;bottom:calc(90px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:44;min-height:54px;padding:13px 24px;border:0;border-radius:999px;background:var(--pink);color:#fff;font-weight:900;font-size:1rem;box-shadow:0 14px 34px rgba(203,116,142,.45)}
+.tx-fab{position:fixed;right:22px;bottom:calc(82px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:44;min-height:50px;padding:11px 20px;border:0;border-radius:999px;background:var(--pink);color:#fff;font-weight:900;font-size:.96rem;box-shadow:0 12px 28px rgba(203,116,142,.42)}
 .tx-fab:hover{background:#b95f7c}
 .finance-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
 .finance-tabs button{min-height:44px;padding:9px 18px;border-radius:999px;border:1.5px solid var(--line);background:#fff;font-weight:800;font-size:.92rem;color:var(--ink-soft)}
@@ -445,7 +447,7 @@ button.dash-row:hover{background:rgba(255,255,255,.75)}
   .finance-list-grid>.empty{grid-column:1/-1}
 }
 @media (max-width:680px){
-  .tx-fab{right:14px;bottom:calc(84px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));min-height:52px;padding:12px 20px}
+  .tx-fab{right:10px;bottom:calc(80px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));min-height:50px;padding:11px 18px}
   .tx-backdrop{padding:0;place-items:end stretch}
   .tx-modal{max-width:100%;max-height:94dvh;border-radius:26px 26px 0 0;padding:20px 16px calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
   .tx-cat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -459,14 +461,15 @@ button.dash-row:hover{background:rgba(255,255,255,.75)}
 /* ---------- Ghi chú nhanh: thanh cố định đáy màn hình ---------- */
 /* Thanh nằm trong vùng nội dung (bên phải thanh trái) nên không che
    thanh sao lưu; .main chừa đệm đáy để nội dung cuộn qua khỏi thanh. */
-.quick-bar-wrap{position:fixed;left:var(--sidebar-w);right:0;bottom:0;z-index:40;display:flex;justify-content:center;padding:0 clamp(12px,3vw,40px) calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));pointer-events:none}
+.quick-bar-wrap{position:fixed;left:var(--sidebar-w);right:0;bottom:0;z-index:40;display:flex;justify-content:center;padding:0 22px calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))) clamp(12px,3vw,40px);pointer-events:none}
 .quick-bar{pointer-events:auto;width:min(680px,100%);min-width:0;display:flex;flex-direction:column;transition:width .18s ease}
 .quick-bar-wrap:has(.quick-bar:not(.expanded):not(.open)){justify-content:flex-end}
 .quick-bar:not(.expanded):not(.open){width:auto}
 .quick-bar:not(.expanded):not(.open) .quick-bar-row input,
 .quick-bar:not(.expanded):not(.open) .quick-add,
 .quick-bar:not(.expanded):not(.open) .quick-chevron{display:none}
-.quick-bar:not(.expanded):not(.open) .quick-toggle{min-height:48px;padding:10px 16px}
+.quick-bar:not(.expanded):not(.open) .quick-bar-row{padding:5px}
+.quick-bar:not(.expanded):not(.open) .quick-toggle{min-height:44px;padding:8px 15px}
 .quick-panel{background:var(--paper);border:1.5px solid var(--pink-3);border-radius:var(--radius);box-shadow:0 18px 44px rgba(45,72,57,.22);padding:14px 14px 12px;margin-bottom:10px;max-height:min(54dvh,470px);display:flex;flex-direction:column;animation:quickPanelIn .18s ease}
 .quick-panel[hidden]{display:none}
 @keyframes quickPanelIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
@@ -500,7 +503,7 @@ button.dash-row:hover{background:rgba(255,255,255,.75)}
 .quick-add{flex:0 0 auto;min-height:46px;padding:10px 20px;border:0;border-radius:999px;background:var(--pink);color:#fff;font-weight:900}
 .quick-add:hover{background:#b95f7c}
 @media (max-width:680px){
-  .quick-bar-wrap{padding:0 8px calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .quick-bar-wrap{padding:0 10px calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
   .quick-bar-row{gap:5px;padding:5px}
   .quick-toggle{padding:8px 10px;gap:5px}
   .quick-bar.expanded .quick-toggle-label,.quick-bar.open .quick-toggle-label{display:none}
@@ -561,12 +564,24 @@ table.tbl input[type="checkbox"]{width:20px;height:20px;min-height:0;accent-colo
 .donut-legend{display:flex;flex-direction:column;gap:9px;font-weight:700;font-size:.94rem}
 .donut-legend .sw{display:inline-block;width:14px;height:14px;border-radius:4px;margin-right:8px;vertical-align:-2px}
 .chart-box{width:100%;overflow:hidden}.chart-box svg{width:100%;height:auto}
-.elective-row{display:flex;align-items:center;gap:12px;padding:11px 4px;border-bottom:1px dashed var(--line);cursor:pointer;min-width:0}
-.elective-row:last-child{border-bottom:0}
+/* Môn tự chọn: các nhóm khung học kỳ dàn thành cột trên desktop, mỗi
+   môn là một thẻ tick ngang. flex-direction:row là bắt buộc vì dòng là
+   <label> — CSS label chung xếp dọc và căn giữa, đó là lỗi co hẹp cũ. */
+.elective-groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(370px,100%),1fr));gap:14px;margin-top:14px;align-items:start}
+.elective-group{background:var(--cream);border:1.5px solid var(--line);border-radius:16px;padding:12px 14px 14px;min-width:0}
+.elective-group-head{margin:0 0 10px;color:var(--green-2);font-weight:900;font-size:.98rem;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.elective-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(295px,100%),1fr));gap:9px}
+.elective-row{display:flex;flex-direction:row;align-items:center;gap:10px;padding:10px 12px;border:1.5px solid var(--line);border-radius:14px;background:#fff;cursor:pointer;min-width:0}
+.elective-row:hover{border-color:var(--green-pastel)}
+.elective-row:has(input:checked){background:var(--green-soft);border-color:var(--green-pastel)}
 .elective-row input[type="checkbox"]{width:22px;height:22px;min-height:0;flex:0 0 22px;accent-color:var(--green-2);padding:0}
 .elective-row .grow{flex:1;min-width:0}.elective-row .e-name{font-weight:800;overflow-wrap:anywhere}
 .elective-row .e-code{font-size:.8rem;font-weight:700;color:var(--ink-soft)}
+.elective-row .tc{white-space:nowrap}
 .elective-row.disabled{opacity:.5}
+/* Thẻ từng kỳ trong Kế hoạch đăng ký cũng dàn 2–3 cột trên desktop. */
+.plan-terms{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(480px,100%),1fr));gap:var(--gap);margin-top:18px;align-items:start}
+.plan-terms>.panel{margin-top:0}
 
 /* ---------- Kho tri thức ---------- */
 .knowledge-head{gap:12px}
@@ -804,7 +819,8 @@ table.tbl input[type="checkbox"]{width:20px;height:20px;min-height:0;accent-colo
   .side-cat svg{width:48px}
 }
 @media (max-width:680px){
-  .main{padding:18px 13px calc(156px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .main{padding:18px 13px calc(100px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));scroll-padding-bottom:108px}
+  body:has(.tx-fab) .main{padding-bottom:calc(148px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));scroll-padding-bottom:156px}
   .week{grid-template-columns:repeat(8,minmax(154px,1fr));min-width:1316px}
   .day-col{min-height:184px}
   .panel{padding:16px 14px}
@@ -1634,7 +1650,7 @@ function num(v){var n=parseFloat(String(v).replace(",","."));return isNaN(n)?nul
 function fmtNum(n){if(n==null)return "—";return (Math.round(n*100)/100).toString().replace(".",",");}
 function fmtMoney(n){if(n==null)return "—";return Math.round(n).toLocaleString("vi-VN")+"đ";}
 var toastTimer=null;
-function toast(msg,ms){var t=document.getElementById("toast");t.textContent=msg;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.classList.remove("show");},ms||2600);}
+function toast(msg,ms){var t=document.getElementById("toast");t.textContent=msg;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.classList.remove("show");},ms||2100);}
 
 /* ================= Ngày tháng ================= */
 function iso(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
@@ -3185,9 +3201,11 @@ function renderPlan(){
     var k=r.course.term||0;
     (electiveGroups[k]=electiveGroups[k]||[]).push(r);
   });
-  var electivesHtml=Object.keys(electiveGroups).sort(function(a,b){return (+a||99)-(+b||99);}).map(function(k){
-    return '<h4 style="margin:18px 0 4px;color:var(--green-2);font-weight:900">'
+  var electiveGroupKeys=Object.keys(electiveGroups).sort(function(a,b){return (+a||99)-(+b||99);});
+  var electivesHtml=electiveGroupKeys.length?'<div class="elective-groups">'+electiveGroupKeys.map(function(k){
+    return '<div class="elective-group"><h4 class="elective-group-head">'
       +(+k?"Khung học kỳ "+ROMAN[+k-1]:"Chưa bố trí học kỳ")+(+k?planTermChip(+k):"")+'</h4>'
+      +'<div class="elective-grid">'
       +electiveGroups[k].map(function(r){
         var isChosen=chosen.indexOf(r.course.code)>=0;
         var disabled=!isChosen&&full;
@@ -3197,8 +3215,8 @@ function renderPlan(){
           +'<span class="grow"><span class="e-name">'+esc(r.course.name)+'</span><br><span class="e-code">'+r.course.code+'</span></span>'
           +'<span class="tc" style="font-weight:700;color:var(--ink-soft)">'+r.course.credits+' TC</span>'
           +(isChosen?'<span class="chip chip-done">Đã tick</span>':"")+'</label>';
-      }).join("");
-  }).join("");
+      }).join("")+'</div></div>';
+  }).join("")+'</div>':"";
   var nt=nextMainTerm();
   var planDefaultTerm=Math.min(8,nt);
   var planDefaultLabel=(state.registrationPlan.find(function(r){
@@ -3212,7 +3230,7 @@ function renderPlan(){
     +statCard("Đã tick tự chọn",chosen.length+"/"+needed+" môn",full&&needed?"Đủ rồi":"Chưa chọn sẵn môn nào","cream")
     +statCard("Phần còn lại cần trung bình",needAvg==null?"—":fmt2(needAvg),target==null?"Chưa đặt mục tiêu GPA":"Để tới GPA "+fmt2(target))
     +'</div></section>'
-    +termsHtml
+    +(termsHtml?'<div class="plan-terms">'+termsHtml+'</div>':"")
     +'<section class="panel"><h3>Tự chọn chuyên sâu: <span class="accent">tick '+needed+' môn</span></h3>'
     +(matchedElectives.length?'<p style="font-weight:700;color:var(--ink-soft);margin:0 0 6px">Đã có trong bảng điểm: '
       +matchedElectives.map(function(r){return esc(r.course.name);}).join(", ")+'</p>':"")
@@ -6542,6 +6560,95 @@ document.getElementById("searchResults").addEventListener("mouseover",function(e
   });
 });
 
+/* ================= Địa chỉ trang theo mục đang xem =================
+   Mục chính + tab con ghi vào hash (#/study/plan, #/finance/stats,
+   #/tutor/<id>/hoadon, #/knowledge/study...). Chuyển mục thì thêm một
+   bước vào lịch sử trình duyệt nên Back quay lại mục trước (kèm vị trí
+   cuộn), còn F5/tải lại mở đúng mục ghi trong địa chỉ. Chỉ đổi địa
+   chỉ trang, không đụng dữ liệu/QR/sao lưu. */
+var FINANCE_TABS=["overview","transactions","categories","budgets","goals","stats"];
+var TUTOR_TABS=["lich","bai","hoadon"];
+var lastRoute=null;
+var applyingRoute=false;
+function routeFromState(){
+  if(currentView==="study")return "study/"+studyView;
+  if(currentView==="knowledge")
+    return "knowledge"+(knowledgeCategory?"/"+knowledgeCategory:"");
+  if(currentView==="tutor"){
+    var st=tutorStudentId?studentById(tutorStudentId):null;
+    return st?"tutor/"+encodeURIComponent(st.id)+"/"+tutorTab:"tutor";
+  }
+  if(currentView==="finance")return "finance/"+financeTab;
+  if(currentView==="schedule")return "schedule";
+  return "home";
+}
+function applyRoute(route){
+  var parts=String(route||"").replace(/^#\/?/,"").split("/").filter(Boolean);
+  var view=parts[0]||"home";
+  clearPendingFileContent();
+  if(view==="study"){
+    currentView="study";
+    studyView=STUDY_NAV.some(function(v){return v.id===parts[1];})?parts[1]:"overview";
+  }else if(view==="knowledge"){
+    currentView="knowledge";
+    var cat=parts[1]||"";
+    var known=!cat||cat==="recent"||cat==="pinned"||cat==="favorite"
+      ||KNOWLEDGE_CATEGORIES.some(function(c){return c.id===cat;});
+    knowledgeCategory=known?cat:"";
+    resetKnowledgeFilters(); openFileId=null;
+  }else if(view==="tutor"){
+    currentView="tutor";
+    var sid=null;
+    try{ sid=parts[1]?decodeURIComponent(parts[1]):null; }catch(err){ sid=null; }
+    var student=sid?studentById(sid):null;
+    tutorStudentId=student?student.id:null;
+    tutorTab=student&&TUTOR_TABS.indexOf(parts[2])>=0?parts[2]:"lich";
+    editing.session=null; editing.topic=null; editing.file=null;
+    openFileId=null; rescheduleId=null;
+  }else if(view==="finance"){
+    currentView="finance";
+    financeTab=FINANCE_TABS.indexOf(parts[1])>=0?parts[1]:"overview";
+  }else if(view==="schedule"){
+    currentView="schedule";
+  }else{
+    currentView="home";
+  }
+}
+/* Gọi cuối mỗi lần render: mục không đổi thì không làm gì (tick chọn,
+   lưu form... không tạo bước Back thừa); mục đổi do người dùng bấm thì
+   pushState, mục đổi do Back/F5 thì chỉ chuẩn hoá lại địa chỉ. */
+function syncRoute(){
+  var route=routeFromState();
+  if(route===lastRoute)return;
+  var mainEl=document.getElementById("main");
+  try{
+    if(applyingRoute||lastRoute===null){
+      history.replaceState({route:route,scroll:0},"","#/"+route);
+    }else{
+      history.replaceState({route:lastRoute,scroll:mainEl?mainEl.scrollTop:0},"","#/"+lastRoute);
+      history.pushState({route:route,scroll:0},"","#/"+route);
+    }
+  }catch(err){
+    try{ if(location.hash!=="#/"+route)location.hash="#/"+route; }catch(err2){}
+  }
+  lastRoute=route;
+}
+function goRouteFromHash(scroll){
+  var route=location.hash.replace(/^#\/?/,"");
+  if(route===lastRoute)return;
+  applyingRoute=true;
+  applyRoute(route);
+  render();
+  applyingRoute=false;
+  var mainEl=document.getElementById("main");
+  if(mainEl)mainEl.scrollTop=typeof scroll==="number"?scroll:0;
+}
+window.addEventListener("popstate",function(e){
+  goRouteFromHash(e.state&&typeof e.state.scroll==="number"?e.state.scroll:0);
+});
+window.addEventListener("hashchange",function(){ goRouteFromHash(0); });
+try{ history.scrollRestoration="manual"; }catch(err){}
+
 /* ================= Render & thao tác ================= */
 var RENDER={home:renderHome,study:renderStudy,knowledge:renderKnowledge,tutor:renderTutor,finance:renderFinance,schedule:renderSchedule};
 function render(){
@@ -6576,6 +6683,7 @@ function render(){
   restoreActiveFormField(mainEl,activeField);
   paintInvoicePreview();
   if(document.fonts&&document.fonts.ready)document.fonts.ready.then(paintInvoicePreview);
+  syncRoute();
 }
 function formData(form){
   var out={}; new FormData(form).forEach(function(v,k){out[k]=String(v).trim();}); return out;
@@ -7943,7 +8051,11 @@ if(loadWarning)setTimeout(function(){ toast(loadWarning,7000); },400);
 if(restorePointsWarning){
   setTimeout(function(){ toast(restorePointsWarning,7000); },loadWarning?7600:500);
 }
+/* Mở trang/F5: đọc mục đang xem từ địa chỉ trước lần render đầu. */
+applyingRoute=true;
+applyRoute(location.hash);
 render();
+applyingRoute=false;
 if(recurringCreatedAtLoad)
   setTimeout(function(){
     toast("Đã tạo "+recurringCreatedAtLoad+" giao dịch định kỳ đến hạn");
