@@ -2116,7 +2116,7 @@ function dashboardHTML(){
         +'<span class="tag '+(e.type==="thi"?"tag-pink":e.type==="hoc"?"tag-green":"tag-cream")+'">'+TYPE_LABEL[e.type]+'</span>'
         +'<button type="button" class="grow dash-title-btn" data-act="dash-title-toggle" aria-expanded="false" title="'+esc(e.title)+'">'
         +'<span class="dash-title">'+esc(e.title)+'</span><span class="dash-sub">'+relativeDay(e.date)
-        +" · "+weekdayLabel(e.date)+" "+fmtDate(e.date)+(e.time?" · "+esc(e.time):"")+'</span></button>'
+        +(e.time?" · "+esc(e.time):"")+'</span></button>'
         +'<button type="button" class="dash-go" data-act="dash-open" data-kind="'+e.kind+'" data-id="'+esc(e.id)+'" aria-label="Mở '+esc(e.title)+'">›</button></div>';
     }).join("");
     cards+=upRows?'<section class="dash-card tint-pink"><h3>Sắp <span class="accent">tới</span></h3>'+upRows+'</section>'
