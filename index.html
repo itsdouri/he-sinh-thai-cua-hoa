@@ -924,6 +924,13 @@ details.self-extra summary{font-weight:900;color:var(--green-2);cursor:pointer}
 .deadline-row.is-important .content{color:#7A2E2E}
 .detail-item.is-important{background:var(--red-soft);border:1.5px solid var(--red-border);border-radius:12px;padding:9px 10px;margin:4px 0;font-weight:800;color:var(--red-dark)}
 .dot.dot-deadline-important{background:var(--red);width:10px;height:10px;box-shadow:0 0 0 2px #F6CACA}
+/* Thẻ Lịch thi tách riêng trong Lịch trình, đỏ nổi bật như thẻ Deadline */
+.panel.exam-panel{border:2px solid var(--red-border);background:#FFF8F8}
+.panel.exam-panel h3{color:var(--red-dark)}
+.panel.exam-panel h3 .accent{color:var(--red)}
+.btn-red{background:var(--red);color:#fff}.btn-red:hover{background:var(--red-dark)}
+.exam-past{margin-top:10px}
+.exam-past summary{font-weight:900;color:var(--red-dark);cursor:pointer;padding:6px 2px}
 .add-row input::placeholder{color:var(--ink-soft);opacity:.75}
 @media(max-width:680px){.view-head,.dash-head{top:-16px}}
 </style>
@@ -2784,6 +2791,8 @@ function renderMonth(){
 
 /* ================= Học tập & GPA ================= */
 var editing={subject:null,session:null,event:null,habit:null,topic:null,file:null,plan:null,sim:null,student:null,transaction:null,deadline:null,knowledge:null};
+/* "thi" khi bấm Thêm lịch thi: form lịch mở với loại Thi chọn sẵn */
+var eventPresetType="";
 /* Bản nháp trong phiên: giữ chữ đang nhập dở khi trang vẽ lại. Mỗi form
    có khóa theo đúng ngữ cảnh (môn/buổi/học sinh/tài liệu đang sửa) nên
    nháp của mục này không lọt sang mục khác. Không lưu xuống localStorage. */
@@ -2798,7 +2807,7 @@ function formDraftKey(form){
   if(id==="form-subject")return id+":"+(editing.subject||"new");
   if(id==="form-sim")return id+":"+(editing.sim||"new");
   if(id==="form-plan")return id+":"+(editing.plan||"new");
-  if(id==="form-event")return id+":"+(editing.event||"new");
+  if(id==="form-event")return id+":"+(editing.event||(eventPresetType==="thi"?"new-thi":"new"));
   if(id==="form-habit")return id+":"+(editing.habit||"new");
   if(id==="form-finance-category")return id+":"+(editingFinanceCategory||"new");
   if(id==="form-finance-account")return id+":"+(editingFinanceAccount||"new");
@@ -6242,6 +6251,35 @@ txEl("txModalCard").addEventListener("keydown",function(e){
 });
 
 /* ================= Lịch trình ================= */
+/* Lịch thi tách riêng khỏi Deadline bài tập và lịch học thường: lấy
+   thẳng từ state.events loại "thi" hiện có (không tạo bản sao, không
+   nhân đôi), đỏ nổi bật kèm đếm ngược, sửa/xoá tại chỗ bằng chính
+   form lịch. Thuyết trình vẫn là deadline, không vào thẻ này. */
+function examPanelHTML(){
+  var exams=(state.events||[]).filter(function(e){return e.type==="thi";})
+    .slice().sort(function(a,b){
+      return ((a.date||"9999-12-31")+(a.time||""))<((b.date||"9999-12-31")+(b.time||""))?-1:1;
+    });
+  var upcoming=exams.filter(function(e){
+    return !e.date||e.date>=todayISO||editing.event===e.id;});
+  var past=exams.filter(function(e){return upcoming.indexOf(e)<0;}).reverse();
+  function row(e){
+    var cd=deadlineCountdown(e);
+    return '<div class="deadline-row is-important" data-anchor="event-'+esc(e.id)+'"><div class="grow">'
+      +'<div class="when">'+esc(e.title)+' <span class="chip chip-important">'+esc(cd.label)+'</span></div>'
+      +'<div class="content">'+esc([e.date?weekdayLabel(e.date)+" "+fmtDate(e.date):"Chưa có ngày",e.time,e.place].filter(Boolean).join(" · "))
+      +(e.note?"<br>"+esc(e.note):"")+'</div></div>'
+      +'<span class="card-actions" style="margin-top:0">'
+      +'<button type="button" class="mini-btn" data-act="event-edit" data-id="'+esc(e.id)+'">Sửa</button>'
+      +'<button type="button" class="mini-btn danger" data-act="event-del" data-id="'+esc(e.id)+'">Xoá</button></span></div>';
+  }
+  return '<section class="panel exam-panel"><h3 style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">Lịch <span class="accent">thi, kiểm tra</span>'
+    +'<span style="margin-left:auto"><button type="button" class="btn btn-red" data-act="exam-add">+ Thêm lịch thi</button></span></h3>'
+    +(upcoming.length?upcoming.map(row).join(""):emptyHTML("Chưa có lịch thi sắp tới","peek"))
+    +(past.length?'<details class="exam-past"><summary>Đã qua ('+past.length+')</summary>'
+      +past.map(row).join("")+'</details>':"")
+    +'</section>';
+}
 function deadlinePanelHTML(){
   var deadlines=sortedDeadlines();
   var ed=editing.deadline?(state.deadlines||[]).find(function(d){return d.id===editing.deadline;}):null;
@@ -6332,8 +6370,11 @@ function eventGroupKey(e){
     idx,plainText(eventCommonNote(e))].join("|");
 }
 function renderSchedule(){
+  /* Lịch thi chỉ hiện ở thẻ Lịch thi riêng, không trộn vào danh sách
+     lịch thường Sắp tới/Đã qua bên dưới. */
   var sorted=state.events.slice()
-    .filter(function(e){return !isWeeklyTeachingSummary(e)||editing.event===e.id;})
+    .filter(function(e){return e.type!=="thi"
+      &&(!isWeeklyTeachingSummary(e)||editing.event===e.id);})
     .sort(function(a,b){return (a.date+a.time)<(b.date+b.time)?-1:1;});
   /* Gộp các dòng cùng môn/giờ/phòng chỉ khác khoảng ngày (trước/sau Tết)
      thành một thẻ ghi đủ các khoảng; mỗi khoảng vẫn sửa/xoá riêng. */
@@ -6406,18 +6447,19 @@ function renderSchedule(){
     +'<span class="head-cat">'+catSVG("peek")+'</span></div>'
     +weekCalendarHTML()
     +renderMonth()
+    +examPanelHTML()
     +deadlinePanelHTML()
-    +'<section class="panel"><h3>'+(ed?"Sửa lịch":"Thêm lịch")+'</h3>'
+    +'<section class="panel"><h3>'+(ed?(ed.type==="thi"?"Sửa lịch thi":"Sửa lịch"):(eventPresetType==="thi"?"Thêm lịch thi":"Thêm lịch"))+'</h3>'
     +'<form id="form-event"><div class="form-grid">'
-    +'<label class="wide">Nội dung<input name="title" required value="'+esc(ed?ed.title:"")+'"></label>'
+    +'<label class="wide">'+((ed&&ed.type==="thi")||eventPresetType==="thi"?"Môn / nội dung thi":"Nội dung")+'<input name="title" required value="'+esc(ed?ed.title:"")+'"></label>'
     +'<label>Loại<select name="type">'
-    +["hoc","thi","day","khac"].map(function(t){return '<option value="'+t+'"'+(ed&&ed.type===t?" selected":"")+'>'+TYPE_LABEL[t]+'</option>';}).join("")
+    +["hoc","thi","day","khac"].map(function(t){return '<option value="'+t+'"'+((ed?ed.type:eventPresetType)===t?" selected":"")+'>'+TYPE_LABEL[t]+'</option>';}).join("")
     +'</select></label>'
     +'<label>Ngày<input name="date" type="date" required value="'+esc(ed?ed.date:todayISO)+'"></label>'
     +'<label>Giờ<input name="time" type="time" value="'+esc(ed?ed.time:"")+'"></label>'
-    +'<label>Địa điểm<input name="place" value="'+esc(ed?ed.place:"")+'"></label>'
+    +'<label>'+((ed&&ed.type==="thi")||eventPresetType==="thi"?"Phòng / địa điểm":"Địa điểm")+'<input name="place" value="'+esc(ed?ed.place:"")+'"></label>'
     +'<label class="wide">Ghi chú<input name="note" value="'+esc(ed?ed.note:"")+'"></label>'
-    +'</div><div class="form-actions" style="margin-top:14px"><button class="btn btn-green" type="submit">'+(ed?"Lưu thay đổi":"Thêm lịch")+'</button>'
+    +'</div><div class="form-actions" style="margin-top:14px"><button class="btn '+((ed&&ed.type==="thi")||eventPresetType==="thi"?"btn-red":"btn-green")+'" type="submit">'+(ed?"Lưu thay đổi":(eventPresetType==="thi"?"Thêm lịch thi":"Thêm lịch"))+'</button>'
     +(ed?'<button class="btn btn-soft" type="button" data-act="event-cancel">Huỷ sửa</button>':"")+'</div></form></section>'
     +'<section class="panel"><h3>Thói quen <span class="accent">theo tuần</span></h3>'
     +'<form id="form-habit"><div class="form-grid">'
@@ -8151,7 +8193,7 @@ main.addEventListener("submit",function(e){
     d.content=d.topic;
     upsert(state.sessions,editing.session,d); editing.session=null; toast("Đã lưu buổi dạy");
   }
-  else if(form.id==="form-event"){ upsert(state.events,editing.event,d); editing.event=null; toast("Đã lưu lịch"); }
+  else if(form.id==="form-event"){ upsert(state.events,editing.event,d); editing.event=null; eventPresetType=""; toast(d.type==="thi"?"Đã lưu lịch thi":"Đã lưu lịch"); }
   else if(form.id==="form-habit"){
     if(editing.habit){ var hh=state.habits.find(function(x){return x.id===editing.habit;}); if(hh){hh.name=d.name;hh.startTime=d.startTime;hh.endTime=d.endTime;} editing.habit=null; toast("Đã lưu thói quen"); }
     else { state.habits.push({id:uid(),name:d.name,startTime:d.startTime,endTime:d.endTime,doneDates:[]}); toast("Đã thêm thói quen"); }
@@ -8373,7 +8415,8 @@ function deleteInfo(act,id){
   if(act==="subject-del")return {label:"môn học",name:find(state.subjects).name||""};
   if(act==="session-del"){var s=find(state.sessions);
     return {label:"buổi dạy",name:((s.student||"")+(s.date?" · "+fmtDate(s.date):"")).trim()};}
-  if(act==="event-del")return {label:"lịch",name:find(state.events).title||""};
+  if(act==="event-del"){var ev=find(state.events);
+    return {label:ev.type==="thi"?"lịch thi":"lịch",name:ev.title||""};}
   if(act==="habit-del")return {label:"thói quen",name:find(state.habits).name||""};
   if(act==="topic-del"){var t=find(state.tutorTopics);return {label:"chuyên đề",name:t.title||t.name||""};}
   if(act==="file-del"){var f=find(state.tutorFiles);return {label:"tài liệu",name:f.title||f.name||""};}
@@ -8433,14 +8476,15 @@ main.addEventListener("click",function(e){
     if(mk==="plan")editing.plan=null;
     if(mk==="session")editing.session=null;
     if(mk==="deadline")editing.deadline=null;
-    if(mk==="event")editing.event=null;
+    if(mk==="event"){editing.event=null;eventPresetType="";}
     if(mk==="habit")editing.habit=null;
     render(); return;
   }
   if(act==="plan-add"){ editing.plan=null; openModalForm("plan"); render(); return; }
   if(act==="session-add"){ editing.session=null; openModalForm("session"); render(); return; }
   if(act==="deadline-add"){ editing.deadline=null; currentView="schedule"; openModalForm("deadline"); render(); return; }
-  if(act==="event-add"){ editing.event=null; openModalForm("event"); render(); return; }
+  if(act==="event-add"){ editing.event=null; eventPresetType=""; openModalForm("event"); render(); return; }
+  if(act==="exam-add"){ editing.event=null; eventPresetType="thi"; currentView="schedule"; openModalForm("event"); render(); return; }
   if(act==="habit-add"){ editing.habit=null; openModalForm("habit"); render(); return; }
   if(act==="self-add"){ currentView="self"; editingSelf="new"; render(); return; }
   if(act==="self-edit"){ currentView="self"; editingSelf=id; render(); return; }
@@ -8767,8 +8811,8 @@ main.addEventListener("click",function(e){
   }
   else if(act==="session-edit"){ editing.session=id; if(currentView==="tutor")tutorTab="lich"; openModalForm("session"); }
   else if(act==="session-cancel"){ editing.session=null; closeModalForm("session"); }
-  else if(act==="event-edit"){ editing.event=id; openModalForm("event"); }
-  else if(act==="event-cancel"){ editing.event=null; closeModalForm("event"); }
+  else if(act==="event-edit"){ editing.event=id; eventPresetType=""; openModalForm("event"); }
+  else if(act==="event-cancel"){ editing.event=null; eventPresetType=""; closeModalForm("event"); }
   else if(act==="habit-toggle"){
     var h=state.habits.find(function(x){return x.id===id;});
     if(h){ h.doneDates=h.doneDates||[]; var hd=b.getAttribute("data-date")||todayISO; var i=h.doneDates.indexOf(hd); if(i>=0)h.doneDates.splice(i,1); else h.doneDates.push(hd); }
