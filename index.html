@@ -2253,8 +2253,6 @@ function renderNav(){
     }
     if(v.id==="knowledge"&&expanded){
       html+='<div class="subnav" id="subnav-knowledge">'
-        +'<button type="button" data-knowledge-cat="" class="'+(!knowledgeCategory?"active":"")+'">'
-        +ICONS.knowledge+'<span class="nav-label">Tổng quan</span></button>'
         +KNOWLEDGE_CATEGORIES.map(function(cat){
         return '<button type="button" data-knowledge-cat="'+cat.id+'" class="'+(knowledgeCategory===cat.id?"active":"")+'" title="'+esc(cat.label)+'">'
           +cat.icon+'<span class="nav-label">'+esc(cat.short||cat.label)+'</span></button>';
@@ -2268,7 +2266,7 @@ nav.addEventListener("click",function(e){
   if(ksub){
     clearPendingFileContent();
     currentView="knowledge";
-    knowledgeCategory=ksub.getAttribute("data-knowledge-cat")||"";
+    knowledgeCategory=ksub.getAttribute("data-knowledge-cat")||"study";
     resetKnowledgeFilters(); openFileId=null;
     render();
     document.getElementById("main").scrollTop=0;
@@ -2303,7 +2301,7 @@ nav.addEventListener("click",function(e){
   currentView=targetView;
   delete collapsedSubnav[currentView];
   if(currentView==="knowledge"){
-    knowledgeCategory="";resetKnowledgeFilters();openFileId=null;
+    knowledgeCategory="study";resetKnowledgeFilters();openFileId=null;
   }
   render();
   document.getElementById("main").scrollTop=0;
@@ -6864,7 +6862,7 @@ function knowledgeLinkCategory(link){
 }
 var knowledgeQuery="";
 var knowledgeTag="";
-var knowledgeCategory="";
+var knowledgeCategory="study";
 var knowledgeType="";
 var knowledgeTime="";
 var knowledgeManageAnchor=null;
@@ -7180,6 +7178,9 @@ function knowledgePreviewHTML(items){
 function knowledgeResultsHTML(items){
   items=items||knowledgeItems();
   var special={recent:"Đã mở gần đây",new:"Mới thêm",pinned:"Đã ghim",favorite:"Yêu thích"};
+  if(!special[knowledgeCategory]
+    &&!KNOWLEDGE_CATEGORIES.some(function(c){return c.id===knowledgeCategory;}))
+    knowledgeCategory=KNOWLEDGE_CATEGORIES[0].id;
   if(special[knowledgeCategory]){
     var scoped=items.filter(function(item){
       if(knowledgeCategory==="recent")return item.openedMs>0;
@@ -7191,7 +7192,6 @@ function knowledgeResultsHTML(items){
       ?knowledgeFilteredItems(scoped).slice().sort(function(a,b){return b.dateMs-a.dateMs;})
       :knowledgeSort(knowledgeFilteredItems(scoped),knowledgeCategory==="recent");
     var head='<div class="knowledge-cat-head">'
-      +'<button type="button" class="btn btn-soft" data-act="knowledge-back">‹ Tất cả mục</button>'
       +'<div class="knowledge-cat-main"><h3>'+special[knowledgeCategory]+'</h3></div>'
       +'<span class="knowledge-cat-count">'+list.length+' mục · Link: '
       +list.filter(function(i){return i.kind==="custom"||i.kind==="sheet";}).length
@@ -7215,11 +7215,10 @@ function knowledgeResultsHTML(items){
       return inCat.length?knowledgeSectionHTML(cat,inCat):"";
     }).join("");
   }
-  if(knowledgeCategory){
+  {
     var cat=knowledgeCategoryOf(knowledgeCategory);
     var inCategory=items.filter(function(item){return item.section===cat.id;});
     var catHead='<div class="knowledge-cat-head">'
-      +'<button type="button" class="btn btn-soft" data-act="knowledge-back">‹ Tất cả mục</button>'
       +'<span class="knowledge-cat-ico tone-'+cat.id+'">'+cat.icon+'</span>'
       +'<div class="knowledge-cat-main"><h3><span class="cat-num">'+cat.num+'.</span> '
       +esc(cat.label)+'</h3><p>'+esc(cat.desc)+'</p></div>'
@@ -7242,21 +7241,6 @@ function knowledgeResultsHTML(items){
     return catHead+'<section class="knowledge-section"><div class="'+knowledgeGridClass()+'">'
       +knowledgeSort(inCategory).map(knowledgeCardHTML).join("")+'</div></section>';
   }
-  return '<div class="knowledge-cats">'+KNOWLEDGE_CATEGORIES.map(function(cat){
-    var count=items.filter(function(item){return item.section===cat.id;}).length;
-    var pinned=items.filter(function(item){
-      return item.section===cat.id&&item.pinned;
-    }).length;
-    return '<button type="button" class="knowledge-cat" data-act="knowledge-cat" data-id="'+cat.id+'">'
-      +'<span class="knowledge-cat-ico tone-'+cat.id+'">'+cat.icon+'</span>'
-      +'<span class="knowledge-cat-main"><h3><span class="cat-num">'+cat.num+'.</span> '
-      +esc(cat.label)+'</h3><p>'+esc(cat.desc)+'</p></span>'
-      +'<span class="knowledge-cat-count">'+count+' mục · Link: '
-      +items.filter(function(item){return item.section===cat.id&&(item.kind==="custom"||item.kind==="sheet");}).length
-      +' · Ghi chú: '+items.filter(function(item){return item.section===cat.id&&item.kind==="note";}).length
-      +(pinned?' · '+pinned+' ghim':"")+'</span>'
-      +'<span class="knowledge-cat-arrow" aria-hidden="true">›</span></button>';
-  }).join("")+'</div>';
 }
 function renderKnowledge(){
   var items=knowledgeItems();
@@ -7283,8 +7267,8 @@ function renderKnowledge(){
   };
   function quickBtn(id,label,count){
     return '<button type="button" data-act="knowledge-quick" data-id="'+id+'" class="'
-      +((knowledgeCategory===id||(id==="all"&&!knowledgeCategory))?"active":"")
-      +'" aria-pressed="'+(knowledgeCategory===id||(id==="all"&&!knowledgeCategory))+'">'
+      +(knowledgeCategory===id?"active":"")
+      +'" aria-pressed="'+(knowledgeCategory===id)+'">'
       +label+'<span class="kq-count">'+count+'</span></button>';
   }
   return '<div class="view-head knowledge-head"><h2>Kho <span class="accent">tri thức</span></h2>'
@@ -7295,7 +7279,6 @@ function renderKnowledge(){
     +'<button type="button" class="btn btn-pink" data-act="knowledge-add">+ Thêm link</button>'
     +'<span class="head-cat">'+catSVG("peek")+'</span></div>'
     +'<div class="knowledge-quick" role="group" aria-label="Mục nhanh trong kho">'
-    +quickBtn("all","Tổng quan",items.length)
     +quickBtn("new","Mới thêm",counts.fresh)
     +quickBtn("recent","Đã mở gần đây",counts.recent)
     +quickBtn("pinned","Đã ghim",counts.pinned)
@@ -7635,7 +7618,9 @@ function goSearchResult(e){
     var parts=e.id.split(":");
     currentView=parts[0];
     if(currentView==="knowledge"){
-      resetKnowledgeFilters();knowledgeCategory=parts[1]||"";
+      resetKnowledgeFilters();
+      knowledgeCategory=KNOWLEDGE_CATEGORIES.some(function(c){return c.id===parts[1];})
+        ||["recent","new","pinned","favorite"].indexOf(parts[1])>=0?parts[1]:"study";
     }else if(currentView==="self"){
       selfView=parts[1]||"overview";
     }else if(parts[1])studyView=parts[1];
@@ -7643,7 +7628,7 @@ function goSearchResult(e){
   }else if(e.kind==="knowledge"){
     currentView="knowledge"; resetKnowledgeFilters();
     var kItem=knowledgeItems().find(function(item){return item.anchor===e.id;});
-    knowledgeCategory=kItem?kItem.section:"";
+    knowledgeCategory=kItem?kItem.section:"study";
     if(kItem&&kItem.kind==="sheet"){anchorKind="";}
   }else if(e.kind==="self"){
     currentView="self";selfView="overview";anchorKind="self";
@@ -7747,7 +7732,7 @@ function routeFromState(){
   if(currentView==="study")return "study/"+studyView;
   if(currentView==="self")return "self"+(selfView&&selfView!=="overview"?"/"+selfView:"");
   if(currentView==="knowledge")
-    return "knowledge"+(knowledgeCategory?"/"+knowledgeCategory:"");
+    return "knowledge/"+(knowledgeCategory||"study");
   if(currentView==="tutor"){
     var st=tutorStudentId?studentById(tutorStudentId):null;
     return st?"tutor/"+encodeURIComponent(st.id)+"/"+tutorTab:"tutor";
@@ -7770,9 +7755,10 @@ function applyRoute(route){
   }else if(view==="knowledge"){
     currentView="knowledge";
     var cat=parts[1]||"";
-    var known=!cat||cat==="recent"||cat==="new"||cat==="pinned"||cat==="favorite"
+    /* Không còn Tổng quan: #/knowledge và hash cũ/lạ về mục đầu tiên. */
+    var known=cat==="recent"||cat==="new"||cat==="pinned"||cat==="favorite"
       ||KNOWLEDGE_CATEGORIES.some(function(c){return c.id===cat;});
-    knowledgeCategory=known?cat:"";
+    knowledgeCategory=known?cat:KNOWLEDGE_CATEGORIES[0].id;
     resetKnowledgeFilters(); openFileId=null;
   }else if(view==="tutor"){
     currentView="tutor";
@@ -8670,7 +8656,7 @@ main.addEventListener("click",function(e){
     else if(dkind==="knowledge"){
       currentView="knowledge"; resetKnowledgeFilters();
       var dkItem=id?knowledgeItems().find(function(x){return x.anchor===id;}):null;
-      knowledgeCategory=dkItem?dkItem.section:"";
+      knowledgeCategory=dkItem?dkItem.section:"study";
     }
     render();
     if(dkind==="event"||dkind==="session"||dkind==="deadline")flashAnchor(dkind,id);
@@ -8964,18 +8950,18 @@ main.addEventListener("click",function(e){
   else if(act==="sim-edit") editing.sim=id;
   else if(act==="sim-cancel") editing.sim=null;
   else if(act==="knowledge-cat"){
-    knowledgeCategory=b.getAttribute("data-id")||"";
+    knowledgeCategory=b.getAttribute("data-id")||"study";
     openFileId=null;knowledgePreviewAnchor=null;knowledgeManageAnchor=null;
     render(); document.getElementById("main").scrollTop=0; return;
   }
   else if(act==="knowledge-quick"){
-    var quickId=b.getAttribute("data-id")||"all";
-    knowledgeCategory=quickId==="all"?"":quickId;
+    var quickId=b.getAttribute("data-id")||"study";
+    knowledgeCategory=quickId==="all"?"study":quickId;
     openFileId=null;knowledgePreviewAnchor=null;knowledgeManageAnchor=null;
     render(); document.getElementById("main").scrollTop=0; return;
   }
   else if(act==="knowledge-back"){
-    knowledgeCategory=""; openFileId=null;
+    knowledgeCategory="study"; openFileId=null;
     knowledgePreviewAnchor=null;knowledgeManageAnchor=null;
     render(); document.getElementById("main").scrollTop=0; return;
   }
@@ -9378,7 +9364,7 @@ function resetTransient(){
   editingFinanceRecurring=null;
   document.getElementById("txModal").classList.remove("show");
   txState.editingId=null;txState.preview=[];txState.saving=false;
-  resetKnowledgeFilters(); knowledgeCategory=""; openFileId=null;
+  resetKnowledgeFilters(); knowledgeCategory="study"; openFileId=null;
   editingSelf=null;editingKnowledgeNote=null;selfView="overview";
   Object.keys(modalForms).forEach(function(k){modalForms[k]=false;});
   tutorStudentId=null;tutorTab="lich";tutorSelecting=false;tutorSelected={};
