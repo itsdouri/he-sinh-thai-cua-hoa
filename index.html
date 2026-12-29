@@ -914,16 +914,11 @@ details.self-extra summary{font-weight:900;color:var(--green-2);cursor:pointer}
 .card.is-thi .meta{color:#7A2E2E}
 .card.is-thi .meta b{color:var(--red-dark)}
 .search-group.thi{color:var(--red)}
-/* Deadline quan trọng (thuyết trình tính điểm) nổi bật đỏ như lịch thi */
-.dash-row.is-important{background:var(--red-soft);border:1.5px solid var(--red-border);border-radius:12px;padding:9px 10px;margin:4px 0}
-.dash-row.is-important .grow{color:var(--red-dark);font-weight:900}
-.dash-row.is-important .dash-sub{color:#A33B3B}
-.chip-important{background:var(--red);color:#fff}
-.deadline-row.is-important{background:var(--red-soft);border:1.5px solid var(--red-border);border-radius:14px;padding:13px 14px;margin:8px 0}
-.deadline-row.is-important .when{color:var(--red-dark)}
-.deadline-row.is-important .content{color:#7A2E2E}
-.detail-item.is-important{background:var(--red-soft);border:1.5px solid var(--red-border);border-radius:12px;padding:9px 10px;margin:4px 0;font-weight:800;color:var(--red-dark)}
-.dot.dot-deadline-important{background:var(--red);width:10px;height:10px;box-shadow:0 0 0 2px #F6CACA}
+/* Chỉ lịch thi/kiểm tra mới đỏ; deadline (kể cả thuyết trình) màu bình thường */
+.chip-thi{background:var(--red);color:#fff}
+.deadline-row.is-thi{background:var(--red-soft);border:1.5px solid var(--red-border);border-radius:14px;padding:13px 14px;margin:8px 0}
+.deadline-row.is-thi .when{color:var(--red-dark)}
+.deadline-row.is-thi .content{color:#7A2E2E}
 /* Thẻ Lịch thi tách riêng trong Lịch trình, đỏ nổi bật như thẻ Deadline */
 .panel.exam-panel{border:2px solid var(--red-border);background:#FFF8F8}
 .panel.exam-panel h3{color:var(--red-dark)}
@@ -1293,9 +1288,8 @@ function seedKtNguonNhanLuc(next){
    kỳ 40%): seed đúng một lần theo cờ ktNnlThuyetTrinh1Seeded (vào sao
    lưu/khôi phục như examSeeded) và chỉ khi chưa có deadline cùng tên +
    ngày, nên tải lại/nạp lại không nhân đôi; bấm Xong/xoá đi thì không
-   tự dựng lại. Đánh dấu important để hiện đỏ nổi bật ở Trang chủ, danh
-   sách deadline và lịch tháng; đếm ngược, sửa và Xong xoá như deadline
-   thường. */
+   tự dựng lại. Hiện màu bình thường như deadline thường (chỉ lịch thi
+   mới đỏ); đếm ngược, sửa và Xong xoá như deadline thường. */
 function seedKtNnlThuyetTrinh1(next){
   if(next.ktNnlThuyetTrinh1Seeded)return;
   next.ktNnlThuyetTrinh1Seeded=true;
@@ -1305,7 +1299,7 @@ function seedKtNnlThuyetTrinh1(next){
   });
   if(!exists)next.deadlines.push({id:uid(),title:title,
     subject:"Kinh tế nguồn nhân lực",date:"2027-01-11",time:"15:50",
-    place:"D-505",status:"Chưa bắt đầu",important:true,
+    place:"D-505",status:"Chưa bắt đầu",
     note:"15:50–17:40 · Chủ đề 02: Chuyển dịch cơ cấu lao động theo ngành kinh tế ở Việt Nam · Thứ tự thuyết trình: Nhóm 1–2–3 · Thuộc giữa kỳ 40%"});
 }
 /* Deadline thuyết trình lần 2 Kinh tế nguồn nhân lực (Nhóm 2, Chủ đề 02,
@@ -1313,8 +1307,8 @@ function seedKtNnlThuyetTrinh1(next){
    kỳ 40%): seed đúng một lần theo cờ ktNnlThuyetTrinh2Seeded (vào sao
    lưu/khôi phục như lần 1) và chỉ khi chưa có deadline cùng tên + ngày,
    nên tải lại/nạp lại không nhân đôi; bấm Xong/xoá đi thì không tự dựng
-   lại. Đánh dấu important để hiện đỏ nổi bật ở Trang chủ, danh sách
-   deadline và lịch tháng; đếm ngược, sửa và Xong xoá như deadline thường.
+   lại. Hiện màu bình thường như deadline thường (chỉ lịch thi mới đỏ);
+   đếm ngược, sửa và Xong xoá như deadline thường.
    Không thêm mốc 08/03/2027. */
 function seedKtNnlThuyetTrinh2(next){
   if(next.ktNnlThuyetTrinh2Seeded)return;
@@ -1325,7 +1319,7 @@ function seedKtNnlThuyetTrinh2(next){
   });
   if(!exists)next.deadlines.push({id:uid(),title:title,
     subject:"Kinh tế nguồn nhân lực",date:"2027-03-15",time:"15:50",
-    place:"D-505",status:"Chưa bắt đầu",important:true,
+    place:"D-505",status:"Chưa bắt đầu",
     note:"15:50–17:40 · Chủ đề 02: Chuyển dịch cơ cấu lao động theo ngành kinh tế ở Việt Nam · Thứ tự thuyết trình: Nhóm 2–3–1 · Thuộc giữa kỳ 40%"});
 }
 /* Ngắt kết nối Kho tri thức mục 01 với Điểm & GPA: thẻ môn học và link
@@ -2336,8 +2330,8 @@ function dashboardHTML(){
     var deadlines=sortedDeadlines();
     var deadlineRows=deadlines.slice(0,5).map(function(d){
       var cd=deadlineCountdown(d);
-      return '<button type="button" class="dash-row'+(d.important?" is-important":"")+'" data-act="dash-open" data-kind="deadline" data-id="'+esc(d.id)+'">'
-        +'<span class="chip '+(d.important?"chip-important":cd.cls)+'">'+esc(cd.label)+'</span>'
+      return '<button type="button" class="dash-row" data-act="dash-open" data-kind="deadline" data-id="'+esc(d.id)+'">'
+        +'<span class="chip '+cd.cls+'">'+esc(cd.label)+'</span>'
         +'<span class="grow">'+esc(d.title)
         +'<br><span class="dash-sub">'+esc([d.subject,weekdayLabel(d.date)+" "+fmtDate(d.date),d.time,d.place,d.status].filter(Boolean).join(" · "))+'</span></span>'
         +'<span class="si-go" style="color:var(--pink);font-weight:900">›</span></button>';
@@ -2757,7 +2751,7 @@ function renderMonth(){
     if(hasTask) dots+='<span class="dot dot-task"></span>';
     var dayDeadlines=(state.deadlines||[]).filter(function(x){return x.date===dISO;});
     dayDeadlines.slice(0,3).forEach(function(x){
-      dots+='<span class="dot dot-deadline'+(x.important?" dot-deadline-important":"")+'"></span>';});
+      dots+='<span class="dot dot-deadline"></span>';});
     cells+='<button type="button" class="month-cell'+(d.getMonth()!==m?" out":"")+(dISO===todayISO?" today":"")+(dISO===selectedDay?" selected":"")+(hasThi?" has-thi":"")+'" data-act="month-day" data-date="'+dISO+'"><span class="dnum">'+d.getDate()+'</span>'+(hasThi?'<span class="month-thi">THI</span>':"")+'<span class="dots">'+dots+'</span></button>';
     if(i>=34&&addDays(start,i+1).getMonth()!==m&&i%7===6) break;
   }
@@ -2772,7 +2766,7 @@ function renderMonth(){
   }).join("");
   var detailDeadlines=(state.deadlines||[]).filter(function(x){
     return x.date===selectedDay;}).map(function(x){
-    return '<div class="detail-item'+(x.important?" is-important":"")+'"><span class="tag '+(x.important?"tag-thi":"tag-pink")+'">Deadline</span><span>'
+    return '<div class="detail-item"><span class="tag tag-pink">Deadline</span><span>'
       +(x.time?"<b>"+esc(x.time)+"</b> · ":"")+esc(x.title)
       +([x.subject,x.place].filter(Boolean).length?'<br><span style="color:var(--ink-soft)">'+esc([x.subject,x.place].filter(Boolean).join(" · "))+'</span>':"")
       +(x.note?'<br><span style="color:var(--ink-soft)">'+esc(x.note)+'</span>':"")
@@ -6265,8 +6259,8 @@ function examPanelHTML(){
   var past=exams.filter(function(e){return upcoming.indexOf(e)<0;}).reverse();
   function row(e){
     var cd=deadlineCountdown(e);
-    return '<div class="deadline-row is-important" data-anchor="event-'+esc(e.id)+'"><div class="grow">'
-      +'<div class="when">'+esc(e.title)+' <span class="chip chip-important">'+esc(cd.label)+'</span></div>'
+    return '<div class="deadline-row is-thi" data-anchor="event-'+esc(e.id)+'"><div class="grow">'
+      +'<div class="when">'+esc(e.title)+' <span class="chip chip-thi">'+esc(cd.label)+'</span></div>'
       +'<div class="content">'+esc([e.date?weekdayLabel(e.date)+" "+fmtDate(e.date):"Chưa có ngày",e.time,e.place].filter(Boolean).join(" · "))
       +(e.note?"<br>"+esc(e.note):"")+'</div></div>'
       +'<span class="card-actions" style="margin-top:0">'
@@ -6289,8 +6283,8 @@ function deadlinePanelHTML(){
   });
   var rows=deadlines.map(function(d){
     var cd=deadlineCountdown(d);
-    return '<div class="deadline-row'+(d.important?" is-important":"")+'" data-anchor="deadline-'+esc(d.id)+'"><div class="grow">'
-      +'<div class="when">'+esc(d.title)+' <span class="chip '+(d.important?"chip-important":cd.cls)+'">'+esc(cd.label)+'</span>'
+    return '<div class="deadline-row" data-anchor="deadline-'+esc(d.id)+'"><div class="grow">'
+      +'<div class="when">'+esc(d.title)+' <span class="chip '+cd.cls+'">'+esc(cd.label)+'</span>'
       +' <span class="chip '+(d.status==="Đang làm"?"chip-current":"chip-upcoming")+'">'+esc(d.status||"Chưa bắt đầu")+'</span></div>'
       +'<div class="content">'+esc([d.subject,weekdayLabel(d.date)+" "+fmtDate(d.date),d.time,d.place].filter(Boolean).join(" · "))
       +(d.note?"<br>"+esc(d.note):"")+'</div></div>'
