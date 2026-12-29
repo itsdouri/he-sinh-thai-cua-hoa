@@ -1188,7 +1188,7 @@ document.querySelectorAll("[data-cat]").forEach(function(el){ el.innerHTML=catSV
 
 /* ================= Dữ liệu (chỉ lưu trên máy này) ================= */
 var STORE_KEY="he-sinh-thai-cua-hoa-v1";
-function emptyState(){return {weekTasks:[],subjects:[],sessions:[],events:[],goals:[],habits:[],hobbies:[],sheetLink:"",invoiceQr:"",students:[],tutorTopics:[],tutorFiles:[],programme:{name:"",totalCredits:"",link:"",note:""},registrationPlan:[],gpaTarget:"",targetKind:"custom",electiveChoices:[],simulation:[],transactions:[],financeCategories:[],financeBudgets:[],financeGoals:[],financeRecurring:[],financeAccounts:[{id:"acc-cash",name:"Tiền mặt",initial:"0"},{id:"acc-bank-deposit",name:"Tiền gửi ngân hàng",initial:"0"},{id:"acc-bank",name:"Ngân hàng",initial:"0"},{id:"acc-wallet",name:"Ví điện tử",initial:"0"}],financeBankDepositSeeded:true,financeLastAccount:"Tiền mặt",financeTutorAccount:"",deadlines:[],quickNotes:[],knowledgeLinks:[],selfPlans:[],knowledgeMeta:{},knowledgePrefs:{view:"grid",sort:"pinned"},studyKnowledgeDetached:false,examSeeded:false,ktNguonNhanLucSeeded:false,ktNnlThuyetTrinh1Seeded:false,ktNnlThuyetTrinh2Seeded:false,dashboard:{today:true,upcoming:true,deadlines:true,tasks:true,progress:true,tuition:true,finance:true,habits:true,self:true,knowledge:true}};}
+function emptyState(){return {weekTasks:[],subjects:[],sessions:[],events:[],goals:[],habits:[],hobbies:[],sheetLink:"",invoiceQr:"",students:[],tutorTopics:[],tutorFiles:[],programme:{name:"",totalCredits:"",link:"",note:""},registrationPlan:[],gpaTarget:"",targetKind:"custom",electiveChoices:[],simulation:[],transactions:[],financeCategories:[],financeBudgets:[],financeGoals:[],financeRecurring:[],financeAccounts:[{id:"acc-cash",name:"Tiền mặt",initial:"0"},{id:"acc-bank-deposit",name:"Tiền gửi ngân hàng",initial:"0"},{id:"acc-bank",name:"Ngân hàng",initial:"0"},{id:"acc-wallet",name:"Ví điện tử",initial:"0"}],financeBankDepositSeeded:true,financeLastAccount:"Tiền mặt",financeTutorAccount:"",deadlines:[],quickNotes:[],knowledgeLinks:[],selfPlans:[],knowledgeMeta:{},knowledgePrefs:{view:"grid",sort:"pinned"},studyKnowledgeDetached:false,examSeeded:false,ktNguonNhanLucSeeded:false,ktNnlThuyetTrinh1Seeded:false,ktNnlThuyetTrinh2Seeded:false,selfHocSaoSeeded:false,dashboard:{today:true,upcoming:true,deadlines:true,tasks:true,progress:true,tuition:true,finance:true,habits:true,self:true,knowledge:true}};}
 var ARRAY_KEYS=["weekTasks","subjects","sessions","events","goals","habits","hobbies","students","tutorTopics","tutorFiles","registrationPlan","simulation","transactions","financeCategories","financeBudgets","financeGoals","financeRecurring","financeAccounts","deadlines","quickNotes","knowledgeLinks","selfPlans"];
 function isBlankField(v){return v==null||(typeof v==="string"&&v.trim()==="");}
 var LETTER_POINTS={"A+":4,"A":4,"B+":3.5,"B":3,"C+":2.5,"C":2,"D+":1.5,"D":1,"F":0};
@@ -1400,6 +1400,29 @@ function seedKtNnlThuyetTrinh2(next){
    thẻ trong Kho không bị dựng lại, môn thêm sau ở Điểm & GPA không tự
    vào Kho, sửa ở Kho không đụng dữ liệu điểm. File sao lưu cũ chưa có cờ
    sẽ được tách khi nạp; ghim/yêu thích/thẻ/mở gần nhất chuyển theo thẻ. */
+/* Kế hoạch Tự học Học sáo đưa sẵn đúng một lần theo cờ selfHocSaoSeeded
+   (vào sao lưu/khôi phục như examSeeded): tải lại/nạp lại không nhân đôi,
+   xoá kế hoạch đi thì không tự dựng lại. Đã có kế hoạch Học sáo (hoặc kế
+   hoạch Nhạc cụ với mục tiêu bài Lan Đình Tự) do người dùng tự lưu thì
+   giữ nguyên bản đó, không thêm bản trùng. Bài nằm trong Mục tiêu, không
+   còn trường Bài muốn đạt riêng. */
+function seedHocSaoPlan(next){
+  if(next.selfHocSaoSeeded)return;
+  next.selfHocSaoSeeded=true;
+  var exists=(next.selfPlans||[]).some(function(plan){
+    return plainText(plan.name)==="hoc sao"
+      ||(plan.kind==="Nhạc cụ"
+        &&plainText(plan.goal).indexOf("lan dinh tu")>=0);
+  });
+  if(!exists)next.selfPlans.push({id:uid(),name:"Học sáo",kind:"Nhạc cụ",
+    status:"Đang chạy",goal:"Thổi được bài Lan Đình Tự",
+    startDate:"2027-01-01",endDate:"2027-03-01",
+    weeklyTarget:"3",weeklyUnit:"buổi",progress:"0",
+    ieltsCurrent:"",ieltsTarget:"",ieltsExamDate:"",
+    skillListening:"",skillReading:"",skillWriting:"",skillSpeaking:"",
+    musicTechnique:"",musicMinutes:"",notes:"",
+    milestones:[],tasks:[],createdAt:"",updatedAt:""});
+}
 function detachStudyKnowledge(next){
   if(next.studyKnowledgeDetached)return;
   next.studyKnowledgeDetached=true;
@@ -1651,12 +1674,23 @@ function normalizeState(data){
     link.linkedLabel=typeof link.linkedLabel==="string"?link.linkedLabel.trim().slice(0,160):"";
   });
   /* Tự học: sao lưu cũ chưa có selfPlans thì để trống, không tự điền mẫu.
-     Chuẩn hoá mốc/việc lồng trong kế hoạch, giữ nguyên trường lạ còn lại. */
+     Chuẩn hoá mốc/việc lồng trong kế hoạch, giữ nguyên trường lạ còn lại.
+     Trường cũ "Bài muốn đạt" (musicPiece) trùng Mục tiêu nên đã bỏ khỏi
+     form: dữ liệu cũ gộp vào Mục tiêu (Mục tiêu trống thì lấy nguyên bài,
+     Mục tiêu đã chứa tên bài thì bỏ phần trùng, bài khác hẳn thì nối thêm
+     để không mất), rồi xoá trường cũ. */
   next.selfPlans.forEach(function(plan){
     ["name","kind","goal","startDate","endDate","weeklyUnit","status","notes",
      "ieltsCurrent","ieltsTarget","ieltsExamDate","skillListening","skillReading",
      "skillWriting","skillSpeaking","musicPiece","musicTechnique","musicMinutes"]
       .forEach(function(k){ plan[k]=typeof plan[k]==="string"||typeof plan[k]==="number"?String(plan[k]):""; });
+    var oldPiece=plan.musicPiece.trim();
+    if(oldPiece){
+      if(!plan.goal.trim())plan.goal=oldPiece;
+      else if(plainText(plan.goal).indexOf(plainText(oldPiece))<0)
+        plan.goal=plan.goal.trim()+" · Bài: "+oldPiece;
+    }
+    delete plan.musicPiece;
     if(!plan.kind)plan.kind="Kỹ năng";
     if(["Đang chạy","Tạm dừng","Hoàn thành"].indexOf(plan.status)<0)plan.status="Đang chạy";
     if(plan.weeklyUnit!=="phút")plan.weeklyUnit="buổi";
@@ -1772,6 +1806,8 @@ function normalizeState(data){
   seedKtNnlThuyetTrinh1(next);
   next.ktNnlThuyetTrinh2Seeded=data.ktNnlThuyetTrinh2Seeded===true;
   seedKtNnlThuyetTrinh2(next);
+  next.selfHocSaoSeeded=data.selfHocSaoSeeded===true;
+  seedHocSaoPlan(next);
   return next;
 }
 function hasKnownKey(data){
@@ -1956,6 +1992,7 @@ try{
     seedKtNguonNhanLuc(state);
     seedKtNnlThuyetTrinh1(state);
     seedKtNnlThuyetTrinh2(state);
+    seedHocSaoPlan(state);
   }
 }catch(e){
   /* Dữ liệu hỏng: giữ nguyên bản gốc ở khóa riêng, không ghi đè mất dấu vết. */
@@ -6621,12 +6658,10 @@ function selfPlanCardHTML(plan){
       +'<br>Nghe '+esc(plan.skillListening||"—")+" · Đọc "+esc(plan.skillReading||"—")
       +" · Viết "+esc(plan.skillWriting||"—")+" · Nói "+esc(plan.skillSpeaking||"—")+'</div>';
   }
-  if(plan.kind==="Nhạc cụ"||plan.musicPiece||plan.musicTechnique){
-    extra+='<div class="self-meta">'
-      +esc([plan.musicPiece?"Bài: "+plan.musicPiece:"",
-        plan.musicTechnique?"Kỹ thuật: "+plan.musicTechnique:"",
-        plan.musicMinutes?plan.musicMinutes+" phút/buổi":""].filter(Boolean).join(" · "))
-      +'</div>';
+  if(plan.kind==="Nhạc cụ"||plan.musicTechnique||plan.musicMinutes){
+    var musicParts=[plan.musicTechnique?"Kỹ thuật: "+plan.musicTechnique:"",
+      plan.musicMinutes?plan.musicMinutes+" phút/buổi":""].filter(Boolean);
+    if(musicParts.length)extra+='<div class="self-meta">'+esc(musicParts.join(" · "))+'</div>';
   }
   function rowHTML(r,kind){
     return '<div class="self-row"><button type="button" class="tick'+(r.done?" done":"")
@@ -6732,8 +6767,7 @@ function selfPlanFormHTML(){
     +'<label>Nói (Speaking)<input name="skillSpeaking" value="'+v("skillSpeaking")+'"></label>'
     +'</div></details>'
     +'<details class="self-extra" data-self-extra="Nhạc cụ"'+(kind==="Nhạc cụ"?" open":"")+'>'
-    +'<summary>Nhạc cụ: bài/kỹ thuật, phút luyện</summary><div class="form-grid" style="margin-top:10px">'
-    +'<label>Bài muốn đạt<input name="musicPiece" value="'+v("musicPiece")+'"></label>'
+    +'<summary>Nhạc cụ: kỹ thuật, phút luyện</summary><div class="form-grid" style="margin-top:10px">'
     +'<label>Kỹ thuật muốn đạt<input name="musicTechnique" value="'+v("musicTechnique")+'"></label>'
     +'<label>Phút luyện mỗi buổi<input name="musicMinutes" type="number" min="0" step="5" value="'+v("musicMinutes")+'"></label>'
     +'</div></details>'
@@ -8398,6 +8432,16 @@ main.addEventListener("submit",function(e){
     d.milestones=selfParseRows(d.milestonesText,oldPlan?oldPlan.milestones:[],false);
     d.tasks=selfParseRows(d.tasksText,oldPlan?oldPlan.tasks:[],true);
     delete d.milestonesText;delete d.tasksText;
+    /* Trường cũ Bài muốn đạt không còn trong form; gộp vào Mục tiêu rồi
+       xoá hẳn để upsert không giữ lại phần trùng trong dữ liệu. */
+    if(oldPlan&&oldPlan.musicPiece){
+      var oldPiece=String(oldPlan.musicPiece).trim();
+      if(oldPiece&&!(d.goal||"").trim())d.goal=oldPiece;
+      else if(oldPiece&&plainText(d.goal).indexOf(plainText(oldPiece))<0)
+        d.goal=d.goal.trim()+" · Bài: "+oldPiece;
+      delete oldPlan.musicPiece;
+    }
+    delete d.musicPiece;
     d.createdAt=oldPlan&&oldPlan.createdAt?oldPlan.createdAt:new Date().toISOString();
     d.updatedAt=new Date().toISOString();
     if(!state.selfPlans)state.selfPlans=[];
